@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { pool } from "@/lib/db";
@@ -67,7 +68,9 @@ async function NoteList() {
           <ul className="mt-2 divide-y divide-zinc-200 border-y border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
             {items.map((n) => (
               <li key={n.id} className="flex items-baseline justify-between gap-4 py-2">
-                <span className="min-w-0 truncate">{n.title}</span>
+                <Link href={`/notes/${n.id}`} className="min-w-0 truncate hover:underline">
+                  {n.title}
+                </Link>
                 <span className="shrink-0 text-xs tabular-nums text-zinc-500">{n.word_count} words</span>
               </li>
             ))}

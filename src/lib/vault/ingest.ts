@@ -1,0 +1,149 @@
+import type { Pool, PoolClient } from "pg";
+import { chunkNote } from "./chunk";
+import { parseNote } from "./parse";
+import { listMarkdownFiles, readVaultFile, type VaultFile } from "./read";
+
+export interface IngestStats {
+  found: number;
+  added: number;
+  updated: number;
+  unchanged: number;
+  removed: number;
+  links: number;
+  unresolvedLinks: number;
+  chunks: number;
+  /** Notes whose front matter isn't valid YAML, with the parser's message. */
+  frontMatterErrors: { path: string; error: string }[];
+}
+
+/**
+ * Loads a vault folder into Postgres: notes, their links and their chunks.
+ * Unchanged files (same sha256) are skipped unless `force` is set; notes whose
+ * files are gone are deleted. Links are re-resolved every run, so a link to a
+ * note that didn't exist yet starts working once that note is added.
+ */
+export async function ingestVault(pool: Pool, root: string, { force = false } = {}): Promise<IngestStats> {
+  const files = await listMarkdownFiles(root);
+  const { rows } = await pool.query<{ path: string; content_hash: string }>("SELECT path, content_hash FROM notes");
+  const known = new Map(rows.map((r) => [r.path, r.content_hash]));
+  const seen = new Set<string>();
+  const stats: IngestStats = {
+    found: files.length, added: 0, updated: 0, unchanged: 0, removed: 0,
+    links: 0, unresolvedLinks: 0, chunks: 0, frontMatterErrors: [],
+  };
+
+  for (const full of files) {
+    const file = await readVaultFile(root, full);
+    seen.add(file.path);
+    const prev = known.get(file.path);
+    if (!force && prev === file.hash) {
+      stats.unchanged++;
+      continue;
+    }
+    const error = await writeNote(pool, file);
+    if (error) stats.frontMatterErrors.push({ path: file.path, error });
+    if (prev === undefined) stats.added++;
+    else stats.updated++;
+  }
+
+  const gone = [...known.keys()].filter((p) => !seen.has(p));
+  if (gone.length) await pool.query("DELETE FROM notes WHERE path = ANY($1)", [gone]);
+  stats.removed = gone.length;
+
+  await resolveLinks(pool);
+
+  const counts = await pool.query<{ links: string; unresolved: string; chunks: string }>(`
+    SELECT (SELECT count(*) FROM links) AS links,
+           (SELECT count(*) FROM links WHERE target_note_id IS NULL) AS unresolved,
+           (SELECT count(*) FROM chunks) AS chunks`);
+  stats.links = Number(counts.rows[0].links);
+  stats.unresolvedLinks = Number(counts.rows[0].unresolved);
+  stats.chunks = Number(counts.rows[0].chunks);
+  return stats;
+}
+
+/** Upserts one note and replaces its links and chunks, atomically. Returns a front matter error, if any. */
+async function writeNote(pool: Pool, file: VaultFile): Promise<string | undefined> {
+  const parsed = parseNote(file.content);
+  const chunks = chunkNote(file.content, parsed);
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const { rows } = await client.query<{ id: number }>(
+      `INSERT INTO notes (path, title, content, content_hash, line_count, word_count, file_mtime,
+                          front_matter, tags, aliases)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+       ON CONFLICT (path) DO UPDATE SET
+         title = EXCLUDED.title, content = EXCLUDED.content, content_hash = EXCLUDED.content_hash,
+         line_count = EXCLUDED.line_count, word_count = EXCLUDED.word_count,
+         file_mtime = EXCLUDED.file_mtime, front_matter = EXCLUDED.front_matter,
+         tags = EXCLUDED.tags, aliases = EXCLUDED.aliases, indexed_at = now()
+       RETURNING id`,
+      [
+        file.path, file.title, file.content, file.hash, file.lineCount, file.wordCount, file.mtime,
+        JSON.stringify(parsed.frontMatter), parsed.tags, parsed.aliases,
+      ],
+    );
+    const noteId = rows[0].id;
+    await client.query("DELETE FROM links WHERE source_note_id = $1", [noteId]);
+    await client.query("DELETE FROM chunks WHERE note_id = $1", [noteId]);
+    await insertLinks(client, noteId, parsed.links);
+    await insertChunks(client, noteId, chunks);
+    await client.query("COMMIT");
+    return parsed.frontMatterError;
+  } catch (err) {
+    await client.query("ROLLBACK");
+    throw new Error(`ingesting ${file.path} failed: ${(err as Error).message}`);
+  } finally {
+    client.release();
+  }
+}
+
+async function insertLinks(client: PoolClient, noteId: number, links: ReturnType<typeof parseNote>["links"]) {
+  if (!links.length) return;
+  await client.query(
+    `INSERT INTO links (source_note_id, target, heading, block, alias, embed, line)
+     SELECT $1, * FROM unnest($2::text[], $3::text[], $4::text[], $5::text[], $6::boolean[], $7::int[])`,
+    [
+      noteId,
+      links.map((l) => l.target),
+      links.map((l) => l.heading ?? null),
+      links.map((l) => l.block ?? null),
+      links.map((l) => l.alias ?? null),
+      links.map((l) => l.embed),
+      links.map((l) => l.line),
+    ],
+  );
+}
+
+async function insertChunks(client: PoolClient, noteId: number, chunks: ReturnType<typeof chunkNote>) {
+  // heading_path is text[] per row, which unnest can't take as a 2-D array; insert row by row.
+  for (const c of chunks) {
+    await client.query(
+      `INSERT INTO chunks (note_id, chunk_index, heading_path, start_line, end_line, text, word_count)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+      [noteId, c.index, c.headingPath, c.startLine, c.endLine, c.text, c.wordCount],
+    );
+  }
+}
+
+/**
+ * Points each link at a note, the way Obsidian does: by file name ("Irene Adler"),
+ * or by path when a folder is given ("Characters/Irene Adler"), case-insensitively,
+ * with or without ".md". Aliases don't resolve links in Obsidian, so they don't here.
+ * If two notes share a name, the one with the shortest path wins.
+ * A link with an empty target ("[[#Heading]]") points at its own note.
+ */
+async function resolveLinks(pool: Pool) {
+  await pool.query(`
+    UPDATE links l SET target_note_id = CASE
+      WHEN l.target = '' THEN l.source_note_id
+      ELSE (
+        SELECT n.id FROM notes n
+        WHERE lower(n.title) = lower(regexp_replace(l.target, '\\.md$', '', 'i'))
+           OR lower(regexp_replace(n.path, '\\.md$', '', 'i')) = lower(regexp_replace(l.target, '\\.md$', '', 'i'))
+        ORDER BY length(n.path), n.path
+        LIMIT 1
+      )
+    END`);
+}
