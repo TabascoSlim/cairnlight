@@ -2,7 +2,7 @@
 
 Ask questions of an Obsidian vault and get answers that cite the exact note and passage. Built with Next.js, Postgres + pgvector, and Claude.
 
-**Status:** Notes load into Postgres and show in a list. Parsing, search and answers come next.
+**Status:** Notes load into Postgres and show in a list. The note parser (front matter, tags, aliases, headings, wikilinks) is written and tested. Search and answers come next.
 
 ## Run it locally
 
