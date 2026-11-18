@@ -2,7 +2,20 @@
 
 Ask questions of an Obsidian vault and get answers that cite the exact note and passage. Built with Next.js, Postgres + pgvector, and Claude.
 
-**Status:** Notes are parsed (front matter, tags, aliases, headings, wikilinks), split into passages with line numbers, and each note page shows its backlinks. Search and answers come next.
+## What works today
+
+The indexing layer is complete. Cairnlight reads a vault folder, parses every note (front matter, tags, aliases, headings and `[[wikilinks]]`, each with its line number), splits notes into passages that keep their heading path and line range, and stores everything in Postgres. Each note page shows its backlinks with the line that mentions it.
+
+On the 57-note sample vault: 400 links resolved (2 point at notes that don't exist yet), 185 passages, 86 tests passing.
+
+How it works and why it's built this way: [docs/DESIGN.md](docs/DESIGN.md).
+
+## Roadmap
+
+- Hybrid search: Postgres full-text plus local embeddings, merged with reciprocal rank fusion
+- Cited answers from Claude, with every citation checked against the passages actually sent
+- An eval suite for retrieval hit rate, citation accuracy, groundedness and "I don't know" handling
+- A read-only MCP server so Claude Desktop can search the vault
 
 ## Run it locally
 
@@ -19,7 +32,9 @@ npm run dev
 
 Then open http://localhost:3000.
 
-Re-running `npm run ingest` skips notes whose content hasn't changed (sha256) and removes notes whose files are gone.
+Re-running `npm run ingest` skips notes whose content hasn't changed (sha256) and removes notes whose files are gone. Add `-- --force` to re-parse everything.
+
+`npm test` runs the unit tests, plus an integration test against a throwaway database when Postgres is running.
 
 ## Scripts
 
@@ -38,9 +53,11 @@ Re-running `npm run ingest` skips notes whose content hasn't changed (sha256) an
 ```
 db/migrations/        SQL migrations, applied in name order
 scripts/              migrate.ts, ingest.ts (run with node + tsx)
-src/app/              Next.js App Router pages
+src/app/              Next.js App Router pages: / (all notes), /notes/[id] (note + backlinks)
 src/lib/db.ts         Postgres pool
-src/lib/vault/        reading the vault folder; parse.ts is the wikilink/tag parser (not written yet)
+src/lib/vault/        read.ts (walk the folder), parse.ts (front matter, tags, wikilinks),
+                      chunk.ts (heading-based passages), ingest.ts (write it all to Postgres)
+src/lib/notes.ts      queries for a note, its links and its backlinks
 sample-vault/         public demo vault
 ```
 
