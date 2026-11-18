@@ -51,6 +51,8 @@ export interface ParsedNote {
   aliases: string[];
   headings: Heading[];
   links: Wikilink[];
+  /** Fenced code blocks, fence lines included. An unclosed fence runs to the end of the file. */
+  codeBlocks: { startLine: number; endLine: number }[];
 }
 
 export function parseNote(content: string): ParsedNote {
@@ -60,26 +62,30 @@ export function parseNote(content: string): ParsedNote {
   const links: Wikilink[] = [];
   const headings: Heading[] = [];
   const inlineTags: { tag: string; line: number }[] = [];
+  const codeBlocks: { startLine: number; endLine: number }[] = [];
 
   // Links written in front matter values, e.g. appears_in: "[[A Scandal in Bohemia]]"
   for (let i = 1; i < fm.bodyStartLine - 2; i++) {
     for (const { link } of findLinks(lines[i], i + 1)) links.push(link);
   }
 
-  let fence: { char: string; length: number } | null = null;
+  let fence: { char: string; length: number; startLine: number } | null = null;
   for (let i = fm.bodyStartLine - 1; i < lines.length; i++) {
     const line = lines[i];
     const lineNo = i + 1;
 
     if (fence) {
       const close = line.match(/^ {0,3}(`{3,}|~{3,})[ \t]*$/);
-      if (close && close[1][0] === fence.char && close[1].length >= fence.length) fence = null;
+      if (close && close[1][0] === fence.char && close[1].length >= fence.length) {
+        codeBlocks.push({ startLine: fence.startLine, endLine: lineNo });
+        fence = null;
+      }
       continue;
     }
     const open = line.match(/^ {0,3}(`{3,}|~{3,})(.*)$/);
     // A backtick fence's info string can't contain backticks (CommonMark); otherwise it's inline code.
     if (open && !(open[1][0] === "`" && open[2].includes("`"))) {
-      fence = { char: open[1][0], length: open[1].length };
+      fence = { char: open[1][0], length: open[1].length, startLine: lineNo };
       continue;
     }
 
@@ -101,6 +107,7 @@ export function parseNote(content: string): ParsedNote {
 
     for (const tag of findTags(text)) inlineTags.push({ tag, line: lineNo });
   }
+  if (fence) codeBlocks.push({ startLine: fence.startLine, endLine: lines.length });
 
   const frontMatterTags = uniqueCaseless(toStringList(fm.data.tags ?? fm.data.tag, /[,\s]+/).map(stripHash));
   return {
@@ -113,6 +120,7 @@ export function parseNote(content: string): ParsedNote {
     aliases: toStringList(fm.data.aliases ?? fm.data.alias, /,/),
     headings,
     links,
+    codeBlocks,
   };
 }
 

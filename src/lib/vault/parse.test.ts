@@ -246,6 +246,13 @@ describe("code is not content", () => {
     expect(parseNote(md("[[Before]]", "```", "[[After]]")).links.map((l) => l.target)).toEqual(["Before"]);
   });
 
+  it("reports fenced code blocks by line range, fences included", () => {
+    expect(parseNote(md("text", "```", "code", "", "more", "```", "~~~", "open to end")).codeBlocks).toEqual([
+      { startLine: 2, endLine: 6 },
+      { startLine: 7, endLine: 8 },
+    ]);
+  });
+
   it("allows up to three spaces of indentation on a fence", () => {
     expect(parseNote(md("   ```", "[[No]]", "   ```", "[[Yes]]")).links.map((l) => l.target)).toEqual(["Yes"]);
   });
