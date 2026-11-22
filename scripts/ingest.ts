@@ -14,7 +14,7 @@ ingestVault(pool, root, { force })
   .then((s) => {
     console.log(`found ${s.found} notes in ${root}`);
     console.log(`added ${s.added}, updated ${s.updated}, unchanged ${s.unchanged}, removed ${s.removed}`);
-    console.log(`${s.links} links (${s.unresolvedLinks} to notes that don't exist), ${s.chunks} chunks`);
+    console.log(`${s.links} links (${s.unresolvedLinks} to notes that don't exist), ${s.chunks} chunks, ${s.embedded} embedded`);
     for (const e of s.frontMatterErrors) console.warn(`warning: bad front matter in ${e.path}: ${e.error}`);
   })
   .catch((err) => {

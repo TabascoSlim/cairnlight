@@ -3,35 +3,15 @@
 import { mkdir, mkdtemp, rm, unlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { Pool } from "pg";
+import type { Pool } from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { migrate } from "../migrate";
+import { createTestDatabase, postgresIsUp } from "@/test/db";
 import { ingestVault } from "./ingest";
-
-const adminUrl = process.env.DATABASE_URL ?? "postgres://cairnlight:cairnlight@localhost:5433/cairnlight";
-const dbName = `cairnlight_test_${process.pid}_${Date.now()}`;
-const testUrl = (() => {
-  const u = new URL(adminUrl);
-  u.pathname = `/${dbName}`;
-  return u.toString();
-})();
-
-async function postgresIsUp() {
-  const probe = new Pool({ connectionString: adminUrl, connectionTimeoutMillis: 1500 });
-  try {
-    await probe.query("SELECT 1");
-    return true;
-  } catch {
-    return false;
-  } finally {
-    await probe.end();
-  }
-}
 
 const up = await postgresIsUp();
 
 describe.skipIf(!up)("ingestVault (Postgres)", () => {
-  let admin: Pool;
+  let db: Awaited<ReturnType<typeof createTestDatabase>>;
   let pool: Pool;
   let root: string;
   let notes: typeof import("../notes");
@@ -53,13 +33,11 @@ describe.skipIf(!up)("ingestVault (Postgres)", () => {
     ).rows;
 
   beforeAll(async () => {
-    admin = new Pool({ connectionString: adminUrl });
-    await admin.query(`CREATE DATABASE "${dbName}"`);
-    pool = new Pool({ connectionString: testUrl });
-    await migrate(pool);
+    db = await createTestDatabase();
+    pool = db.pool;
 
     // notes.ts uses the app's shared pool, which reads DATABASE_URL when first imported.
-    process.env.DATABASE_URL = testUrl;
+    process.env.DATABASE_URL = db.url;
     notes = await import("../notes");
 
     root = await mkdtemp(path.join(tmpdir(), "cairnlight-ingest-"));
@@ -81,11 +59,9 @@ describe.skipIf(!up)("ingestVault (Postgres)", () => {
   });
 
   afterAll(async () => {
-    await pool?.end();
     const shared = (globalThis as { cairnlightPool?: Pool }).cairnlightPool;
     await shared?.end();
-    await admin?.query(`DROP DATABASE IF EXISTS "${dbName}" WITH (FORCE)`);
-    await admin?.end();
+    await db?.drop();
     if (root) await rm(root, { recursive: true, force: true });
   });
 

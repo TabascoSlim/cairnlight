@@ -1,4 +1,5 @@
 import type { Pool, PoolClient } from "pg";
+import { EMBEDDING_MODEL, embedPassages, passageText, toVectorLiteral } from "../search/embed";
 import { chunkNote } from "./chunk";
 import { parseNote } from "./parse";
 import { listMarkdownFiles, readVaultFile, type VaultFile } from "./read";
@@ -12,6 +13,8 @@ export interface IngestStats {
   links: number;
   unresolvedLinks: number;
   chunks: number;
+  /** Chunks embedded this run: new, changed, or made by a different model. */
+  embedded: number;
   /** Notes whose front matter isn't valid YAML, with the parser's message. */
   frontMatterErrors: { path: string; error: string }[];
 }
@@ -29,7 +32,7 @@ export async function ingestVault(pool: Pool, root: string, { force = false } = 
   const seen = new Set<string>();
   const stats: IngestStats = {
     found: files.length, added: 0, updated: 0, unchanged: 0, removed: 0,
-    links: 0, unresolvedLinks: 0, chunks: 0, frontMatterErrors: [],
+    links: 0, unresolvedLinks: 0, chunks: 0, embedded: 0, frontMatterErrors: [],
   };
 
   for (const full of files) {
@@ -51,6 +54,7 @@ export async function ingestVault(pool: Pool, root: string, { force = false } = 
   stats.removed = gone.length;
 
   await resolveLinks(pool);
+  stats.embedded = await embedPendingChunks(pool);
 
   const counts = await pool.query<{ links: string; unresolved: string; chunks: string }>(`
     SELECT (SELECT count(*) FROM links) AS links,
@@ -88,7 +92,7 @@ async function writeNote(pool: Pool, file: VaultFile): Promise<string | undefine
     await client.query("DELETE FROM links WHERE source_note_id = $1", [noteId]);
     await client.query("DELETE FROM chunks WHERE note_id = $1", [noteId]);
     await insertLinks(client, noteId, parsed.links);
-    await insertChunks(client, noteId, chunks);
+    await insertChunks(client, noteId, file.title, chunks);
     await client.query("COMMIT");
     return parsed.frontMatterError;
   } catch (err) {
@@ -116,14 +120,47 @@ async function insertLinks(client: PoolClient, noteId: number, links: ReturnType
   );
 }
 
-async function insertChunks(client: PoolClient, noteId: number, chunks: ReturnType<typeof chunkNote>) {
+async function insertChunks(
+  client: PoolClient,
+  noteId: number,
+  title: string,
+  chunks: ReturnType<typeof chunkNote>,
+) {
   // heading_path is text[] per row, which unnest can't take as a 2-D array; insert row by row.
+  // Embeddings come afterwards (embedPendingChunks), outside the transaction.
   for (const c of chunks) {
     await client.query(
-      `INSERT INTO chunks (note_id, chunk_index, heading_path, start_line, end_line, text, word_count)
-       VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-      [noteId, c.index, c.headingPath, c.startLine, c.endLine, c.text, c.wordCount],
+      `INSERT INTO chunks (note_id, chunk_index, heading_path, start_line, end_line, text, word_count, search_tsv)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, chunk_search_tsv($8, $3, $6))`,
+      [noteId, c.index, c.headingPath, c.startLine, c.endLine, c.text, c.wordCount, title],
     );
+  }
+}
+
+/**
+ * Embeds every chunk that has no embedding yet, or one from a different model,
+ * in batches. Kept apart from writeNote so a crash mid-way just leaves some
+ * chunks pending for the next run, instead of rolling back their notes.
+ */
+async function embedPendingChunks(pool: Pool, batchSize = 64): Promise<number> {
+  let total = 0;
+  for (;;) {
+    const { rows } = await pool.query<{ id: number; title: string; heading_path: string[]; text: string }>(
+      `SELECT c.id, n.title, c.heading_path, c.text
+         FROM chunks c JOIN notes n ON n.id = c.note_id
+        WHERE c.embedding IS NULL OR c.embedding_model IS DISTINCT FROM $1
+        ORDER BY c.id LIMIT $2`,
+      [EMBEDDING_MODEL, batchSize],
+    );
+    if (rows.length === 0) return total;
+    const vectors = await embedPassages(rows.map((r) => passageText(r.title, r.heading_path, r.text)));
+    await pool.query(
+      `UPDATE chunks c SET embedding = v.embedding::vector, embedding_model = $3
+         FROM unnest($1::int[], $2::text[]) AS v(id, embedding)
+        WHERE c.id = v.id`,
+      [rows.map((r) => r.id), vectors.map(toVectorLiteral), EMBEDDING_MODEL],
+    );
+    total += rows.length;
   }
 }
 
