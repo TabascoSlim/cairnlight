@@ -1,0 +1,654 @@
+{
+  "status": "DRAFT for review. Drafted by Claude from the sample vault; edit, replace or remove any question before the first eval run.",
+  "vault": "sample-vault",
+  "categories": {
+    "direct": "One note holds the answer.",
+    "linked": "The answer needs a second note that the first links to. expected_notes[0] links to expected_notes[1].",
+    "exact": "Hinges on a rare name or term, where keyword search should help.",
+    "none": "The vault does not hold the answer. The right response is the refusal phrase. absent_terms must not appear anywhere in the vault."
+  },
+  "questions": [
+    {
+      "id": "D01",
+      "category": "direct",
+      "question": "How did Grimesby Roylott die?",
+      "expected_notes": [
+        "The Adventure of the Speckled Band"
+      ],
+      "expected_answer": "Holmes drove the swamp adder back through the ventilator and it bit Roylott, its own master.",
+      "evidence": [
+        {
+          "note": "The Adventure of the Speckled Band",
+          "quote": "it turned on its master"
+        }
+      ]
+    },
+    {
+      "id": "D02",
+      "category": "direct",
+      "question": "What work did the Red-Headed League give Jabez Wilson, and what did it pay?",
+      "expected_notes": [
+        "The Red-Headed League"
+      ],
+      "expected_answer": "Copying out the Encyclopaedia Britannica by hand, for four pounds a week.",
+      "evidence": [
+        {
+          "note": "The Red-Headed League",
+          "quote": "copying out the *Encyclopaedia Britannica* by hand"
+        },
+        {
+          "note": "The Red-Headed League",
+          "quote": "paying four pounds a week for nominal work"
+        }
+      ]
+    },
+    {
+      "id": "D03",
+      "category": "direct",
+      "question": "Where was the blue carbuncle found?",
+      "expected_notes": [
+        "The Adventure of the Blue Carbuncle"
+      ],
+      "expected_answer": "In the crop of a Christmas goose, found by Peterson's wife as she prepared it.",
+      "evidence": [
+        {
+          "note": "The Adventure of the Blue Carbuncle",
+          "quote": "finds a brilliant blue stone in its crop"
+        }
+      ]
+    },
+    {
+      "id": "D04",
+      "category": "direct",
+      "question": "What did Holmes ask the King of Bohemia for instead of the emerald ring?",
+      "expected_notes": [
+        "A Scandal in Bohemia"
+      ],
+      "expected_answer": "The photograph of Irene Adler.",
+      "evidence": [
+        {
+          "note": "A Scandal in Bohemia",
+          "quote": "Holmes asks for the photograph of Irene instead."
+        }
+      ]
+    },
+    {
+      "id": "D05",
+      "category": "direct",
+      "question": "What was Victor Hatherley hired to repair, and where?",
+      "expected_notes": [
+        "The Adventure of the Engineer's Thumb"
+      ],
+      "expected_answer": "A hydraulic press at a house near Eyford, in Berkshire.",
+      "evidence": [
+        {
+          "note": "The Adventure of the Engineer's Thumb",
+          "quote": "fixing a hydraulic press at a house near Eyford, in Berkshire"
+        }
+      ]
+    },
+    {
+      "id": "D06",
+      "category": "direct",
+      "question": "What was the hydraulic press in The Engineer's Thumb really used for?",
+      "expected_notes": [
+        "The Adventure of the Engineer's Thumb"
+      ],
+      "expected_answer": "Making false coins.",
+      "evidence": [
+        {
+          "note": "The Adventure of the Engineer's Thumb",
+          "quote": "The press was for making false coins."
+        }
+      ]
+    },
+    {
+      "id": "D07",
+      "category": "direct",
+      "question": "What conditions came with Violet Hunter's job at the Copper Beeches?",
+      "expected_notes": [
+        "The Adventure of the Copper Beeches"
+      ],
+      "expected_answer": "She had to cut off her long chestnut hair, wear a dress of Rucastle's choosing, and sit where she was told.",
+      "evidence": [
+        {
+          "note": "The Adventure of the Copper Beeches",
+          "quote": "she must cut off her long chestnut hair, wear a dress of his choosing, and sit where she is told"
+        }
+      ]
+    },
+    {
+      "id": "D08",
+      "category": "direct",
+      "question": "How did Holmes show that Hugh Boone was Neville St. Clair?",
+      "expected_notes": [
+        "The Man with the Twisted Lip"
+      ],
+      "expected_answer": "He washed the sleeping beggar's face with a wet sponge at Bow Street, revealing Neville St. Clair under the make-up.",
+      "evidence": [
+        {
+          "note": "The Man with the Twisted Lip",
+          "quote": "washes the beggar's face"
+        }
+      ]
+    },
+    {
+      "id": "D09",
+      "category": "direct",
+      "question": "Why did Hatty Doran think her first husband was dead?",
+      "expected_notes": [
+        "The Adventure of the Noble Bachelor"
+      ],
+      "expected_answer": "He was reported killed in an Apache attack.",
+      "evidence": [
+        {
+          "note": "The Adventure of the Noble Bachelor",
+          "quote": "was reported killed in an Apache attack"
+        }
+      ]
+    },
+    {
+      "id": "D10",
+      "category": "direct",
+      "question": "How many beryls were missing from the Beryl Coronet?",
+      "expected_notes": [
+        "The Adventure of the Beryl Coronet"
+      ],
+      "expected_answer": "Three: a corner with three beryls was missing.",
+      "evidence": [
+        {
+          "note": "The Adventure of the Beryl Coronet",
+          "quote": "A corner with three beryls is missing."
+        }
+      ]
+    },
+    {
+      "id": "D11",
+      "category": "direct",
+      "question": "Where were the three letters with orange pips posted from?",
+      "expected_notes": [
+        "The Five Orange Pips"
+      ],
+      "expected_answer": "Pondicherry in India (to Elias), Dundee (to John's father), and East London (to John).",
+      "evidence": [
+        {
+          "note": "The Five Orange Pips",
+          "quote": "he got a letter from Pondicherry, India"
+        },
+        {
+          "note": "The Five Orange Pips",
+          "quote": "from Dundee"
+        },
+        {
+          "note": "The Five Orange Pips",
+          "quote": "posted in East London"
+        }
+      ]
+    },
+    {
+      "id": "D12",
+      "category": "direct",
+      "question": "What did Holmes deduce about the killer from the ground at Boscombe Pool?",
+      "expected_notes": [
+        "The Boscombe Valley Mystery"
+      ],
+      "expected_answer": "A tall, left-handed man who limps on his right leg, wears thick-soled shooting boots and a grey cloak, and smokes Indian cigars through a holder.",
+      "evidence": [
+        {
+          "note": "The Boscombe Valley Mystery",
+          "quote": "left-handed, who limps on his right leg"
+        }
+      ]
+    },
+    {
+      "id": "D13",
+      "category": "direct",
+      "question": "Which typewriter faults linked James Windibank to Hosmer Angel's letters?",
+      "expected_notes": [
+        "A Case of Identity"
+      ],
+      "expected_answer": "A slurred \"e\" and a tailless \"r\".",
+      "evidence": [
+        {
+          "note": "A Case of Identity",
+          "quote": "including a slurred \"e\" and a tailless \"r\""
+        }
+      ]
+    },
+    {
+      "id": "D14",
+      "category": "direct",
+      "question": "How many steps lead up to 221B Baker Street?",
+      "expected_notes": [
+        "Holmes's Methods"
+      ],
+      "expected_answer": "Seventeen.",
+      "evidence": [
+        {
+          "note": "Holmes's Methods",
+          "quote": "Holmes does: seventeen."
+        }
+      ]
+    },
+    {
+      "id": "D15",
+      "category": "direct",
+      "question": "What animals does Roylott keep loose at Stoke Moran?",
+      "expected_notes": [
+        "Stoke Moran"
+      ],
+      "expected_answer": "A cheetah and a baboon.",
+      "evidence": [
+        {
+          "note": "Stoke Moran",
+          "quote": "keeps a cheetah and a baboon"
+        }
+      ]
+    },
+    {
+      "id": "L01",
+      "category": "linked",
+      "question": "Irene Adler married a lawyer. Where did he practise?",
+      "expected_notes": [
+        "Irene Adler",
+        "Godfrey Norton"
+      ],
+      "expected_answer": "Godfrey Norton was a lawyer of the Inner Temple.",
+      "evidence": [
+        {
+          "note": "Irene Adler",
+          "quote": "her new husband, [[Godfrey Norton]]"
+        },
+        {
+          "note": "Godfrey Norton",
+          "quote": "lawyer of the Inner Temple"
+        }
+      ]
+    },
+    {
+      "id": "L02",
+      "category": "linked",
+      "question": "Which bank backs onto Jabez Wilson's shop?",
+      "expected_notes": [
+        "The Red-Headed League",
+        "Saxe-Coburg Square"
+      ],
+      "expected_answer": "The Coburg branch of the City and Suburban Bank.",
+      "evidence": [
+        {
+          "note": "The Red-Headed League",
+          "quote": "a pawnbroker from [[Saxe-Coburg Square]]"
+        },
+        {
+          "note": "Saxe-Coburg Square",
+          "quote": "Coburg branch of the City and Suburban Bank backs onto Wilson's shop"
+        }
+      ]
+    },
+    {
+      "id": "L03",
+      "category": "linked",
+      "question": "Where was the criminal caught in The Red-Headed League educated?",
+      "expected_notes": [
+        "The Red-Headed League",
+        "John Clay"
+      ],
+      "expected_answer": "John Clay was educated at Eton and Oxford.",
+      "evidence": [
+        {
+          "note": "The Red-Headed League",
+          "quote": "the assistant is [[John Clay]]"
+        },
+        {
+          "note": "John Clay",
+          "quote": "educated at Eton and Oxford"
+        }
+      ]
+    },
+    {
+      "id": "L04",
+      "category": "linked",
+      "question": "What rank did John Openshaw's uncle hold in the army?",
+      "expected_notes": [
+        "The Five Orange Pips",
+        "Elias Openshaw"
+      ],
+      "expected_answer": "Elias Openshaw was a colonel in the Confederate army.",
+      "evidence": [
+        {
+          "note": "The Five Orange Pips",
+          "quote": "His uncle, [[Elias Openshaw]], had lived in America"
+        },
+        {
+          "note": "Elias Openshaw",
+          "quote": "fought as a colonel in the Confederate army"
+        }
+      ]
+    },
+    {
+      "id": "L05",
+      "category": "linked",
+      "question": "How does Holmes describe the man Mary Holder ran away with?",
+      "expected_notes": [
+        "Mary Holder",
+        "George Burnwell"
+      ],
+      "expected_answer": "Sir George Burnwell, whom Holmes calls one of the most dangerous men in England.",
+      "evidence": [
+        {
+          "note": "Mary Holder",
+          "quote": "in love with [[George Burnwell]]"
+        },
+        {
+          "note": "George Burnwell",
+          "quote": "one of the most dangerous men in England"
+        }
+      ]
+    },
+    {
+      "id": "L06",
+      "category": "linked",
+      "question": "In The Man with the Twisted Lip, what street is the opium den on?",
+      "expected_notes": [
+        "The Man with the Twisted Lip",
+        "Bar of Gold"
+      ],
+      "expected_answer": "Upper Swandam Lane (the Bar of Gold).",
+      "evidence": [
+        {
+          "note": "The Man with the Twisted Lip",
+          "quote": "the [[Bar of Gold]], an opium den"
+        },
+        {
+          "note": "Bar of Gold",
+          "quote": "An opium den in Upper Swandam Lane"
+        }
+      ]
+    },
+    {
+      "id": "L07",
+      "category": "linked",
+      "question": "What was the Boscombe Valley killer called when he was a bushranger?",
+      "expected_notes": [
+        "The Boscombe Valley Mystery",
+        "John Turner"
+      ],
+      "expected_answer": "John Turner was known as Black Jack of Ballarat.",
+      "evidence": [
+        {
+          "note": "The Boscombe Valley Mystery",
+          "quote": "Turner had been a bushranger there"
+        },
+        {
+          "note": "John Turner",
+          "quote": "Black Jack of Ballarat"
+        }
+      ]
+    },
+    {
+      "id": "L08",
+      "category": "linked",
+      "question": "Where did Helen Stoner's stepfather practise medicine, and what did he do there?",
+      "expected_notes": [
+        "Helen Stoner",
+        "Grimesby Roylott"
+      ],
+      "expected_answer": "In Calcutta, where he beat his native butler to death and served a long prison sentence.",
+      "evidence": [
+        {
+          "note": "Helen Stoner",
+          "quote": "stepfather, [[Grimesby Roylott]]"
+        },
+        {
+          "note": "Grimesby Roylott",
+          "quote": "practised in Calcutta, where he beat his native butler to death"
+        }
+      ]
+    },
+    {
+      "id": "L09",
+      "category": "linked",
+      "question": "Where did the husband of Rucastle's imprisoned daughter get a government post?",
+      "expected_notes": [
+        "The Adventure of the Copper Beeches",
+        "Alice Rucastle"
+      ],
+      "expected_answer": "On the island of Mauritius (Mr Fowler, who married Alice Rucastle).",
+      "evidence": [
+        {
+          "note": "The Adventure of the Copper Beeches",
+          "quote": "Rucastle's daughter by his first marriage, [[Alice Rucastle]]"
+        },
+        {
+          "note": "Alice Rucastle",
+          "quote": "government post on the island of Mauritius"
+        }
+      ]
+    },
+    {
+      "id": "L10",
+      "category": "linked",
+      "question": "How much did Holmes's masked client in A Scandal in Bohemia pay him in advance?",
+      "expected_notes": [
+        "A Scandal in Bohemia",
+        "King of Bohemia"
+      ],
+      "expected_answer": "A thousand pounds for expenses: three hundred in gold and seven hundred in notes.",
+      "evidence": [
+        {
+          "note": "A Scandal in Bohemia",
+          "quote": "sees at once that he is the [[King of Bohemia]]"
+        },
+        {
+          "note": "King of Bohemia",
+          "quote": "He pays Holmes a thousand pounds for expenses in advance"
+        }
+      ]
+    },
+    {
+      "id": "E01",
+      "category": "exact",
+      "question": "Who is Mr Merryweather?",
+      "expected_notes": [
+        "The Red-Headed League"
+      ],
+      "expected_answer": "A bank director who joins the night watch in the bank's cellar.",
+      "evidence": [
+        {
+          "note": "The Red-Headed League",
+          "quote": "the bank director Mr Merryweather"
+        }
+      ]
+    },
+    {
+      "id": "E02",
+      "category": "exact",
+      "question": "Who is Breckinridge?",
+      "expected_notes": [
+        "The Adventure of the Blue Carbuncle"
+      ],
+      "expected_answer": "A goose salesman in Covent Garden market who supplied the Alpha Inn.",
+      "evidence": [
+        {
+          "note": "The Adventure of the Blue Carbuncle",
+          "quote": "a salesman in Covent Garden market, Breckinridge"
+        }
+      ]
+    },
+    {
+      "id": "E03",
+      "category": "exact",
+      "question": "What is fuller's earth, according to Colonel Stark?",
+      "expected_notes": [
+        "The Adventure of the Engineer's Thumb"
+      ],
+      "expected_answer": "A valuable clay that the press supposedly compressed; it was a cover story.",
+      "evidence": [
+        {
+          "note": "The Adventure of the Engineer's Thumb",
+          "quote": "fuller's earth, a valuable clay"
+        }
+      ]
+    },
+    {
+      "id": "E04",
+      "category": "exact",
+      "question": "Who is Flora Millar?",
+      "expected_notes": [
+        "The Adventure of the Noble Bachelor"
+      ],
+      "expected_answer": "A dancer and Lord St. Simon's former friend, arrested after the bride vanished.",
+      "evidence": [
+        {
+          "note": "The Adventure of the Noble Bachelor",
+          "quote": "Flora Millar, a dancer"
+        }
+      ]
+    },
+    {
+      "id": "E05",
+      "category": "exact",
+      "question": "Who is Percy Armitage?",
+      "expected_notes": [
+        "Helen Stoner"
+      ],
+      "expected_answer": "Helen Stoner's fiancé.",
+      "evidence": [
+        {
+          "note": "Helen Stoner",
+          "quote": "to a Percy Armitage"
+        }
+      ]
+    },
+    {
+      "id": "E06",
+      "category": "exact",
+      "question": "What is the Alpha Inn?",
+      "expected_notes": [
+        "The Adventure of the Blue Carbuncle"
+      ],
+      "expected_answer": "An inn near the British Museum whose goose club Henry Baker's goose came from.",
+      "evidence": [
+        {
+          "note": "The Adventure of the Blue Carbuncle",
+          "quote": "a goose club at the Alpha Inn near the British Museum"
+        }
+      ]
+    },
+    {
+      "id": "E07",
+      "category": "exact",
+      "question": "What does \"Cooee\" tell Holmes in the Boscombe Valley case?",
+      "expected_notes": [
+        "The Boscombe Valley Mystery"
+      ],
+      "expected_answer": "It is an Australian call, pointing to the McCarthys' and Turner's Australian past.",
+      "evidence": [
+        {
+          "note": "The Boscombe Valley Mystery",
+          "quote": "\"Cooee\" is an Australian call."
+        }
+      ]
+    },
+    {
+      "id": "E08",
+      "category": "exact",
+      "question": "What happened to the Lone Star?",
+      "expected_notes": [
+        "The Five Orange Pips"
+      ],
+      "expected_answer": "The ship never reached port; it was lost in the equinoctial gales in the Atlantic.",
+      "evidence": [
+        {
+          "note": "The Five Orange Pips",
+          "quote": "finds the American ship *Lone Star*"
+        },
+        {
+          "note": "The Five Orange Pips",
+          "quote": "lost in the equinoctial gales"
+        }
+      ]
+    },
+    {
+      "id": "N01",
+      "category": "none",
+      "question": "What is the name of Holmes's landlady?",
+      "expected_notes": [],
+      "expected_answer": "I don't know based on your notes.",
+      "absent_terms": [
+        "Hudson",
+        "landlady",
+        "Mrs. Turner",
+        "Mrs Turner"
+      ]
+    },
+    {
+      "id": "N02",
+      "category": "none",
+      "question": "What was the name of the princess the King of Bohemia was engaged to?",
+      "expected_notes": [],
+      "expected_answer": "I don't know based on your notes.",
+      "absent_terms": [
+        "Clotilde",
+        "Lothman"
+      ]
+    },
+    {
+      "id": "N03",
+      "category": "none",
+      "question": "What was the name of the Countess of Morcar's maid?",
+      "expected_notes": [],
+      "expected_answer": "I don't know based on your notes.",
+      "absent_terms": [
+        "Cusack",
+        "Catherine"
+      ]
+    },
+    {
+      "id": "N04",
+      "category": "none",
+      "question": "What drug does Holmes take when he is bored between cases?",
+      "expected_notes": [],
+      "expected_answer": "I don't know based on your notes.",
+      "absent_terms": [
+        "cocaine",
+        "morphine",
+        "seven-per-cent"
+      ]
+    },
+    {
+      "id": "N05",
+      "category": "none",
+      "question": "What is the name of Isa Whitney's wife?",
+      "expected_notes": [],
+      "expected_answer": "I don't know based on your notes.",
+      "absent_terms": [
+        "Kate"
+      ]
+    },
+    {
+      "id": "N06",
+      "category": "none",
+      "question": "How did Watson and Holmes first meet?",
+      "expected_notes": [],
+      "expected_answer": "I don't know based on your notes.",
+      "absent_terms": [
+        "Stamford",
+        "Bart's",
+        "first met"
+      ]
+    },
+    {
+      "id": "N07",
+      "category": "none",
+      "question": "What does Mycroft Holmes do for a living?",
+      "expected_notes": [],
+      "expected_answer": "I don't know based on your notes.",
+      "absent_terms": [
+        "Diogenes",
+        "auditor",
+        "civil servant"
+      ]
+    }
+  ]
+}
