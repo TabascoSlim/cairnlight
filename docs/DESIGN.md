@@ -7,7 +7,7 @@ Cairnlight's indexer turns a folder of Obsidian notes into rows that search and 
 `npm run ingest` sends every note through these steps:
 
 ```
-vault folder ─▶ read.ts ─▶ parse.ts ─▶ chunk.ts ─▶ ingest.ts ─▶ Postgres ─▶ resolveLinks
+vault folder ─▶ read.ts ─▶ parse.ts ─▶ chunk.ts ─▶ ingest.ts ─▶ Postgres ─▶ resolveLinks ─▶ embed pending chunks
                   │
                   └─ same sha256 as last run ─▶ skip
 ```
@@ -19,6 +19,8 @@ vault folder ─▶ read.ts ─▶ parse.ts ─▶ chunk.ts ─▶ ingest.ts ─
 | `src/lib/vault/chunk.ts` | Splits a note at its headings, then packs whole paragraphs into passages of at most 300 words. Each passage keeps its heading path and line range. |
 | `src/lib/vault/ingest.ts` | For each changed note, writes the note, its links and its passages in one transaction. Deletes notes whose files are gone, then resolves every link. |
 | `src/lib/notes.ts` | Queries for a note, its outgoing links and its backlinks, with the line of text around each mention. |
+| `src/lib/search/embed.ts` | Turns passages and queries into 384-number vectors with a local model (Transformers.js). |
+| `src/lib/search/search.ts` | Keyword search, meaning search, and the merged ranking, with snippets. |
 
 ## Data model
 
@@ -26,7 +28,7 @@ vault folder ─▶ read.ts ─▶ parse.ts ─▶ chunk.ts ─▶ ingest.ts ─
 | --- | --- |
 | `notes` | `path` (unique), `title`, `content`, `content_hash`, `front_matter` (jsonb), `tags`, `aliases` |
 | `links` | `source_note_id`, `target` (as written), `target_note_id` (null when the note doesn't exist), `heading`, `block`, `alias`, `embed`, `line` |
-| `chunks` | `note_id`, `chunk_index`, `heading_path`, `start_line`, `end_line`, `text`, `word_count` |
+| `chunks` | `note_id`, `chunk_index`, `heading_path`, `start_line`, `end_line`, `text`, `word_count`, `search_tsv` (full-text), `embedding` (vector(384)), `embedding_model` |
 
 Migrations are plain SQL in `db/migrations/`, applied once each, in name order, by `scripts/migrate.ts`.
 
@@ -51,6 +53,18 @@ Inline code is replaced with spaces of the same length before links and tags are
 
 Not handled, by choice: setext headings, indented code blocks, `%%comments%%`, and inline code that wraps onto the next line. They are rare in real vaults.
 
+## Search
+
+```
+query ─┬─▶ keyword: words OR'd, Postgres full-text, ranked by cover density ─┐
+       │                                                                        ├─▶ reciprocal rank fusion ─▶ top 10 + snippets
+       └─▶ meaning: local embedding, pgvector cosine distance (HNSW index) ───┘
+```
+
+Each side returns its top 30 passages. Fusion scores each passage by `1 / (60 + rank)` summed over the two lists, so a passage both searches found rises above one that only one search ranked first. Raw scores are never compared: keyword scores and vector distances aren't on the same scale, but ranks are.
+
+`?tag=role` keeps only notes tagged `role` or a nested tag under it, such as `role/villain`. With a tag filter, the vector index keeps scanning (pgvector's strict-order iterative scan) until enough passages pass the filter.
+
 ## Decisions
 
 **Line numbers everywhere.** A cited answer is only useful if it can be checked, so line numbers are recorded during parsing rather than reconstructed later.
@@ -63,14 +77,31 @@ Not handled, by choice: setext headings, indented code blocks, `%%comments%%`, a
 
 **Whole paragraphs, 300-word limit.** Passages cut mid-sentence are harder to retrieve and quote. A paragraph is split only when it alone exceeds the limit. The size will be tuned against the eval suite.
 
-**Plain SQL, no ORM.** There are three tables, and the important queries (batch inserts with `unnest`, link resolution in one statement) read more clearly as SQL.
+**Embedding model chosen by a probe.** On five paraphrased questions about the sample vault, all-MiniLM-L6-v2 and bge-small-en-v1.5 both put the right passage first four times out of five. MiniLM separated right from wrong by wider margins and needs no query prefix.
+
+**Full precision, not 8-bit.** The quantised model returns a slightly different vector for the same text depending on what else is in the batch (cosine 0.992), so a passage's vector would depend on its neighbours at index time. Full precision is batch-independent and still takes under 2 ms a passage. A test pins this.
+
+**OR the keyword query.** Postgres ANDs words by default, so a natural question ("who sent the orange pips to the captain?") would rarely match anything. ORing them, then ranking by how many words match and how close together, works for questions and exact names alike. Input is reduced to letters and digits before it becomes a query, so nothing typed can change the query's syntax.
+
+**Merge, don't choose.** On ten sample-vault questions (right story note in the top 5), keyword search alone scored 9/10, meaning search alone 9/10, and the merged ranking 10/10. The two missed different questions. The eval suite will measure this properly.
+
+**Embed after the note transaction.** Passages are written without embeddings, and a separate pass embeds anything missing or made by a different model. A crash mid-way leaves some passages pending for the next run, instead of rolling back their notes. Changing the model is a one-line change.
+
+**Plain SQL, no ORM.** There are three tables, and the important queries (vector and full-text search in one place, batch inserts with `unnest`, link resolution in one statement) read more clearly as SQL.
 
 ## Testing
 
 - `parse.test.ts`: 58 cases covering the rules above.
 - `chunk.test.ts`: includes a property test over the whole sample vault that checks every body line lands in exactly one passage.
 - `ingest.test.ts`: an integration test against a throwaway Postgres database, created and dropped on each run.
+- `rrf.test.ts`, `tsquery.test.ts`, `params.test.ts`: rank fusion, query sanitising and URL parameters.
+- `embed.test.ts`: the real model: vector size, determinism, batch independence, and paraphrased questions matching the right passage.
+- `search.test.ts`: keyword, meaning and merged search end to end on a throwaway database: exact names, paraphrases, snippets, tag filters, re-embedding after a model change.
 
 ## Known limitations
 
 The note page streams, so a missing note shows the 404 page but returns HTTP 200: the status is sent before `notFound()` runs.
+
+For the same reason, the browser's own jump to `#L20` fires before the note has rendered. A small client component scrolls to the highlighted passage once it exists.
+
+One note can fill several result slots. Grouping results by note might help or hurt; the eval suite will decide.
