@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { NoteLines } from "@/components/NoteLines";
 import { ScrollToLine } from "@/components/ScrollToLine";
 import { getBacklinks, getNote, getOutgoingLinks } from "@/lib/notes";
 
@@ -63,23 +64,8 @@ async function NoteView({ id, lines }: { id: string; lines?: string }) {
         )}
         {/* Raw Markdown, one anchor per line (#L12) so search results and citations can point at a passage. */}
         {highlight && <ScrollToLine line={highlight[0]} />}
-        <div className="mt-6 text-sm leading-6">
-          {note.content.split(/\r?\n/).map((text, i) => {
-            const n = i + 1;
-            const marked = highlight !== null && n >= highlight[0] && n <= highlight[1];
-            return (
-              <div
-                key={n}
-                id={`L${n}`}
-                className={`flex scroll-mt-24 gap-3 ${marked ? "-mx-2 rounded-sm bg-amber-100 px-2 dark:bg-amber-500/20" : ""}`}
-              >
-                <span aria-hidden className="w-7 shrink-0 select-none text-right text-xs leading-6 text-zinc-400 tabular-nums">
-                  {n}
-                </span>
-                <span className="min-w-0 whitespace-pre-wrap break-words">{text || "\u00a0"}</span>
-              </div>
-            );
-          })}
+        <div className="mt-6">
+          <NoteLines content={note.content} highlight={highlight} />
         </div>
       </article>
 
