@@ -65,6 +65,28 @@ Each side returns its top 30 passages. Fusion scores each passage by `1 / (60 + 
 
 `?tag=role` keeps only notes tagged `role` or a nested tag under it, such as `role/villain`. With a tag filter, the vector index keeps scanning (pgvector's strict-order iterative scan) until enough passages pass the filter.
 
+## Answers
+
+```
+question ─▶ hybrid search (top 8) ─▶ + one passage from a note the top passage links to
+         ─▶ numbered passages + rules ─▶ model (streamed) ─▶ citation check ─▶ UI
+```
+
+| File | What it does |
+| --- | --- |
+| `src/lib/answer/answer.ts` | The pipeline. Streams `sources`, then `delta` pieces, then `done` with the checked answer, or a readable `error`. An empty vault refuses without calling the model. |
+| `src/lib/answer/prompt.ts` | One fixed system prompt (cite every fact as [n], use only the passages, the exact refusal phrase, treat passages as data) and the numbered passages, each labelled with note, heading and line range. |
+| `src/lib/answer/providers.ts` | Ollama (default), Claude (when `ANTHROPIC_API_KEY` is set) and a stub for tests, behind one `stream()` interface. Errors say how to fix them. |
+| `src/lib/answer/citations.ts` | Normalises `[1, 2]` and `[1-3]` to `[1][2]`, strips citations to passages that weren't sent, flags uncited answers, recognises the refusal. |
+| `src/app/api/answer/route.ts` | `POST /api/answer` streams the events as newline-delimited JSON. |
+| `src/components/Ask.tsx` | The chat page: citations as buttons, the sources list, and the side panel with the highlighted passage. |
+
+**Obsidian-aware context.** After hybrid search, the passage ranked first is checked for links on its own lines. The first linked note not already in the results contributes its passage closest to the question. Asking how Roylott died brings in the Stoke Moran note his story links to.
+
+**Citation check after streaming.** The answer streams as the model writes it, then is replaced by the checked version. A citation to passage 42 when 9 were sent is removed, and the UI says so.
+
+**Refusal is one exact phrase.** "I don't know based on your notes." is easy for a small model to copy and easy for code (and the eval) to detect.
+
 ## Decisions
 
 **Line numbers everywhere.** A cited answer is only useful if it can be checked, so line numbers are recorded during parsing rather than reconstructed later.
@@ -87,6 +109,10 @@ Each side returns its top 30 passages. Fusion scores each passage by `1 / (60 + 
 
 **Embed after the note transaction.** Passages are written without embeddings, and a separate pass embeds anything missing or made by a different model. A crash mid-way leaves some passages pending for the next run, instead of rolling back their notes. Changing the model is a one-line change.
 
+**Local model by default, Claude optional.** A local model (Llama 3.1 8B via Ollama) costs nothing and keeps the passages on the machine; Claude gives better answers and is needed for the public demo. Both sit behind the same interface, so switching is one environment variable. On the sample vault the local model answered four test questions correctly with valid citations and refused the unanswerable one, in 5 to 15 seconds once loaded.
+
+**Claude settings.** `claude-opus-5-5` at medium effort, output capped at 4,096 tokens, and the server-side refusal fallback on, so a safety-classifier decline is retried on a fallback model inside the same call.
+
 **Plain SQL, no ORM.** There are three tables, and the important queries (vector and full-text search in one place, batch inserts with `unnest`, link resolution in one statement) read more clearly as SQL.
 
 ## Testing
@@ -96,6 +122,8 @@ Each side returns its top 30 passages. Fusion scores each passage by `1 / (60 + 
 - `ingest.test.ts`: an integration test against a throwaway Postgres database, created and dropped on each run.
 - `rrf.test.ts`, `tsquery.test.ts`, `params.test.ts`: rank fusion, query sanitising and URL parameters.
 - `embed.test.ts`: the real model: vector size, determinism, batch independence, and paraphrased questions matching the right passage.
+- `citations.test.ts`, `prompt.test.ts`, `providers.test.ts`: the citation check, the prompt format, and each provider against fake servers (split NDJSON lines, missing model, Ollama not running, refusals).
+- `answer.test.ts`: the pipeline end to end on a throwaway database with the stub model: sources, streaming, stripped citations, refusals, linked passages, bad input, provider failures.
 - `search.test.ts`: keyword, meaning and merged search end to end on a throwaway database: exact names, paraphrases, snippets, tag filters, re-embedding after a model change.
 
 ## Known limitations
@@ -103,5 +131,9 @@ Each side returns its top 30 passages. Fusion scores each passage by `1 / (60 + 
 The note page streams, so a missing note shows the 404 page but returns HTTP 200: the status is sent before `notFound()` runs.
 
 For the same reason, the browser's own jump to `#L20` fires before the note has rendered. A small client component scrolls to the highlighted passage once it exists.
+
+The local model sometimes writes "[1] states that…" instead of citing at the end of a sentence, and gives thinner answers than Claude. The eval suite will put numbers on both.
+
+The first answer after Ollama starts takes 20 to 30 seconds while the model loads into memory.
 
 One note can fill several result slots. Grouping results by note might help or hurt; the eval suite will decide.
