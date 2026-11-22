@@ -1,24 +1,35 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { ScrollToLine } from "@/components/ScrollToLine";
 import { getBacklinks, getNote, getOutgoingLinks } from "@/lib/notes";
 
-export default function NotePage({ params }: PageProps<"/notes/[id]">) {
+export default function NotePage({ params, searchParams }: PageProps<"/notes/[id]">) {
   return (
     <main className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6">
       <Link href="/" className="text-sm text-zinc-500 hover:underline">
         ← All notes
       </Link>
       <Suspense fallback={<p className="mt-6 text-sm text-zinc-500">Loading note…</p>}>
-        {params.then(({ id }) => (
-          <NoteView id={id} />
+        {Promise.all([params, searchParams]).then(([{ id }, sp]) => (
+          <NoteView id={id} lines={typeof sp.lines === "string" ? sp.lines : undefined} />
         ))}
       </Suspense>
     </main>
   );
 }
 
-async function NoteView({ id }: { id: string }) {
+/** "6-9" → [6, 9]; anything else → null. */
+function parseLineRange(value: string | undefined): [number, number] | null {
+  const m = value?.match(/^(\d{1,6})(?:-(\d{1,6}))?$/);
+  if (!m) return null;
+  const start = Number(m[1]);
+  const end = m[2] ? Number(m[2]) : start;
+  return start >= 1 && end >= start ? [start, end] : null;
+}
+
+async function NoteView({ id, lines }: { id: string; lines?: string }) {
+  const highlight = parseLineRange(lines);
   const noteId = Number(id);
   if (!Number.isInteger(noteId) || noteId <= 0) notFound();
   const [note, outgoing, backlinks] = await Promise.all([
@@ -50,8 +61,26 @@ async function NoteView({ id }: { id: string }) {
             ))}
           </div>
         )}
-        {/* Raw Markdown for now; rendered Markdown and passage highlighting come with cited answers. */}
-        <pre className="mt-6 whitespace-pre-wrap break-words font-sans text-sm leading-6">{note.content}</pre>
+        {/* Raw Markdown, one anchor per line (#L12) so search results and citations can point at a passage. */}
+        {highlight && <ScrollToLine line={highlight[0]} />}
+        <div className="mt-6 text-sm leading-6">
+          {note.content.split(/\r?\n/).map((text, i) => {
+            const n = i + 1;
+            const marked = highlight !== null && n >= highlight[0] && n <= highlight[1];
+            return (
+              <div
+                key={n}
+                id={`L${n}`}
+                className={`flex scroll-mt-24 gap-3 ${marked ? "-mx-2 rounded-sm bg-amber-100 px-2 dark:bg-amber-500/20" : ""}`}
+              >
+                <span aria-hidden className="w-7 shrink-0 select-none text-right text-xs leading-6 text-zinc-400 tabular-nums">
+                  {n}
+                </span>
+                <span className="min-w-0 whitespace-pre-wrap break-words">{text || "\u00a0"}</span>
+              </div>
+            );
+          })}
+        </div>
       </article>
 
       <aside className="space-y-8 text-sm">
