@@ -1,3 +1,4 @@
+import type { Pool } from "pg";
 import { pool } from "@/lib/db";
 
 export interface Note {
@@ -25,16 +26,16 @@ export interface Backlink {
   mentions: { line: number; text: string }[];
 }
 
-export async function getNote(id: number): Promise<Note | null> {
-  const { rows } = await pool.query<Note>(
+export async function getNote(id: number, db: Pool = pool): Promise<Note | null> {
+  const { rows } = await db.query<Note>(
     "SELECT id, path, title, content, tags, aliases FROM notes WHERE id = $1",
     [id],
   );
   return rows[0] ?? null;
 }
 
-export async function getOutgoingLinks(noteId: number): Promise<OutgoingLink[]> {
-  const { rows } = await pool.query<OutgoingLink>(
+export async function getOutgoingLinks(noteId: number, db: Pool = pool): Promise<OutgoingLink[]> {
+  const { rows } = await db.query<OutgoingLink>(
     `SELECT l.target, l.heading, l.embed, l.line,
             l.target_note_id AS "targetNoteId", t.title AS "targetTitle"
        FROM links l LEFT JOIN notes t ON t.id = l.target_note_id
@@ -46,8 +47,8 @@ export async function getOutgoingLinks(noteId: number): Promise<OutgoingLink[]> 
 }
 
 /** Notes that link to this one (self-links left out), grouped by linking note. */
-export async function getBacklinks(noteId: number): Promise<Backlink[]> {
-  const { rows } = await pool.query<{ noteId: number; title: string; line: number; text: string }>(
+export async function getBacklinks(noteId: number, db: Pool = pool): Promise<Backlink[]> {
+  const { rows } = await db.query<{ noteId: number; title: string; line: number; text: string }>(
     `SELECT DISTINCT s.id AS "noteId", s.title, l.line,
             (string_to_array(s.content, E'\\n'))[l.line] AS text
        FROM links l JOIN notes s ON s.id = l.source_note_id
@@ -62,4 +63,35 @@ export async function getBacklinks(noteId: number): Promise<Backlink[]> {
     byNote.set(r.noteId, entry);
   }
   return [...byNote.values()];
+}
+
+/**
+ * Finds a note the way a person names it: by title, then by path (with or
+ * without ".md"), then by alias, ignoring case. Returns null if none match.
+ */
+export async function findNoteByName(name: string, db: Pool = pool): Promise<Note | null> {
+  const { rows } = await db.query<Note>(
+    `SELECT id, path, title, content, tags, aliases FROM notes
+      WHERE lower(title) = lower($1)
+         OR lower(regexp_replace(path, '\\.md$', '', 'i')) = lower(regexp_replace($1, '\\.md$', '', 'i'))
+         OR EXISTS (SELECT 1 FROM unnest(aliases) a WHERE lower(a) = lower($1))
+      ORDER BY (lower(title) = lower($1)) DESC, length(path), path
+      LIMIT 1`,
+    [name.trim()],
+  );
+  return rows[0] ?? null;
+}
+
+/** Up to `limit` note titles that contain the given text, for "did you mean" hints. */
+export async function similarNoteTitles(name: string, limit = 5, db: Pool = pool): Promise<string[]> {
+  const words = name.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+  if (words.length === 0) return [];
+  const { rows } = await db.query<{ title: string }>(
+    `SELECT title FROM notes
+      WHERE (SELECT count(*) FROM unnest($1::text[]) w WHERE lower(title) LIKE '%' || w || '%') > 0
+      ORDER BY (SELECT count(*) FROM unnest($1::text[]) w WHERE lower(title) LIKE '%' || w || '%') DESC, title
+      LIMIT $2`,
+    [words, limit],
+  );
+  return rows.map((r) => r.title);
 }

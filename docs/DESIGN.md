@@ -117,6 +117,30 @@ evals/questions.json ─▶ for each question:
 
 **Runs are kept in the repo.** Each full run is written to `evals/runs/` with the version, commit and models used, so the score history survives rebuilding the database and every number in the README can be traced to a file.
 
+## MCP server
+
+```
+Claude Desktop ─stdio─▶ scripts/mcp.ts ─▶ createCairnlightServer() ─▶ read-only Postgres pool
+                                            ├─ search_notes   (hybrid search)
+                                            ├─ get_note       (note + line numbers, tags, links)
+                                            ├─ list_backlinks (linking notes + the mentioning line)
+                                            └─ ask_vault      (the full answer pipeline)
+```
+
+| File | What it does |
+| --- | --- |
+| `src/lib/mcp/server.ts` | The four tools, their input schemas (zod), read-only annotations, output formatting and size caps. Errors come back as tool errors with a readable message, never as crashes. |
+| `scripts/mcp.ts` | Starts the server on stdio with a read-only pool and closes cleanly when the client goes away. |
+| `scripts/mcp-stdout-guard.ts` | Imported first: sends all console output to stderr, because over stdio, stdout must carry only MCP messages and the embedding library logs with `console.log`. |
+
+**Read-only twice.** The tools only run queries, and the pool is opened with `default_transaction_read_only=on`, so Postgres would reject a write even if a bug tried one. A test checks that a `DELETE` through that pool fails.
+
+**Find notes the way people name them.** Title, path or alias, ignoring case. When nothing matches, the error lists close titles, so the calling model can retry instead of giving up.
+
+**Line numbers in `get_note`.** Each line is prefixed with its number, so a model reading a note can cite the same line ranges that `search_notes` and `ask_vault` report.
+
+**Text plus structure.** `search_notes` returns readable text for the model and the same results as structured content for clients that use it.
+
 ## Decisions
 
 **Line numbers everywhere.** A cited answer is only useful if it can be checked, so line numbers are recorded during parsing rather than reconstructed later.
@@ -158,6 +182,7 @@ evals/questions.json ─▶ for each question:
 - `score.test.ts`, `judge.test.ts`: the scoring rules, claim splitting, the judge prompt and verdict parsing (including malformed replies and the retry).
 - `run.test.ts`: the eval runner end to end on a throwaway database with stub answer and judge models, including a failed answer and saving runs.
 - `evals/questions.test.ts`: the question set against the sample vault.
+- `mcp/server.test.ts`: a real MCP client against the server over an in-memory transport: the tool list and annotations, each tool's output, lookups by alias and path, size caps, input limits, and the read-only connection.
 
 ## Known limitations
 

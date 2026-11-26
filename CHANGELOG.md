@@ -2,6 +2,14 @@
 
 Cairnlight uses [semantic versioning](https://semver.org). Until 1.0, each minor version adds one major capability; see the [roadmap](README.md#roadmap) for what's left.
 
+## [0.6.0] - 2026-11-25
+
+### Added
+- MCP server (`npm run mcp`, stdio) so Claude Desktop and other MCP clients can use the vault: `search_notes`, `get_note`, `list_backlinks` and `ask_vault`.
+- Notes can be looked up by title, path or alias, ignoring case, with "did you mean" suggestions when nothing matches.
+- Guardrails: every tool is marked read-only, the server's database connection is read-only at the Postgres level, inputs are length-checked, and results are capped at 20,000 characters.
+- README instructions for connecting Claude Desktop.
+
 ## [0.5.0] - 2026-11-25
 
 ### Added
@@ -61,6 +69,7 @@ First full eval run, then the context change above, both with Llama 3.1 8B answe
 - Ingest script that loads a vault folder and skips unchanged notes.
 - Sample vault: 57 linked notes on *The Adventures of Sherlock Holmes*.
 
+[0.6.0]: https://github.com/TabascoSlim/cairnlight/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/TabascoSlim/cairnlight/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/TabascoSlim/cairnlight/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/TabascoSlim/cairnlight/compare/v0.2.0...v0.3.0
