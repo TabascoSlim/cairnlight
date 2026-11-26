@@ -12,6 +12,22 @@ Cairnlight uses [semantic versioning](https://semver.org). Until 1.0, each minor
 - Question set of 40 (15 direct, 10 linked, 8 exact-term, 7 unanswerable), with a test that checks every expected note exists, every evidence quote matches its note word for word, every linked pair is really linked, and no unanswerable question is answered anywhere in the vault.
 - The version number is shown in the nav bar.
 
+### Changed
+- Answers draw on at most three passages from any one note, so a long note can't crowd out the note that holds the answer.
+- The link step follows links anywhere in the notes of the top three passages and adds the linked passage closest in meaning to the question, instead of the first link on the top passage.
+
+### Scores
+First full eval run, then the context change above, both with Llama 3.1 8B answering and judging:
+
+| Score | Before | After |
+| --- | --- | --- |
+| Retrieval hit rate (top 5) | 91% | 91% |
+| Linked: both notes in context | 80% | 90% |
+| Groundedness | 88% | 88% |
+| Answer correctness | 92% | 94% |
+| Honest "I don't know" | 5/7 | 5/7 |
+| False refusals | 3/33 | 2/33 |
+
 ### Fixed
 - Integration tests no longer report an unhandled error when a test database is dropped while a connection is still closing.
 

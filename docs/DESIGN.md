@@ -165,8 +165,14 @@ The note page streams, so a missing note shows the 404 page but returns HTTP 200
 
 For the same reason, the browser's own jump to `#L20` fires before the note has rendered. A small client component scrolls to the highlighted passage once it exists.
 
-The local model sometimes writes "[1] states that…" instead of citing at the end of a sentence, and gives thinner answers than Claude. The eval suite will put numbers on both.
+The local model sometimes writes "[1] states that…" instead of citing at the end of a sentence, and gives thinner answers than Claude.
+
+The local judge is harsher than it should be. In a hand check of its lowest verdicts, two correct answers were graded wrong (the Red-Headed League's pay, the fate of the *Lone Star*), so groundedness and correctness are likely understated. A stronger judge model (`JUDGE_PROVIDER=anthropic`) should fix this once an API key is set.
+
+Refusals are scored by the exact phrase. "Isa Whitney's wife is not mentioned in the passages. I don't know." is honest but counts as an answer, which keeps the score strict and easy to check.
+
+Each eval run is one sample: the model runs at a low but non-zero temperature, so a question can flip between runs. Small changes (one or two questions) are within that noise.
 
 The first answer after Ollama starts takes 20 to 30 seconds while the model loads into memory.
 
-One note can fill several result slots. Grouping results by note might help or hurt; the eval suite will decide.
+Search results (unlike the passages sent for an answer) can still show several passages from one note. Two story questions miss the top 5 because character notes about the same people rank above the story.

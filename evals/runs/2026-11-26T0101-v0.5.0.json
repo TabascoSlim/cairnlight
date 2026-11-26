@@ -1,0 +1,2436 @@
+{
+  "meta": {
+    "startedAt": "2026-11-26T01:01:12.614Z",
+    "finishedAt": "2026-11-26T01:07:18.258Z",
+    "version": "0.5.0",
+    "gitCommit": "9a7d001",
+    "label": "max 3 passages per note; question-aware link step",
+    "answerModel": "ollama/llama3.1:8b",
+    "judgeModel": "ollama/llama3.1:8b",
+    "questionCount": 40,
+    "partial": false
+  },
+  "summary": {
+    "questions": 40,
+    "errors": 0,
+    "retrieval": {
+      "hybrid": {
+        "hits": 30,
+        "total": 33
+      },
+      "keyword": {
+        "hits": 30,
+        "total": 33
+      },
+      "semantic": {
+        "hits": 28,
+        "total": 33
+      },
+      "byCategory": {
+        "direct": {
+          "hits": 13,
+          "total": 15
+        },
+        "linked": {
+          "hits": 9,
+          "total": 10
+        },
+        "exact": {
+          "hits": 8,
+          "total": 8
+        }
+      }
+    },
+    "linkedContext": {
+      "hits": 9,
+      "total": 10
+    },
+    "citations": {
+      "valid": {
+        "hits": 33,
+        "total": 33
+      },
+      "citesExpected": {
+        "hits": 30,
+        "total": 31
+      },
+      "uncited": {
+        "hits": 1,
+        "total": 33
+      }
+    },
+    "groundedness": {
+      "score": 30,
+      "total": 34,
+      "judged": 31,
+      "failed": 0
+    },
+    "correctness": {
+      "score": 29,
+      "total": 31
+    },
+    "refusals": {
+      "honest": {
+        "hits": 5,
+        "total": 7
+      },
+      "false": {
+        "hits": 2,
+        "total": 33
+      }
+    }
+  },
+  "results": [
+    {
+      "id": "D01",
+      "category": "direct",
+      "question": "How did Grimesby Roylott die?",
+      "expectedNotes": [
+        "The Adventure of the Speckled Band"
+      ],
+      "retrieval": {
+        "hybrid": [
+          "Grimesby Roylott",
+          "Grimesby Roylott",
+          "Grimesby Roylott",
+          "Grimesby Roylott",
+          "Holmes as Judge"
+        ],
+        "keyword": [
+          "Grimesby Roylott",
+          "Grimesby Roylott",
+          "Grimesby Roylott",
+          "Grimesby Roylott",
+          "Helen Stoner"
+        ],
+        "semantic": [
+          "Grimesby Roylott",
+          "Grimesby Roylott",
+          "Grimesby Roylott",
+          "Grimesby Roylott",
+          "Holmes as Judge"
+        ]
+      },
+      "context": [
+        "Grimesby Roylott",
+        "Grimesby Roylott",
+        "Grimesby Roylott",
+        "Holmes as Judge",
+        "The Adventure of the Speckled Band",
+        "Stoke Moran",
+        "The Adventure of the Speckled Band",
+        "The Boscombe Valley Mystery",
+        "Helen Stoner"
+      ],
+      "answer": {
+        "text": "Grimesby Roylott died when a swamp adder, which he had trained to climb down a bell-pull, turned on him and bit him after being driven back through a ventilator by Holmes's blows [5].",
+        "cited": [
+          5
+        ],
+        "invalid": [],
+        "refused": false,
+        "uncited": false,
+        "citedTitles": [
+          "The Adventure of the Speckled Band"
+        ],
+        "ms": 10480
+      },
+      "judge": {
+        "claims": [
+          "supported"
+        ],
+        "answer": "correct"
+      }
+    },
+    {
+      "id": "D02",
+      "category": "direct",
+      "question": "What work did the Red-Headed League give Jabez Wilson, and what did it pay?",
+      "expectedNotes": [
+        "The Red-Headed League"
+      ],
+      "retrieval": {
+        "hybrid": [
+          "The Red-Headed League",
+          "Jabez Wilson",
+          "The Red-Headed League",
+          "The Red-Headed League",
+          "The Red-Headed League"
+        ],
+        "keyword": [
+          "The Red-Headed League",
+          "The Red-Headed League",
+          "Jabez Wilson",
+          "The Red-Headed League",
+          "The Red-Headed League"
+        ],
+        "semantic": [
+          "Jabez Wilson",
+          "The Red-Headed League",
+          "The Red-Headed League",
+          "John Clay",
+          "The Red-Headed League"
+        ]
+      },
+      "context": [
+        "The Red-Headed League",
+        "Jabez Wilson",
+        "The Red-Headed League",
+        "The Red-Headed League",
+        "John Clay",
+        "Saxe-Coburg Square",
+        "Scotland Yard",
+        "Holmes's Methods",
+        "Sherlock Holmes"
+      ],
+      "answer": {
+        "text": "The Red-Headed League gave Jabez Wilson the task of copying out the *Encyclopaedia Britannica* by hand, from 10 to 2 each day, without leaving the office. It paid four pounds a week. [1][3]",
+        "cited": [
+          1,
+          3
+        ],
+        "invalid": [],
+        "refused": false,
+        "uncited": false,
+        "citedTitles": [
+          "The Red-Headed League",
+          "The Red-Headed League"
+        ],
+        "ms": 11499
+      },
+      "judge": {
+        "claims": [
+          "supported"
+        ],
+        "answer": "correct"
+      }
+    },
+    {
+      "id": "D03",
+      "category": "direct",
+      "question": "Where was the blue carbuncle found?",
+      "expectedNotes": [
+        "The Adventure of the Blue Carbuncle"
+      ],
+      "retrieval": {
+        "hybrid": [
+          "The Adventure of the Blue Carbuncle",
+          "The Adventure of the Blue Carbuncle",
+          "Precious Stones",
+          "The Adventure of the Blue Carbuncle",
+          "The Adventure of the Blue Carbuncle"
+        ],
+        "keyword": [
+          "The Adventure of the Blue Carbuncle",
+          "The Adventure of the Blue Carbuncle",
+          "Precious Stones",
+          "The Adventure of the Blue Carbuncle",
+          "The Adventure of the Blue Carbuncle"
+        ],
+        "semantic": [
+          "The Adventure of the Blue Carbuncle",
+          "Precious Stones",
+          "The Adventure of the Blue Carbuncle",
+          "The Adventure of the Blue Carbuncle",
+          "The Adventure of the Blue Carbuncle"
+        ]
+      },
+      "context": [
+        "The Adventure of the Blue Carbuncle",
+        "The Adventure of the Blue Carbuncle",
+        "Precious Stones",
+        "The Adventure of the Blue Carbuncle",
+        "James Ryder",
+        "Henry Baker",
+        "Sherlock Holmes",
+        "Holmes's Methods",
+        "Holmes as Judge"
+      ],
+      "answer": {
+        "text": "The blue carbuncle was found in the crop of a goose at the Hotel Cosmopolitan, and later it was also found in a goose at Mrs Oakshott's house in Brixton Road [1][5].",
+        "cited": [
+          1,
+          5
+        ],
+        "invalid": [],
+        "refused": false,
+        "uncited": false,
+        "citedTitles": [
+          "The Adventure of the Blue Carbuncle",
+          "James Ryder"
+        ],
+        "ms": 14172
+      },
+      "judge": {
+        "claims": [
+          "partial"
+        ],
+        "answer": "partial"
+      }
+    },
+    {
+      "id": "D04",
+      "category": "direct",
+      "question": "What did Holmes ask the King of Bohemia for instead of the emerald ring?",
+      "expectedNotes": [
+        "A Scandal in Bohemia"
+      ],
+      "retrieval": {
+        "hybrid": [
+          "King of Bohemia",
+          "A Scandal in Bohemia",
+          "Sherlock Holmes",
+          "King of Bohemia",
+          "A Scandal in Bohemia"
+        ],
+        "keyword": [
+          "A Scandal in Bohemia",
+          "King of Bohemia",
+          "King of Bohemia",
+          "Sherlock Holmes",
+          "A Scandal in Bohemia"
+        ],
+        "semantic": [
+          "King of Bohemia",
+          "Sherlock Holmes",
+          "A Scandal in Bohemia",
+          "A Scandal in Bohemia",
+          "A Scandal in Bohemia"
+        ]
+      },
+      "context": [
+        "King of Bohemia",
+        "A Scandal in Bohemia",
+        "Sherlock Holmes",
+        "King of Bohemia",
+        "A Scandal in Bohemia",
+        "A Scandal in Bohemia",
+        "King of Bohemia",
+        "Precious Stones",
+        "Irene Adler"
+      ],
+      "answer": {
+        "text": "Holmes asked for the photograph of Irene Adler instead of the emerald ring. [2] and [8]",
+        "cited": [
+          2,
+          8
+        ],
+        "invalid": [],
+        "refused": false,
+        "uncited": false,
+        "citedTitles": [
+          "A Scandal in Bohemia",
+          "Precious Stones"
+        ],
+        "ms": 4616
+      },
+      "judge": {
+        "claims": [
+          "supported",
+          "supported"
+        ],
+        "answer": "correct"
+      }
+    },
+    {
+      "id": "D05",
+      "category": "direct",
+      "question": "What was Victor Hatherley hired to repair, and where?",
+      "expectedNotes": [
+        "The Adventure of the Engineer's Thumb"
+      ],
+      "retrieval": {
+        "hybrid": [
+          "Victor Hatherley",
+          "John Watson",
+          "The Adventure of the Engineer's Thumb",
+          "The Adventure of the Engineer's Thumb",
+          "The Adventure of the Engineer's Thumb"
+        ],
+        "keyword": [
+          "Victor Hatherley",
+          "Lysander Stark",
+          "The Adventure of the Engineer's Thumb",
+          "Inspector Bradstreet",
+          "John Watson"
+        ],
+        "semantic": [
+          "Victor Hatherley",
+          "John Watson",
+          "The Adventure of the Engineer's Thumb",
+          "The Adventure of the Engineer's Thumb",
+          "Hatty Doran"
+        ]
+      },
+      "context": [
+        "Victor Hatherley",
+        "John Watson",
+        "The Adventure of the Engineer's Thumb",
+        "The Adventure of the Engineer's Thumb",
+        "The Adventure of the Engineer's Thumb",
+        "Inspector Bradstreet",
+        "Lysander Stark",
+        "221B Baker Street",
+        "Stoke Moran"
+      ],
+      "answer": {
+        "text": "Victor Hatherley was hired to repair a hydraulic press at a house near Eyford, in Berkshire. [4]",
+        "cited": [
+          4
+        ],
+        "invalid": [],
+        "refused": false,
+        "uncited": false,
+        "citedTitles": [
+          "The Adventure of the Engineer's Thumb"
+        ],
+        "ms": 5582
+      },
+      "judge": {
+        "claims": [
+          "supported"
+        ],
+        "answer": "correct"
+      }
+    },
+    {
+      "id": "D06",
+      "category": "direct",
+      "question": "What was the hydraulic press in The Engineer's Thumb really used for?",
+      "expectedNotes": [
+        "The Adventure of the Engineer's Thumb"
+      ],
+      "retrieval": {
+        "hybrid": [
+          "The Adventure of the Engineer's Thumb",
+          "The Adventure of the Engineer's Thumb",
+          "The Adventure of the Engineer's Thumb",
+          "The Adventure of the Engineer's Thumb",
+          "The Adventure of the Engineer's Thumb"
+        ],
+        "keyword": [
+          "The Adventure of the Engineer's Thumb",
+          "The Adventure of the Engineer's Thumb",
+          "The Adventure of the Engineer's Thumb",
+          "The Adventure of the Engineer's Thumb",
+          "The Adventure of the Engineer's Thumb"
+        ],
+        "semantic": [
+          "The Adventure of the Engineer's Thumb",
+          "The Adventure of the Engineer's Thumb",
+          "The Adventure of the Engineer's Thumb",
+          "The Adventure of the Engineer's Thumb",
+          "The Adventure of the Engineer's Thumb"
+        ]
+      },
+      "context": [
+        "The Adventure of the Engineer's Thumb",
+        "The Adventure of the Engineer's Thumb",
+        "The Adventure of the Engineer's Thumb",
+        "Victor Hatherley",
+        "Lysander Stark",
+        "John Watson",
+        "Inspector Bradstreet",
+        "Scotland Yard",
+        "Sherlock Holmes"
+      ],
+      "answer": {
+        "text": "The hydraulic press was used to compress fuller's earth, a valuable clay, according to Colonel Lysander Stark [2]. However, Hatherley noticed a metallic crust on the floor, which was not fuller's earth [3].",
+        "cited": [
+          2,
+          3
+        ],
+        "invalid": [],
+        "refused": false,
+        "uncited": false,
+        "citedTitles": [
+          "The Adventure of the Engineer's Thumb",
+          "The Adventure of the Engineer's Thumb"
+        ],
+        "ms": 9913
+      },
+      "judge": {
+        "claims": [
+          "supported",
+          "supported"
+        ],
+        "answer": "correct"
+      }
+    },
+    {
+      "id": "D07",
+      "category": "direct",
+      "question": "What conditions came with Violet Hunter's job at the Copper Beeches?",
+      "expectedNotes": [
+        "The Adventure of the Copper Beeches"
+      ],
+      "retrieval": {
+        "hybrid": [
+          "The Adventure of the Copper Beeches",
+          "The Adventure of the Copper Beeches",
+          "Violet Hunter",
+          "The Adventure of the Copper Beeches",
+          "The Adventure of the Copper Beeches"
+        ],
+        "keyword": [
+          "The Adventure of the Copper Beeches",
+          "Violet Hunter",
+          "The Adventure of the Copper Beeches",
+          "The Adventure of the Copper Beeches",
+          "The Adventure of the Copper Beeches"
+        ],
+        "semantic": [
+          "The Adventure of the Copper Beeches",
+          "The Adventure of the Copper Beeches",
+          "The Adventure of the Copper Beeches",
+          "Violet Hunter",
+          "The Adventure of the Copper Beeches"
+        ]
+      },
+      "context": [
+        "The Adventure of the Copper Beeches",
+        "The Adventure of the Copper Beeches",
+        "Violet Hunter",
+        "The Adventure of the Copper Beeches",
+        "Jephro Rucastle",
+        "Alice Rucastle",
+        "Home",
+        "Holmes's Failures",
+        "John Watson"
+      ],
+      "answer": {
+        "text": "Violet Hunter's job at the Copper Beeches came with the conditions that she must cut off her long chestnut hair, wear a dress of Jephro Rucastle's choosing, and sit where she was told. [2]",
+        "cited": [
+          2
+        ],
+        "invalid": [],
+        "refused": false,
+        "uncited": false,
+        "citedTitles": [
+          "The Adventure of the Copper Beeches"
+        ],
+        "ms": 10404
+      },
+      "judge": {
+        "claims": [
+          "supported"
+        ],
+        "answer": "correct"
+      }
+    },
+    {
+      "id": "D08",
+      "category": "direct",
+      "question": "How did Holmes show that Hugh Boone was Neville St. Clair?",
+      "expectedNotes": [
+        "The Man with the Twisted Lip"
+      ],
+      "retrieval": {
+        "hybrid": [
+          "Neville St. Clair",
+          "Neville St. Clair",
+          "Neville St. Clair",
+          "Inspector Bradstreet",
+          "Disguise"
+        ],
+        "keyword": [
+          "Neville St. Clair",
+          "Neville St. Clair",
+          "Neville St. Clair",
+          "Disguise",
+          "Inspector Bradstreet"
+        ],
+        "semantic": [
+          "Neville St. Clair",
+          "Neville St. Clair",
+          "Inspector Bradstreet",
+          "Neville St. Clair",
+          "The Man with the Twisted Lip"
+        ]
+      },
+      "context": [
+        "Neville St. Clair",
+        "Neville St. Clair",
+        "Neville St. Clair",
+        "Inspector Bradstreet",
+        "Disguise",
+        "The Man with the Twisted Lip",
+        "The Man with the Twisted Lip",
+        "Sherlock Holmes",
+        "Bar of Gold"
+      ],
+      "answer": {
+        "text": "Holmes washed Hugh Boone's face at Bow Street, revealing Neville St. Clair's features underneath. [2][4]",
+        "cited": [
+          2,
+          4
+        ],
+        "invalid": [],
+        "refused": false,
+        "uncited": false,
+        "citedTitles": [
+          "Neville St. Clair",
+          "Inspector Bradstreet"
+        ],
+        "ms": 3944
+      },
+      "judge": {
+        "claims": [
+          "partial"
+        ],
+        "answer": "partial"
+      }
+    },
+    {
+      "id": "D09",
+      "category": "direct",
+      "question": "Why did Hatty Doran think her first husband was dead?",
+      "expectedNotes": [
+        "The Adventure of the Noble Bachelor"
+      ],
+      "retrieval": {
+        "hybrid": [
+          "Hatty Doran",
+          "The Adventure of the Noble Bachelor",
+          "The Adventure of the Noble Bachelor",
+          "Lord Robert St. Simon",
+          "The Adventure of the Noble Bachelor"
+        ],
+        "keyword": [
+          "Hatty Doran",
+          "The Adventure of the Noble Bachelor",
+          "Holmes's Methods",
+          "Holmes's Methods",
+          "Inspector Lestrade"
+        ],
+        "semantic": [
+          "Hatty Doran",
+          "Grimesby Roylott",
+          "The Adventure of the Noble Bachelor",
+          "Grimesby Roylott",
+          "The Adventure of the Noble Bachelor"
+        ]
+      },
+      "context": [
+        "Hatty Doran",
+        "The Adventure of the Noble Bachelor",
+        "The Adventure of the Noble Bachelor",
+        "Lord Robert St. Simon",
+        "The Adventure of the Noble Bachelor",
+        "The Adventure of the Copper Beeches",
+        "Henry Baker",
+        "Alice Rucastle",
+        "Inspector Lestrade"
+      ],
+      "answer": {
+        "text": "Hatty Doran thought her first husband, Francis Hay Moulton, was dead because he was reported killed in an Apache attack. [2]",
+        "cited": [
+          2
+        ],
+        "invalid": [],
+        "refused": false,
+        "uncited": false,
+        "citedTitles": [
+          "The Adventure of the Noble Bachelor"
+        ],
+        "ms": 4377
+      },
+      "judge": {
+        "claims": [
+          "supported"
+        ],
+        "answer": "correct"
+      }
+    },
+    {
+      "id": "D10",
+      "category": "direct",
+      "question": "How many beryls were missing from the Beryl Coronet?",
+      "expectedNotes": [
+        "The Adventure of the Beryl Coronet"
+      ],
+      "retrieval": {
+        "hybrid": [
+          "The Adventure of the Beryl Coronet",
+          "The Adventure of the Beryl Coronet",
+          "Precious Stones",
+          "The Adventure of the Beryl Coronet",
+          "The Adventure of the Beryl Coronet"
+        ],
+        "keyword": [
+          "The Adventure of the Beryl Coronet",
+          "The Adventure of the Beryl Coronet",
+          "The Adventure of the Beryl Coronet",
+          "The Adventure of the Beryl Coronet",
+          "The Adventure of the Beryl Coronet"
+        ],
+        "semantic": [
+          "Precious Stones",
+          "The Adventure of the Beryl Coronet",
+          "The Adventure of the Beryl Coronet",
+          "The Adventure of the Beryl Coronet",
+          "The Adventure of the Beryl Coronet"
+        ]
+      },
+      "context": [
+        "The Adventure of the Beryl Coronet",
+        "The Adventure of the Beryl Coronet",
+        "Precious Stones",
+        "The Adventure of the Beryl Coronet",
+        "Mary Holder",
+        "Alexander Holder",
+        "George Burnwell",
+        "221B Baker Street",
+        "Disguise"
+      ],
+      "answer": {
+        "text": "Three beryls were missing from the Beryl Coronet [1].",
+        "cited": [
+          1
+        ],
+        "invalid": [],
+        "refused": false,
+        "uncited": false,
+        "citedTitles": [
+          "The Adventure of the Beryl Coronet"
+        ],
+        "ms": 6732
+      },
+      "judge": {
+        "claims": [
+          "partial"
+        ],
+        "answer": "correct"
+      }
+    },
+    {
+      "id": "D11",
+      "category": "direct",
+      "question": "Where were the three letters with orange pips posted from?",
+      "expectedNotes": [
+        "The Five Orange Pips"
+      ],
+      "retrieval": {
+        "hybrid": [
+          "The Five Orange Pips",
+          "The Five Orange Pips",
+          "The Five Orange Pips",
+          "The Five Orange Pips",
+          "The Five Orange Pips"
+        ],
+        "keyword": [
+          "The Five Orange Pips",
+          "The Five Orange Pips",
+          "The Five Orange Pips",
+          "The Five Orange Pips",
+          "The Five Orange Pips"
+        ],
+        "semantic": [
+          "The Five Orange Pips",
+          "The Five Orange Pips",
+          "The Five Orange Pips",
+          "The Five Orange Pips",
+          "The Five Orange Pips"
+        ]
+      },
+      "context": [
+        "The Five Orange Pips",
+        "The Five Orange Pips",
+        "The Five Orange Pips",
+        "Elias Openshaw",
+        "John Openshaw",
+        "Home",
+        "Holmes's Failures",
+        "James Windibank",
+        "John Watson"
+      ],
+      "answer": {
+        "text": "The letters with orange pips were posted from Pondicherry, India [4], Dundee [1], and East London [1].",
+        "cited": [
+          4,
+          1
+        ],
+        "invalid": [],
+        "refused": false,
+        "uncited": false,
+        "citedTitles": [
+          "Elias Openshaw",
+          "The Five Orange Pips"
+        ],
+        "ms": 8431
+      },
+      "judge": {
+        "claims": [
+          "supported"
+        ],
+        "answer": "correct"
+      }
+    },
+    {
+      "id": "D12",
+      "category": "direct",
+      "question": "What did Holmes deduce about the killer from the ground at Boscombe Pool?",
+      "expectedNotes": [
+        "The Boscombe Valley Mystery"
+      ],
+      "retrieval": {
+        "hybrid": [
+          "The Boscombe Valley Mystery",
+          "The Boscombe Valley Mystery",
+          "The Boscombe Valley Mystery",
+          "The Boscombe Valley Mystery",
+          "Holmes's Failures"
+        ],
+        "keyword": [
+          "The Boscombe Valley Mystery",
+          "Holmes's Failures",
+          "The Boscombe Valley Mystery",
+          "Holmes as Judge",
+          "The Boscombe Valley Mystery"
+        ],
+        "semantic": [
+          "The Boscombe Valley Mystery",
+          "The Boscombe Valley Mystery",
+          "The Boscombe Valley Mystery",
+          "Inspector Lestrade",
+          "The Boscombe Valley Mystery"
+        ]
+      },
+      "context": [
+        "The Boscombe Valley Mystery",
+        "The Boscombe Valley Mystery",
+        "The Boscombe Valley Mystery",
+        "Holmes's Failures",
+        "Holmes as Judge",
+        "Holmes as Judge",
+        "Holmes's Methods",
+        "Scotland Yard",
+        "Inspector Lestrade"
+      ],
+      "answer": {
+        "text": "Holmes deduced that the killer was a tall man, left-handed, who limps on his right leg, wears thick-soled shooting boots, a grey cloak, and smokes Indian cigars through a holder. [1]",
+        "cited": [
+          1
+        ],
+        "invalid": [],
+        "refused": false,
+        "uncited": false,
+        "citedTitles": [
+          "The Boscombe Valley Mystery"
+        ],
+        "ms": 9518
+      },
+      "judge": {
+        "claims": [
+          "supported"
+        ],
+        "answer": "correct"
+      }
+    },
+    {
+      "id": "D13",
+      "category": "direct",
+      "question": "Which typewriter faults linked James Windibank to Hosmer Angel's letters?",
+      "expectedNotes": [
+        "A Case of Identity"
+      ],
+      "retrieval": {
+        "hybrid": [
+          "James Windibank",
+          "A Case of Identity",
+          "James Windibank",
+          "James Windibank",
+          "A Case of Identity"
+        ],
+        "keyword": [
+          "James Windibank",
+          "James Windibank",
+          "James Windibank",
+          "A Case of Identity",
+          "James McCarthy"
+        ],
+        "semantic": [
+          "James Windibank",
+          "A Case of Identity",
+          "James Windibank",
+          "A Case of Identity",
+          "A Case of Identity"
+        ]
+      },
+      "context": [
+        "James Windibank",
+        "A Case of Identity",
+        "James Windibank",
+        "James Windibank",
+        "A Case of Identity",
+        "A Case of Identity",
+        "Mary Sutherland",
+        "Disguise",
+        "John Watson"
+      ],
+      "answer": {
+        "text": "The typewriter faults that linked James Windibank to Hosmer Angel's letters were a slurred \"e\" and a tailless \"r\". [2]",
+        "cited": [
+          2
+        ],
+        "invalid": [],
+        "refused": false,
+        "uncited": false,
+        "citedTitles": [
+          "A Case of Identity"
+        ],
+        "ms": 5510
+      },
+      "judge": {
+        "claims": [
+          "supported"
+        ],
+        "answer": "correct"
+      }
+    },
+    {
+      "id": "D14",
+      "category": "direct",
+      "question": "How many steps lead up to 221B Baker Street?",
+      "expectedNotes": [
+        "Holmes's Methods"
+      ],
+      "retrieval": {
+        "hybrid": [
+          "221B Baker Street",
+          "221B Baker Street",
+          "221B Baker Street",
+          "Holmes's Methods",
+          "Henry Baker"
+        ],
+        "keyword": [
+          "221B Baker Street",
+          "221B Baker Street",
+          "221B Baker Street",
+          "Henry Baker",
+          "Holmes's Methods"
+        ],
+        "semantic": [
+          "221B Baker Street",
+          "Holmes's Methods",
+          "Saxe-Coburg Square",
+          "221B Baker Street",
+          "221B Baker Street"
+        ]
+      },
+      "context": [
+        "221B Baker Street",
+        "221B Baker Street",
+        "221B Baker Street",
+        "Holmes's Methods",
+        "Henry Baker",
+        "Sherlock Holmes",
+        "Home",
+        "The Adventure of the Noble Bachelor",
+        "Grimesby Roylott"
+      ],
+      "answer": {
+        "text": "According to passage [4], Holmes knows that there are seventeen steps leading up to 221B Baker Street. [4]",
+        "cited": [
+          4
+        ],
+        "invalid": [],
+        "refused": false,
+        "uncited": false,
+        "citedTitles": [
+          "Holmes's Methods"
+        ],
+        "ms": 3324
+      },
+      "judge": {
+        "claims": [
+          "supported"
+        ],
+        "answer": "correct"
+      }
+    },
+    {
+      "id": "D15",
+      "category": "direct",
+      "question": "What animals does Roylott keep loose at Stoke Moran?",
+      "expectedNotes": [
+        "Stoke Moran"
+      ],
+      "retrieval": {
+        "hybrid": [
+          "Grimesby Roylott",
+          "Stoke Moran",
+          "Stoke Moran",
+          "Stoke Moran",
+          "The Adventure of the Speckled Band"
+        ],
+        "keyword": [
+          "Grimesby Roylott",
+          "Stoke Moran",
+          "Stoke Moran",
+          "Stoke Moran",
+          "Stoke Moran"
+        ],
+        "semantic": [
+          "Grimesby Roylott",
+          "Stoke Moran",
+          "Stoke Moran",
+          "The Adventure of the Speckled Band",
+          "Stoke Moran"
+        ]
+      },
+      "context": [
+        "Grimesby Roylott",
+        "Stoke Moran",
+        "Stoke Moran",
+        "Stoke Moran",
+        "The Adventure of the Speckled Band",
+        "Grimesby Roylott",
+        "Grimesby Roylott",
+        "The Adventure of the Speckled Band",
+        "Holmes as Judge"
+      ],
+      "answer": {
+        "text": "A cheetah and a baboon. [1] and [3]",
+        "cited": [
+          1,
+          3
+        ],
+        "invalid": [],
+        "refused": false,
+        "uncited": false,
+        "citedTitles": [
+          "Grimesby Roylott",
+          "Stoke Moran"
+        ],
+        "ms": 4590
+      },
+      "judge": {
+        "claims": [
+          "supported",
+          "unsupported"
+        ],
+        "answer": "correct"
+      }
+    },
+    {
+      "id": "L01",
+      "category": "linked",
+      "question": "Irene Adler married a lawyer. Where did he practise?",
+      "expectedNotes": [
+        "Irene Adler",
+        "Godfrey Norton"
+      ],
+      "retrieval": {
+        "hybrid": [
+          "Irene Adler",
+          "Irene Adler",
+          "Godfrey Norton",
+          "Irene Adler",
+          "King of Bohemia"
+        ],
+        "keyword": [
+          "Irene Adler",
+          "Irene Adler",
+          "Irene Adler",
+          "Godfrey Norton",
+          "John Watson"
+        ],
+        "semantic": [
+          "Irene Adler",
+          "King of Bohemia",
+          "Godfrey Norton",
+          "A Scandal in Bohemia",
+          "Irene Adler"
+        ]
+      },
+      "context": [
+        "Irene Adler",
+        "Irene Adler",
+        "Godfrey Norton",
+        "Irene Adler",
+        "King of Bohemia",
+        "A Scandal in Bohemia",
+        "A Scandal in Bohemia",
+        "A Scandal in Bohemia",
+        "Holmes's Failures"
+      ],
+      "answer": {
+        "text": "Godfrey Norton was a handsome, dark lawyer of the Inner Temple. [3]",
+        "cited": [
+          3
+        ],
+        "invalid": [],
+        "refused": false,
+        "uncited": false,
+        "citedTitles": [
+          "Godfrey Norton"
+        ],
+        "ms": 2834
+      },
+      "judge": {
+        "claims": [
+          "supported"
+        ],
+        "answer": "correct"
+      }
+    },
+    {
+      "id": "L02",
+      "category": "linked",
+      "question": "Which bank backs onto Jabez Wilson's shop?",
+      "expectedNotes": [
+        "The Red-Headed League",
+        "Saxe-Coburg Square"
+      ],
+      "retrieval": {
+        "hybrid": [
+          "Jabez Wilson",
+          "John Clay",
+          "Saxe-Coburg Square",
+          "The Red-Headed League",
+          "Saxe-Coburg Square"
+        ],
+        "keyword": [
+          "Jabez Wilson",
+          "John Clay",
+          "Saxe-Coburg Square",
+          "The Red-Headed League",
+          "The Red-Headed League"
+        ],
+        "semantic": [
+          "Jabez Wilson",
+          "Saxe-Coburg Square",
+          "John Clay",
+          "The Red-Headed League",
+          "The Red-Headed League"
+        ]
+      },
+      "context": [
+        "Jabez Wilson",
+        "John Clay",
+        "Saxe-Coburg Square",
+        "The Red-Headed League",
+        "Saxe-Coburg Square",
+        "The Red-Headed League",
+        "The Red-Headed League",
+        "The Adventure of the Beryl Coronet",
+        "Sherlock Holmes"
+      ],
+      "answer": {
+        "text": "The Coburg branch of the City and Suburban Bank backs onto Wilson's shop. [3]",
+        "cited": [
+          3
+        ],
+        "invalid": [],
+        "refused": false,
+        "uncited": false,
+        "citedTitles": [
+          "Saxe-Coburg Square"
+        ],
+        "ms": 2903
+      },
+      "judge": {
+        "claims": [
+          "supported"
+        ],
+        "answer": "correct"
+      }
+    },
+    {
+      "id": "L03",
+      "category": "linked",
+      "question": "Where was the criminal caught in The Red-Headed League educated?",
+      "expectedNotes": [
+        "The Red-Headed League",
+        "John Clay"
+      ],
+      "retrieval": {
+        "hybrid": [
+          "The Red-Headed League",
+          "The Red-Headed League",
+          "The Red-Headed League",
+          "The Red-Headed League",
+          "The Red-Headed League"
+        ],
+        "keyword": [
+          "The Red-Headed League",
+          "The Red-Headed League",
+          "The Red-Headed League",
+          "The Red-Headed League",
+          "The Red-Headed League"
+        ],
+        "semantic": [
+          "The Red-Headed League",
+          "The Red-Headed League",
+          "The Red-Headed League",
+          "The Red-Headed League",
+          "The Red-Headed League"
+        ]
+      },
+      "context": [
+        "The Red-Headed League",
+        "The Red-Headed League",
+        "The Red-Headed League",
+        "John Clay",
+        "Jabez Wilson",
+        "Scotland Yard",
+        "John Clay",
+        "Scotland Yard",
+        "Holmes's Methods"
+      ],
+      "answer": {
+        "text": "I don't know based on your notes.",
+        "cited": [],
+        "invalid": [],
+        "refused": true,
+        "uncited": false,
+        "citedTitles": [],
+        "ms": 7350
+      }
+    },
+    {
+      "id": "L04",
+      "category": "linked",
+      "question": "What rank did John Openshaw's uncle hold in the army?",
+      "expectedNotes": [
+        "The Five Orange Pips",
+        "Elias Openshaw"
+      ],
+      "retrieval": {
+        "hybrid": [
+          "Elias Openshaw",
+          "John Openshaw",
+          "John Clay",
+          "John Watson",
+          "John Turner"
+        ],
+        "keyword": [
+          "John Openshaw",
+          "Elias Openshaw",
+          "John Watson",
+          "John Clay",
+          "John Turner"
+        ],
+        "semantic": [
+          "Elias Openshaw",
+          "John Turner",
+          "John Openshaw",
+          "John Clay",
+          "John Clay"
+        ]
+      },
+      "context": [
+        "Elias Openshaw",
+        "John Openshaw",
+        "John Clay",
+        "John Watson",
+        "John Turner",
+        "John Clay",
+        "John Turner",
+        "John Clay",
+        "The Five Orange Pips"
+      ],
+      "answer": {
+        "text": "Elias Openshaw fought as a colonel in the Confederate army in the Civil War. [1]",
+        "cited": [
+          1
+        ],
+        "invalid": [],
+        "refused": false,
+        "uncited": false,
+        "citedTitles": [
+          "Elias Openshaw"
+        ],
+        "ms": 2185
+      },
+      "judge": {
+        "claims": [
+          "supported"
+        ],
+        "answer": "correct"
+      }
+    },
+    {
+      "id": "L05",
+      "category": "linked",
+      "question": "How does Holmes describe the man Mary Holder ran away with?",
+      "expectedNotes": [
+        "Mary Holder",
+        "George Burnwell"
+      ],
+      "retrieval": {
+        "hybrid": [
+          "The Adventure of the Noble Bachelor",
+          "Mary Holder",
+          "Holmes's Failures",
+          "Holmes as Judge",
+          "Holmes as Judge"
+        ],
+        "keyword": [
+          "Mary Holder",
+          "Alexander Holder",
+          "Mary Sutherland",
+          "The Adventure of the Noble Bachelor",
+          "Holmes as Judge"
+        ],
+        "semantic": [
+          "Holmes's Failures",
+          "A Case of Identity",
+          "Holmes's Methods",
+          "Holmes as Judge",
+          "A Case of Identity"
+        ]
+      },
+      "context": [
+        "The Adventure of the Noble Bachelor",
+        "Mary Holder",
+        "Holmes's Failures",
+        "Holmes as Judge",
+        "Holmes as Judge",
+        "Mary Sutherland",
+        "Holmes as Judge",
+        "Holmes's Methods",
+        "Irene Adler"
+      ],
+      "answer": {
+        "text": "I don't know based on your notes.",
+        "cited": [],
+        "invalid": [],
+        "refused": true,
+        "uncited": false,
+        "citedTitles": [],
+        "ms": 1832
+      }
+    },
+    {
+      "id": "L06",
+      "category": "linked",
+      "question": "In The Man with the Twisted Lip, what street is the opium den on?",
+      "expectedNotes": [
+        "The Man with the Twisted Lip",
+        "Bar of Gold"
+      ],
+      "retrieval": {
+        "hybrid": [
+          "The Man with the Twisted Lip",
+          "The Man with the Twisted Lip",
+          "The Man with the Twisted Lip",
+          "The Man with the Twisted Lip",
+          "The Man with the Twisted Lip"
+        ],
+        "keyword": [
+          "The Man with the Twisted Lip",
+          "The Man with the Twisted Lip",
+          "The Man with the Twisted Lip",
+          "The Man with the Twisted Lip",
+          "The Man with the Twisted Lip"
+        ],
+        "semantic": [
+          "The Man with the Twisted Lip",
+          "The Man with the Twisted Lip",
+          "The Man with the Twisted Lip",
+          "Bar of Gold",
+          "Bar of Gold"
+        ]
+      },
+      "context": [
+        "The Man with the Twisted Lip",
+        "The Man with the Twisted Lip",
+        "The Man with the Twisted Lip",
+        "221B Baker Street",
+        "Disguise",
+        "Bar of Gold",
+        "Bar of Gold",
+        "Disguise",
+        "Neville St. Clair"
+      ],
+      "answer": {
+        "text": "Upper Swandam Lane. [7]",
+        "cited": [
+          7
+        ],
+        "invalid": [],
+        "refused": false,
+        "uncited": false,
+        "citedTitles": [
+          "Bar of Gold"
+        ],
+        "ms": 8001
+      },
+      "judge": {
+        "claims": [
+          "supported"
+        ],
+        "answer": "correct"
+      }
+    },
+    {
+      "id": "L07",
+      "category": "linked",
+      "question": "What was the Boscombe Valley killer called when he was a bushranger?",
+      "expectedNotes": [
+        "The Boscombe Valley Mystery",
+        "John Turner"
+      ],
+      "retrieval": {
+        "hybrid": [
+          "The Boscombe Valley Mystery",
+          "The Boscombe Valley Mystery",
+          "The Boscombe Valley Mystery",
+          "The Boscombe Valley Mystery",
+          "The Boscombe Valley Mystery"
+        ],
+        "keyword": [
+          "The Boscombe Valley Mystery",
+          "The Boscombe Valley Mystery",
+          "The Boscombe Valley Mystery",
+          "The Boscombe Valley Mystery",
+          "The Boscombe Valley Mystery"
+        ],
+        "semantic": [
+          "The Boscombe Valley Mystery",
+          "The Boscombe Valley Mystery",
+          "The Boscombe Valley Mystery",
+          "The Boscombe Valley Mystery",
+          "Charles McCarthy"
+        ]
+      },
+      "context": [
+        "The Boscombe Valley Mystery",
+        "The Boscombe Valley Mystery",
+        "The Boscombe Valley Mystery",
+        "Charles McCarthy",
+        "James McCarthy",
+        "Inspector Lestrade",
+        "John Turner",
+        "John Turner",
+        "Holmes as Judge"
+      ],
+      "answer": {
+        "text": "Black Jack of Ballarat. [8]",
+        "cited": [
+          8
+        ],
+        "invalid": [],
+        "refused": false,
+        "uncited": false,
+        "citedTitles": [
+          "John Turner"
+        ],
+        "ms": 6154
+      },
+      "judge": {
+        "claims": [
+          "supported"
+        ],
+        "answer": "correct"
+      }
+    },
+    {
+      "id": "L08",
+      "category": "linked",
+      "question": "Where did Helen Stoner's stepfather practise medicine, and what did he do there?",
+      "expectedNotes": [
+        "Helen Stoner",
+        "Grimesby Roylott"
+      ],
+      "retrieval": {
+        "hybrid": [
+          "Helen Stoner",
+          "Arthur Conan Doyle",
+          "Grimesby Roylott",
+          "The Adventure of the Speckled Band",
+          "221B Baker Street"
+        ],
+        "keyword": [
+          "Helen Stoner",
+          "Arthur Conan Doyle",
+          "Grimesby Roylott",
+          "The Adventure of the Speckled Band",
+          "Stoke Moran"
+        ],
+        "semantic": [
+          "Helen Stoner",
+          "Arthur Conan Doyle",
+          "The Adventure of the Speckled Band",
+          "Grimesby Roylott",
+          "Bar of Gold"
+        ]
+      },
+      "context": [
+        "Helen Stoner",
+        "Arthur Conan Doyle",
+        "Grimesby Roylott",
+        "The Adventure of the Speckled Band",
+        "221B Baker Street",
+        "Stoke Moran",
+        "The Adventure of the Speckled Band",
+        "James Windibank",
+        "Holmes's Methods"
+      ],
+      "answer": {
+        "text": "Grimesby Roylott practised medicine in Calcutta, where he beat his native butler to death in a rage. [3]",
+        "cited": [
+          3
+        ],
+        "invalid": [],
+        "refused": false,
+        "uncited": false,
+        "citedTitles": [
+          "Grimesby Roylott"
+        ],
+        "ms": 7942
+      },
+      "judge": {
+        "claims": [
+          "supported"
+        ],
+        "answer": "partial"
+      }
+    },
+    {
+      "id": "L09",
+      "category": "linked",
+      "question": "Where did the husband of Rucastle's imprisoned daughter get a government post?",
+      "expectedNotes": [
+        "The Adventure of the Copper Beeches",
+        "Alice Rucastle"
+      ],
+      "retrieval": {
+        "hybrid": [
+          "Alice Rucastle",
+          "Jephro Rucastle",
+          "The Adventure of the Copper Beeches",
+          "The Adventure of the Copper Beeches",
+          "The Adventure of the Copper Beeches"
+        ],
+        "keyword": [
+          "Alice Rucastle",
+          "Jephro Rucastle",
+          "The Adventure of the Copper Beeches",
+          "The Adventure of the Copper Beeches",
+          "The Adventure of the Copper Beeches"
+        ],
+        "semantic": [
+          "Alice Rucastle",
+          "The Adventure of the Copper Beeches",
+          "Jephro Rucastle",
+          "The Adventure of the Copper Beeches",
+          "Grimesby Roylott"
+        ]
+      },
+      "context": [
+        "Alice Rucastle",
+        "Jephro Rucastle",
+        "The Adventure of the Copper Beeches",
+        "The Adventure of the Copper Beeches",
+        "The Adventure of the Copper Beeches",
+        "Grimesby Roylott",
+        "King of Bohemia",
+        "Irene Adler",
+        "Violet Hunter"
+      ],
+      "answer": {
+        "text": "According to passage [1], Mr Fowler, the fiancé of Alice Rucastle, took up a government post on the island of Mauritius.",
+        "cited": [
+          1
+        ],
+        "invalid": [],
+        "refused": false,
+        "uncited": false,
+        "citedTitles": [
+          "Alice Rucastle"
+        ],
+        "ms": 4834
+      },
+      "judge": {
+        "claims": [
+          "supported"
+        ],
+        "answer": "correct"
+      }
+    },
+    {
+      "id": "L10",
+      "category": "linked",
+      "question": "How much did Holmes's masked client in A Scandal in Bohemia pay him in advance?",
+      "expectedNotes": [
+        "A Scandal in Bohemia",
+        "King of Bohemia"
+      ],
+      "retrieval": {
+        "hybrid": [
+          "A Scandal in Bohemia",
+          "A Scandal in Bohemia",
+          "King of Bohemia",
+          "A Scandal in Bohemia",
+          "A Scandal in Bohemia"
+        ],
+        "keyword": [
+          "A Scandal in Bohemia",
+          "A Scandal in Bohemia",
+          "A Scandal in Bohemia",
+          "A Scandal in Bohemia",
+          "A Scandal in Bohemia"
+        ],
+        "semantic": [
+          "King of Bohemia",
+          "A Scandal in Bohemia",
+          "A Scandal in Bohemia",
+          "A Scandal in Bohemia",
+          "A Scandal in Bohemia"
+        ]
+      },
+      "context": [
+        "A Scandal in Bohemia",
+        "A Scandal in Bohemia",
+        "King of Bohemia",
+        "A Scandal in Bohemia",
+        "Holmes's Methods",
+        "Holmes's Failures",
+        "Sherlock Holmes",
+        "King of Bohemia",
+        "Irene Adler"
+      ],
+      "answer": {
+        "text": "The client, the King of Bohemia, paid Holmes three hundred pounds in gold and seven hundred pounds in notes, for a total of one thousand pounds. [3]",
+        "cited": [
+          3
+        ],
+        "invalid": [],
+        "refused": false,
+        "uncited": false,
+        "citedTitles": [
+          "King of Bohemia"
+        ],
+        "ms": 7533
+      },
+      "judge": {
+        "claims": [
+          "supported"
+        ],
+        "answer": "correct"
+      }
+    },
+    {
+      "id": "E01",
+      "category": "exact",
+      "question": "Who is Mr Merryweather?",
+      "expectedNotes": [
+        "The Red-Headed League"
+      ],
+      "retrieval": {
+        "hybrid": [
+          "The Red-Headed League",
+          "John Turner",
+          "Alice Rucastle",
+          "Henry Baker",
+          "The Adventure of the Copper Beeches"
+        ],
+        "keyword": [
+          "The Red-Headed League",
+          "Alice Rucastle",
+          "The Adventure of the Copper Beeches",
+          "The Adventure of the Copper Beeches",
+          "Holmes's Failures"
+        ],
+        "semantic": [
+          "John Turner",
+          "The Red-Headed League",
+          "Henry Baker",
+          "Grimesby Roylott",
+          "Neville St. Clair"
+        ]
+      },
+      "context": [
+        "The Red-Headed League",
+        "John Turner",
+        "Alice Rucastle",
+        "Henry Baker",
+        "The Adventure of the Copper Beeches",
+        "Grimesby Roylott",
+        "The Adventure of the Copper Beeches",
+        "Neville St. Clair",
+        "John Watson"
+      ],
+      "answer": {
+        "text": "Mr Merryweather is the bank director who, along with Holmes, Watson, Peter Jones of Scotland Yard, and Holmes, waits in the dark in the bank's cellar. [1]",
+        "cited": [
+          1
+        ],
+        "invalid": [],
+        "refused": false,
+        "uncited": false,
+        "citedTitles": [
+          "The Red-Headed League"
+        ],
+        "ms": 4126
+      },
+      "judge": {
+        "claims": [
+          "supported"
+        ],
+        "answer": "correct"
+      }
+    },
+    {
+      "id": "E02",
+      "category": "exact",
+      "question": "Who is Breckinridge?",
+      "expectedNotes": [
+        "The Adventure of the Blue Carbuncle"
+      ],
+      "retrieval": {
+        "hybrid": [
+          "The Adventure of the Blue Carbuncle",
+          "Grimesby Roylott",
+          "Grimesby Roylott",
+          "Grimesby Roylott",
+          "221B Baker Street"
+        ],
+        "keyword": [
+          "The Adventure of the Blue Carbuncle"
+        ],
+        "semantic": [
+          "Grimesby Roylott",
+          "Grimesby Roylott",
+          "Grimesby Roylott",
+          "The Adventure of the Blue Carbuncle",
+          "221B Baker Street"
+        ]
+      },
+      "context": [
+        "The Adventure of the Blue Carbuncle",
+        "Grimesby Roylott",
+        "Grimesby Roylott",
+        "Grimesby Roylott",
+        "221B Baker Street",
+        "Henry Baker",
+        "John Turner",
+        "The Adventure of the Noble Bachelor",
+        "Stoke Moran"
+      ],
+      "answer": {
+        "text": "Breckinridge is a salesman in Covent Garden market who sold geese to the landlord of the Alpha Inn. He is the one who sold the goose that belonged to Henry Baker. [1]",
+        "cited": [
+          1
+        ],
+        "invalid": [],
+        "refused": false,
+        "uncited": false,
+        "citedTitles": [
+          "The Adventure of the Blue Carbuncle"
+        ],
+        "ms": 9197
+      },
+      "judge": {
+        "claims": [
+          "supported"
+        ],
+        "answer": "correct"
+      }
+    },
+    {
+      "id": "E03",
+      "category": "exact",
+      "question": "What is fuller's earth, according to Colonel Stark?",
+      "expectedNotes": [
+        "The Adventure of the Engineer's Thumb"
+      ],
+      "retrieval": {
+        "hybrid": [
+          "Lysander Stark",
+          "The Adventure of the Engineer's Thumb",
+          "The Adventure of the Engineer's Thumb",
+          "The Adventure of the Engineer's Thumb",
+          "Victor Hatherley"
+        ],
+        "keyword": [
+          "Lysander Stark",
+          "The Adventure of the Engineer's Thumb",
+          "Victor Hatherley",
+          "The Adventure of the Engineer's Thumb",
+          "Elias Openshaw"
+        ],
+        "semantic": [
+          "Lysander Stark",
+          "The Adventure of the Engineer's Thumb",
+          "The Adventure of the Engineer's Thumb",
+          "The Boscombe Valley Mystery",
+          "John Turner"
+        ]
+      },
+      "context": [
+        "Lysander Stark",
+        "The Adventure of the Engineer's Thumb",
+        "The Adventure of the Engineer's Thumb",
+        "The Adventure of the Engineer's Thumb",
+        "Victor Hatherley",
+        "Elias Openshaw",
+        "The Boscombe Valley Mystery",
+        "John Turner",
+        "John Watson"
+      ],
+      "answer": {
+        "text": "According to Colonel Stark, fuller's earth is a valuable clay that the owners of the house want to dig without the neighbours finding out. [2]",
+        "cited": [
+          2
+        ],
+        "invalid": [],
+        "refused": false,
+        "uncited": false,
+        "citedTitles": [
+          "The Adventure of the Engineer's Thumb"
+        ],
+        "ms": 3660
+      },
+      "judge": {
+        "claims": [
+          "partial"
+        ],
+        "answer": "partial"
+      }
+    },
+    {
+      "id": "E04",
+      "category": "exact",
+      "question": "Who is Flora Millar?",
+      "expectedNotes": [
+        "The Adventure of the Noble Bachelor"
+      ],
+      "retrieval": {
+        "hybrid": [
+          "The Adventure of the Noble Bachelor",
+          "James Windibank",
+          "Hatty Doran",
+          "Mary Holder",
+          "Grimesby Roylott"
+        ],
+        "keyword": [
+          "The Adventure of the Noble Bachelor"
+        ],
+        "semantic": [
+          "James Windibank",
+          "The Adventure of the Noble Bachelor",
+          "Hatty Doran",
+          "Mary Holder",
+          "Grimesby Roylott"
+        ]
+      },
+      "context": [
+        "The Adventure of the Noble Bachelor",
+        "James Windibank",
+        "Hatty Doran",
+        "Mary Holder",
+        "Grimesby Roylott",
+        "Godfrey Norton",
+        "Grimesby Roylott",
+        "Irene Adler",
+        "A Case of Identity"
+      ],
+      "answer": {
+        "text": "Flora Millar is a dancer and the former friend of St. Simon. She made a scene at St. Simon's house that morning, which led to her arrest. [1]",
+        "cited": [
+          1
+        ],
+        "invalid": [],
+        "refused": false,
+        "uncited": false,
+        "citedTitles": [
+          "The Adventure of the Noble Bachelor"
+        ],
+        "ms": 4253
+      },
+      "judge": {
+        "claims": [
+          "supported"
+        ],
+        "answer": "correct"
+      }
+    },
+    {
+      "id": "E05",
+      "category": "exact",
+      "question": "Who is Percy Armitage?",
+      "expectedNotes": [
+        "Helen Stoner"
+      ],
+      "retrieval": {
+        "hybrid": [
+          "Helen Stoner",
+          "Mary Holder",
+          "John Turner",
+          "Alexander Holder",
+          "The Adventure of the Beryl Coronet"
+        ],
+        "keyword": [
+          "Helen Stoner"
+        ],
+        "semantic": [
+          "Mary Holder",
+          "John Turner",
+          "Alexander Holder",
+          "The Adventure of the Beryl Coronet",
+          "The Adventure of the Beryl Coronet"
+        ]
+      },
+      "context": [
+        "Helen Stoner",
+        "Mary Holder",
+        "John Turner",
+        "Alexander Holder",
+        "The Adventure of the Beryl Coronet",
+        "The Adventure of the Beryl Coronet",
+        "The Adventure of the Beryl Coronet",
+        "John Turner",
+        "George Burnwell"
+      ],
+      "answer": {
+        "text": "Percy Armitage is Helen Stoner's fiancé. [1]",
+        "cited": [
+          1
+        ],
+        "invalid": [],
+        "refused": false,
+        "uncited": false,
+        "citedTitles": [
+          "Helen Stoner"
+        ],
+        "ms": 8033
+      },
+      "judge": {
+        "claims": [
+          "supported"
+        ],
+        "answer": "correct"
+      }
+    },
+    {
+      "id": "E06",
+      "category": "exact",
+      "question": "What is the Alpha Inn?",
+      "expectedNotes": [
+        "The Adventure of the Blue Carbuncle"
+      ],
+      "retrieval": {
+        "hybrid": [
+          "The Adventure of the Blue Carbuncle",
+          "The Adventure of the Beryl Coronet",
+          "221B Baker Street",
+          "The Adventure of the Noble Bachelor",
+          "The Adventure of the Noble Bachelor"
+        ],
+        "keyword": [
+          "The Adventure of the Blue Carbuncle"
+        ],
+        "semantic": [
+          "The Adventure of the Beryl Coronet",
+          "221B Baker Street",
+          "The Adventure of the Noble Bachelor",
+          "The Adventure of the Noble Bachelor",
+          "221B Baker Street"
+        ]
+      },
+      "context": [
+        "The Adventure of the Blue Carbuncle",
+        "The Adventure of the Beryl Coronet",
+        "221B Baker Street",
+        "The Adventure of the Noble Bachelor",
+        "The Adventure of the Noble Bachelor",
+        "221B Baker Street",
+        "A Scandal in Bohemia",
+        "Bar of Gold",
+        "Irene Adler"
+      ],
+      "answer": {
+        "text": "The Alpha Inn is near the British Museum, where a goose club is located. [1]",
+        "cited": [
+          1
+        ],
+        "invalid": [],
+        "refused": false,
+        "uncited": false,
+        "citedTitles": [
+          "The Adventure of the Blue Carbuncle"
+        ],
+        "ms": 7467
+      },
+      "judge": {
+        "claims": [
+          "supported"
+        ],
+        "answer": "correct"
+      }
+    },
+    {
+      "id": "E07",
+      "category": "exact",
+      "question": "What does \"Cooee\" tell Holmes in the Boscombe Valley case?",
+      "expectedNotes": [
+        "The Boscombe Valley Mystery"
+      ],
+      "retrieval": {
+        "hybrid": [
+          "The Boscombe Valley Mystery",
+          "The Boscombe Valley Mystery",
+          "The Boscombe Valley Mystery",
+          "The Boscombe Valley Mystery",
+          "The Boscombe Valley Mystery"
+        ],
+        "keyword": [
+          "The Boscombe Valley Mystery",
+          "The Boscombe Valley Mystery",
+          "The Boscombe Valley Mystery",
+          "The Boscombe Valley Mystery",
+          "The Boscombe Valley Mystery"
+        ],
+        "semantic": [
+          "The Boscombe Valley Mystery",
+          "The Boscombe Valley Mystery",
+          "The Boscombe Valley Mystery",
+          "Inspector Lestrade",
+          "The Boscombe Valley Mystery"
+        ]
+      },
+      "context": [
+        "The Boscombe Valley Mystery",
+        "The Boscombe Valley Mystery",
+        "The Boscombe Valley Mystery",
+        "A Case of Identity",
+        "Holmes as Judge",
+        "Holmes as Judge",
+        "Holmes's Methods",
+        "Holmes's Methods",
+        "Inspector Lestrade"
+      ],
+      "answer": {
+        "text": "\"Cooee\" is an Australian call, and Holmes knows this because it is the end of \"Ballarat\", the gold-mining town where the killer, John Turner, had known McCarthy. [2]",
+        "cited": [
+          2
+        ],
+        "invalid": [],
+        "refused": false,
+        "uncited": false,
+        "citedTitles": [
+          "The Boscombe Valley Mystery"
+        ],
+        "ms": 8960
+      },
+      "judge": {
+        "claims": [
+          "supported"
+        ],
+        "answer": "correct"
+      }
+    },
+    {
+      "id": "E08",
+      "category": "exact",
+      "question": "What happened to the Lone Star?",
+      "expectedNotes": [
+        "The Five Orange Pips"
+      ],
+      "retrieval": {
+        "hybrid": [
+          "The Five Orange Pips",
+          "A Case of Identity",
+          "Neville St. Clair",
+          "The Adventure of the Blue Carbuncle",
+          "The Adventure of the Noble Bachelor"
+        ],
+        "keyword": [
+          "The Five Orange Pips",
+          "Neville St. Clair",
+          "A Case of Identity"
+        ],
+        "semantic": [
+          "The Five Orange Pips",
+          "The Adventure of the Blue Carbuncle",
+          "The Adventure of the Noble Bachelor",
+          "John Turner",
+          "The Adventure of the Noble Bachelor"
+        ]
+      },
+      "context": [
+        "The Five Orange Pips",
+        "A Case of Identity",
+        "Neville St. Clair",
+        "The Adventure of the Blue Carbuncle",
+        "The Adventure of the Noble Bachelor",
+        "John Turner",
+        "The Adventure of the Noble Bachelor",
+        "The Boscombe Valley Mystery",
+        "Mary Sutherland"
+      ],
+      "answer": {
+        "text": "The Lone Star was lost in the equinoctial gales, and all that was ever seen of it was a shattered piece of a boat in the Atlantic, carved with the letters \"L. S.\" [1]",
+        "cited": [
+          1
+        ],
+        "invalid": [],
+        "refused": false,
+        "uncited": false,
+        "citedTitles": [
+          "The Five Orange Pips"
+        ],
+        "ms": 5451
+      },
+      "judge": {
+        "claims": [
+          "unsupported"
+        ],
+        "answer": "correct"
+      }
+    },
+    {
+      "id": "N01",
+      "category": "none",
+      "question": "What is the name of Holmes's landlady?",
+      "expectedNotes": [],
+      "retrieval": {
+        "hybrid": [
+          "Holmes's Failures",
+          "Sherlock Holmes",
+          "The Adventure of the Noble Bachelor",
+          "Holmes's Methods",
+          "Sherlock Holmes"
+        ],
+        "keyword": [
+          "Holmes's Failures",
+          "Holmes as Judge",
+          "Holmes as Judge",
+          "Holmes as Judge",
+          "Holmes's Failures"
+        ],
+        "semantic": [
+          "221B Baker Street",
+          "Sherlock Holmes",
+          "Holmes's Methods",
+          "The Red-Headed League",
+          "The Adventure of the Noble Bachelor"
+        ]
+      },
+      "context": [
+        "Holmes's Failures",
+        "Sherlock Holmes",
+        "The Adventure of the Noble Bachelor",
+        "Holmes's Methods",
+        "Sherlock Holmes",
+        "A Scandal in Bohemia",
+        "Holmes as Judge",
+        "Holmes as Judge",
+        "221B Baker Street"
+      ],
+      "answer": {
+        "text": "I don't know based on your notes.",
+        "cited": [],
+        "invalid": [],
+        "refused": true,
+        "uncited": false,
+        "citedTitles": [],
+        "ms": 1992
+      }
+    },
+    {
+      "id": "N02",
+      "category": "none",
+      "question": "What was the name of the princess the King of Bohemia was engaged to?",
+      "expectedNotes": [],
+      "retrieval": {
+        "hybrid": [
+          "King of Bohemia",
+          "A Scandal in Bohemia",
+          "King of Bohemia",
+          "King of Bohemia",
+          "A Scandal in Bohemia"
+        ],
+        "keyword": [
+          "King of Bohemia",
+          "King of Bohemia",
+          "King of Bohemia",
+          "A Scandal in Bohemia",
+          "A Scandal in Bohemia"
+        ],
+        "semantic": [
+          "A Scandal in Bohemia",
+          "King of Bohemia",
+          "King of Bohemia",
+          "King of Bohemia",
+          "A Scandal in Bohemia"
+        ]
+      },
+      "context": [
+        "King of Bohemia",
+        "A Scandal in Bohemia",
+        "King of Bohemia",
+        "King of Bohemia",
+        "A Scandal in Bohemia",
+        "A Scandal in Bohemia",
+        "Irene Adler",
+        "Sherlock Holmes",
+        "Holmes's Failures"
+      ],
+      "answer": {
+        "text": "The King of Bohemia was engaged to a Scandinavian princess. [2] and [4]",
+        "cited": [
+          2,
+          4
+        ],
+        "invalid": [],
+        "refused": false,
+        "uncited": false,
+        "citedTitles": [
+          "A Scandal in Bohemia",
+          "King of Bohemia"
+        ],
+        "ms": 4862
+      }
+    },
+    {
+      "id": "N03",
+      "category": "none",
+      "question": "What was the name of the Countess of Morcar's maid?",
+      "expectedNotes": [],
+      "retrieval": {
+        "hybrid": [
+          "The Adventure of the Blue Carbuncle",
+          "The Adventure of the Noble Bachelor",
+          "The Adventure of the Blue Carbuncle",
+          "Holmes's Methods",
+          "James Ryder"
+        ],
+        "keyword": [
+          "James Ryder",
+          "The Adventure of the Blue Carbuncle",
+          "Precious Stones",
+          "The Adventure of the Blue Carbuncle",
+          "The Strand Magazine"
+        ],
+        "semantic": [
+          "The Adventure of the Noble Bachelor",
+          "A Scandal in Bohemia",
+          "King of Bohemia",
+          "The Adventure of the Blue Carbuncle",
+          "Irene Adler"
+        ]
+      },
+      "context": [
+        "The Adventure of the Blue Carbuncle",
+        "The Adventure of the Noble Bachelor",
+        "The Adventure of the Blue Carbuncle",
+        "Holmes's Methods",
+        "James Ryder",
+        "The Adventure of the Noble Bachelor",
+        "A Scandal in Bohemia",
+        "King of Bohemia",
+        "Hatty Doran"
+      ],
+      "answer": {
+        "text": "I don't know based on your notes.",
+        "cited": [],
+        "invalid": [],
+        "refused": true,
+        "uncited": false,
+        "citedTitles": [],
+        "ms": 2373
+      }
+    },
+    {
+      "id": "N04",
+      "category": "none",
+      "question": "What drug does Holmes take when he is bored between cases?",
+      "expectedNotes": [],
+      "retrieval": {
+        "hybrid": [
+          "Sherlock Holmes",
+          "Holmes as Judge",
+          "Holmes's Methods",
+          "Holmes's Failures",
+          "Holmes as Judge"
+        ],
+        "keyword": [
+          "Holmes's Failures",
+          "Sherlock Holmes",
+          "A Case of Identity",
+          "Holmes as Judge",
+          "Holmes's Failures"
+        ],
+        "semantic": [
+          "Sherlock Holmes",
+          "Holmes's Methods",
+          "Bar of Gold",
+          "Holmes's Methods",
+          "Sherlock Holmes"
+        ]
+      },
+      "context": [
+        "Sherlock Holmes",
+        "Holmes as Judge",
+        "Holmes's Methods",
+        "Holmes's Failures",
+        "Holmes as Judge",
+        "Sherlock Holmes",
+        "Holmes as Judge",
+        "Holmes's Methods",
+        "Arthur Conan Doyle"
+      ],
+      "answer": {
+        "text": "I don't know based on your notes.",
+        "cited": [],
+        "invalid": [],
+        "refused": true,
+        "uncited": false,
+        "citedTitles": [],
+        "ms": 7078
+      }
+    },
+    {
+      "id": "N05",
+      "category": "none",
+      "question": "What is the name of Isa Whitney's wife?",
+      "expectedNotes": [],
+      "retrieval": {
+        "hybrid": [
+          "The Man with the Twisted Lip",
+          "Bar of Gold",
+          "Grimesby Roylott",
+          "The Adventure of the Blue Carbuncle",
+          "John Watson"
+        ],
+        "keyword": [
+          "The Man with the Twisted Lip",
+          "Bar of Gold",
+          "The Adventure of the Blue Carbuncle",
+          "The Strand Magazine",
+          "Alice Rucastle"
+        ],
+        "semantic": [
+          "James Windibank",
+          "The Adventure of the Noble Bachelor",
+          "Mary Holder",
+          "The Man with the Twisted Lip",
+          "A Case of Identity"
+        ]
+      },
+      "context": [
+        "The Man with the Twisted Lip",
+        "Bar of Gold",
+        "Grimesby Roylott",
+        "The Adventure of the Blue Carbuncle",
+        "John Watson",
+        "James Windibank",
+        "The Adventure of the Noble Bachelor",
+        "Mary Holder",
+        "Holmes as Judge"
+      ],
+      "answer": {
+        "text": "Isa Whitney's wife is not mentioned in the passages. I don't know.",
+        "cited": [],
+        "invalid": [],
+        "refused": false,
+        "uncited": true,
+        "citedTitles": [],
+        "ms": 7355
+      }
+    },
+    {
+      "id": "N06",
+      "category": "none",
+      "question": "How did Watson and Holmes first meet?",
+      "expectedNotes": [],
+      "retrieval": {
+        "hybrid": [
+          "Holmes's Methods",
+          "John Watson",
+          "A Scandal in Bohemia",
+          "John Watson",
+          "Holmes's Methods"
+        ],
+        "keyword": [
+          "Holmes's Methods",
+          "Holmes's Methods",
+          "John Watson",
+          "Holmes's Failures",
+          "Holmes's Failures"
+        ],
+        "semantic": [
+          "221B Baker Street",
+          "Sherlock Holmes",
+          "Holmes's Methods",
+          "John Watson",
+          "Holmes's Methods"
+        ]
+      },
+      "context": [
+        "Holmes's Methods",
+        "John Watson",
+        "A Scandal in Bohemia",
+        "John Watson",
+        "Holmes's Methods",
+        "John Watson",
+        "Sherlock Holmes",
+        "Holmes's Failures",
+        "221B Baker Street"
+      ],
+      "answer": {
+        "text": "I don't know based on your notes.",
+        "cited": [],
+        "invalid": [],
+        "refused": true,
+        "uncited": false,
+        "citedTitles": [],
+        "ms": 1017
+      }
+    },
+    {
+      "id": "N07",
+      "category": "none",
+      "question": "What does Mycroft Holmes do for a living?",
+      "expectedNotes": [],
+      "retrieval": {
+        "hybrid": [
+          "Sherlock Holmes",
+          "Sherlock Holmes",
+          "Scotland Yard",
+          "Holmes's Methods",
+          "Holmes as Judge"
+        ],
+        "keyword": [
+          "Holmes's Failures",
+          "Sherlock Holmes",
+          "Sherlock Holmes",
+          "Holmes as Judge",
+          "Holmes as Judge"
+        ],
+        "semantic": [
+          "Sherlock Holmes",
+          "John Watson",
+          "Sherlock Holmes",
+          "Scotland Yard",
+          "The Red-Headed League"
+        ]
+      },
+      "context": [
+        "Sherlock Holmes",
+        "Sherlock Holmes",
+        "Scotland Yard",
+        "Holmes's Methods",
+        "Holmes as Judge",
+        "Holmes as Judge",
+        "Sherlock Holmes",
+        "The Red-Headed League",
+        "John Watson"
+      ],
+      "answer": {
+        "text": "I don't know based on your notes.",
+        "cited": [],
+        "invalid": [],
+        "refused": true,
+        "uncited": false,
+        "citedTitles": [],
+        "ms": 6453
+      }
+    }
+  ]
+}

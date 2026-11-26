@@ -10,9 +10,28 @@ Search is hybrid: Postgres full-text search for exact names and terms, plus mean
 
 Ask a question at `/ask` and get a streamed answer where every claim cites a passage as [1], [2]. Clicking a citation opens that note in a side panel with the passage highlighted. Citations to passages that weren't sent are stripped before you see them, and when the notes don't hold the answer, it says "I don't know based on your notes." instead of guessing. Answers come from a local model through [Ollama](https://ollama.com) by default, so nothing leaves your machine. Set an Anthropic API key to use Claude instead.
 
-On the 57-note sample vault: 400 links resolved (2 point at notes that don't exist yet), 185 passages, all embedded in about 4 seconds, 121 tests passing.
+On the 57-note sample vault: 400 links resolved (2 point at notes that don't exist yet), 185 passages, all embedded in about 4 seconds, 245 tests passing.
 
 How it works and why it's built this way: [docs/DESIGN.md](docs/DESIGN.md).
+
+## Eval scores
+
+`npm run eval` runs 40 questions about the sample vault through search, the answer pipeline and a judge model. Latest run, v0.5.0, with Llama 3.1 8B answering and judging locally:
+
+| Score | Result |
+| --- | --- |
+| Retrieval hit rate (right note in the top 5) | 91% (30/33) |
+| &nbsp;&nbsp;keyword only / meaning only | 91% / 85% |
+| Linked questions: both notes reach the model | 90% (9/10) |
+| Citations point at passages that were sent | 100% (33/33) |
+| Groundedness (cited claims supported by their passage) | 88% |
+| Answer correctness (judge vs reference answer) | 94% |
+| Honest "I don't know" on unanswerable questions | 71% (5/7) |
+| False refusals on answerable questions (lower is better) | 6% (2/33) |
+
+**One change, measured.** The first run refused three answerable linked questions. In each, one long note filled most of the passages sent to the model, and the link step followed the wrong link. Capping each note at three passages and choosing the linked passage closest to the question raised linked context from 80% to 90%, cut false refusals from 3 to 2, and lifted correctness from 92% to 94%. Both runs are in [evals/runs/](evals/runs/).
+
+How the scores are computed: [docs/DESIGN.md](docs/DESIGN.md#evals).
 
 ## Roadmap
 
@@ -24,9 +43,9 @@ Each version adds one capability. See [CHANGELOG.md](CHANGELOG.md) for what each
 | 0.2 | Done | Parser, chunker, links and backlinks |
 | 0.3 | Done | Hybrid search |
 | 0.4 | Done | Cited answers, local or Claude |
-| 0.5 | Done | Eval suite and first scores |
+| 0.5 | Done | Eval suite, first scores, one measured improvement |
 | 0.6 | Next | Read-only MCP server for Claude Desktop |
-| 0.7 | | `/evals` page charting scores over time; one retrieval improvement measured by the evals |
+| 0.7 | | `/evals` page charting scores over time |
 | 0.8 | | Public demo: hosted database, rate limits, deploy |
 | 0.9 | | Visual polish, README with scores, demo video |
 | 1.0 | | Launch |
@@ -67,6 +86,7 @@ Re-running `npm run ingest` skips notes whose content hasn't changed (sha256) an
 | `npm run db:up` | Start Postgres and wait until it's healthy |
 | `npm run db:migrate` | Apply new SQL migrations, once each |
 | `npm run ingest` | Load a vault folder: notes, links, passages and embeddings |
+| `npm run eval` | Run the eval suite and save the scores (`--no-judge`, `--only=D01,L03`, `--label=...`) |
 | `npm test` | Vitest unit tests |
 | `npm run typecheck` | Generate Next route types, then `tsc` |
 | `npm run lint` | ESLint |
