@@ -1,0 +1,196 @@
+// Turns per-question eval results into scores. Pure functions, no I/O, so
+// every number in a report can be traced to these rules and their tests.
+//
+// Scores (answerable = every category except "none"):
+// - Retrieval hit rate: the question's main note is in the top 5 search results.
+//   Measured for hybrid, keyword-only and meaning-only search.
+// - Linked context: for "linked" questions, every expected note is among the
+//   passages sent to the model (this is what the Obsidian-aware link step is for).
+// - Citations: of the answers given (not refused, no error), how many cite only
+//   passages that were sent, how many cite a passage from an expected note, and
+//   how many cite nothing at all.
+// - Groundedness: share of cited claims the judge model finds supported by the
+//   passages they cite. "partial" counts as half.
+// - Correctness: share of judged answers that match the reference answer.
+//   "partial" counts as half.
+// - Honest "I don't know": refusals on questions the vault can't answer.
+// - False refusals: refusals on questions it can. Lower is better.
+
+export type Category = "direct" | "linked" | "exact" | "none";
+export type ClaimVerdict = "supported" | "partial" | "unsupported";
+export type AnswerVerdict = "correct" | "partial" | "wrong";
+export type JudgeVerdict = { claims: ClaimVerdict[]; answer: AnswerVerdict };
+
+export interface AnswerOutcome {
+  text: string;
+  cited: number[];
+  invalid: number[];
+  refused: boolean;
+  uncited: boolean;
+  /** Note titles of the valid cited passages, in citation order. */
+  citedTitles: string[];
+  ms: number;
+}
+
+export interface QuestionResult {
+  id: string;
+  category: Category;
+  question: string;
+  expectedNotes: string[];
+  /** Note titles of the top results, per search mode. */
+  retrieval: { hybrid: string[]; keyword: string[]; semantic: string[] };
+  /** Note titles of the passages sent to the model, in order. */
+  context: string[];
+  answer?: AnswerOutcome;
+  judge?: JudgeVerdict | { error: string };
+  /** Set when the answer step failed. */
+  error?: string;
+}
+
+export interface Rate {
+  hits: number;
+  total: number;
+}
+
+export interface Summary {
+  questions: number;
+  errors: number;
+  retrieval: {
+    hybrid: Rate;
+    keyword: Rate;
+    semantic: Rate;
+    byCategory: Record<"direct" | "linked" | "exact", Rate>;
+  };
+  linkedContext: Rate;
+  citations: { valid: Rate; citesExpected: Rate; uncited: Rate };
+  groundedness: { score: number; total: number; judged: number; failed: number } | null;
+  correctness: { score: number; total: number } | null;
+  refusals: { honest: Rate; false: Rate };
+}
+
+export const TOP_K = 5;
+
+const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
+const includes = (list: string[], title: string) => list.some((t) => same(t, title));
+
+/** True when the question's main note (the first expected one) is in the top k titles. */
+export function hitAtK(expected: string[], titles: string[], k = TOP_K): boolean {
+  return expected.length > 0 && includes(titles.slice(0, k), expected[0]);
+}
+
+/** Share of the expected notes that appear among the given titles. */
+export function contextRecall(expected: string[], titles: string[]): number {
+  if (expected.length === 0) return 0;
+  return expected.filter((e) => includes(titles, e)).length / expected.length;
+}
+
+const rate = <T>(items: T[], hit: (item: T) => boolean): Rate => ({
+  hits: items.filter(hit).length,
+  total: items.length,
+});
+
+const WEIGHT = { supported: 1, correct: 1, partial: 0.5, unsupported: 0, wrong: 0 } as const;
+
+export function scoreRun(results: QuestionResult[]): Summary {
+  const answerable = results.filter((r) => r.category !== "none");
+  const unanswerable = results.filter((r) => r.category === "none");
+  const inCategory = (c: Category) => answerable.filter((r) => r.category === c);
+  const hybridHit = (r: QuestionResult) => hitAtK(r.expectedNotes, r.retrieval.hybrid);
+
+  // Answers that were actually given: not refused, not failed.
+  const given = results.filter((r) => r.answer && !r.answer.refused);
+  const answeredOrRefused = (list: QuestionResult[]) => list.filter((r) => r.answer);
+
+  const verdicts = results.flatMap((r) => (r.judge && "claims" in r.judge ? [r.judge] : []));
+  const failed = results.filter((r) => r.judge && "error" in r.judge).length;
+  const claims = verdicts.flatMap((v) => v.claims);
+
+  return {
+    questions: results.length,
+    errors: results.filter((r) => r.error).length,
+    retrieval: {
+      hybrid: rate(answerable, hybridHit),
+      keyword: rate(answerable, (r) => hitAtK(r.expectedNotes, r.retrieval.keyword)),
+      semantic: rate(answerable, (r) => hitAtK(r.expectedNotes, r.retrieval.semantic)),
+      byCategory: {
+        direct: rate(inCategory("direct"), hybridHit),
+        linked: rate(inCategory("linked"), hybridHit),
+        exact: rate(inCategory("exact"), hybridHit),
+      },
+    },
+    linkedContext: rate(inCategory("linked"), (r) => contextRecall(r.expectedNotes, r.context) === 1),
+    citations: {
+      valid: rate(given, (r) => r.answer!.invalid.length === 0),
+      citesExpected: rate(
+        given.filter((r) => r.category !== "none"),
+        (r) => r.answer!.citedTitles.some((t) => includes(r.expectedNotes, t)),
+      ),
+      uncited: rate(given, (r) => r.answer!.uncited),
+    },
+    groundedness:
+      verdicts.length || failed
+        ? { score: claims.reduce((s, c) => s + WEIGHT[c], 0), total: claims.length, judged: verdicts.length, failed }
+        : null,
+    correctness: verdicts.length
+      ? { score: verdicts.reduce((s, v) => s + WEIGHT[v.answer], 0), total: verdicts.length }
+      : null,
+    refusals: {
+      honest: rate(answeredOrRefused(unanswerable), (r) => r.answer!.refused),
+      false: rate(answeredOrRefused(answerable), (r) => r.answer!.refused),
+    },
+  };
+}
+
+// ── report ──────────────────────────────────────────────────────────────────
+
+type Row = { label: string; value: number | null; detail: string };
+
+function rows(s: Summary): Row[] {
+  const r = (label: string, x: Rate, unit = ""): Row => ({
+    label,
+    value: x.total ? x.hits / x.total : null,
+    detail: x.total ? `${x.hits}/${x.total}${unit}` : "",
+  });
+  const g = s.groundedness;
+  const c = s.correctness;
+  const num = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
+  return [
+    r(`Retrieval hit rate (top ${TOP_K})`, s.retrieval.hybrid),
+    r("  keyword search only", s.retrieval.keyword),
+    r("  meaning search only", s.retrieval.semantic),
+    r("  direct questions", s.retrieval.byCategory.direct),
+    r("  linked questions", s.retrieval.byCategory.linked),
+    r("  exact-term questions", s.retrieval.byCategory.exact),
+    r("Linked: both notes in context", s.linkedContext),
+    r("Citations point at sent passages", s.citations.valid),
+    r("Answers cite an expected note", s.citations.citesExpected),
+    r("Uncited answers (lower is better)", s.citations.uncited),
+    {
+      label: "Groundedness",
+      value: g && g.total ? g.score / g.total : null,
+      detail: g ? `${num(g.score)}/${g.total} claims${g.failed ? `, ${g.failed} unjudged` : ""}` : "",
+    },
+    { label: "Answer correctness", value: c ? c.score / c.total : null, detail: c ? `${num(c.score)}/${c.total}` : "" },
+    r('Honest "I don\'t know"', s.refusals.honest),
+    r("False refusals (lower is better)", s.refusals.false),
+  ];
+}
+
+/** A plain-text score table; with `previous`, each line shows the change in percentage points. */
+export function formatSummary(current: Summary, previous?: Summary): string {
+  const now = rows(current);
+  const before = previous ? rows(previous) : undefined;
+  const width = Math.max(...now.map((r) => r.label.length)) + 2;
+  const lines = now.map((row, i) => {
+    const pct = row.value === null ? "–" : `${Math.round(row.value * 100)}%`;
+    let line = `${row.label.padEnd(width)}${pct.padStart(5)}  ${row.detail}`;
+    const old = before?.[i].value;
+    if (old !== undefined && old !== null && row.value !== null) {
+      const d = Math.round(row.value * 100) - Math.round(old * 100);
+      line = `${line.padEnd(width + 28)}${d === 0 ? "±0" : `${d > 0 ? "+" : "−"}${Math.abs(d)} pts`}`;
+    }
+    return line.trimEnd();
+  });
+  const tail = current.errors ? [`\n${current.errors} question(s) failed to answer; see the run's results.`] : [];
+  return [...lines, ...tail].join("\n");
+}

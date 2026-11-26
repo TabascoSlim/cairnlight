@@ -16,8 +16,20 @@ How it works and why it's built this way: [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Roadmap
 
-- An eval suite for retrieval hit rate, citation accuracy, groundedness and "I don't know" handling
-- A read-only MCP server so Claude Desktop can search the vault
+Each version adds one capability. See [CHANGELOG.md](CHANGELOG.md) for what each release contains.
+
+| Version | Status | What it adds |
+| --- | --- | --- |
+| 0.1 | Done | Foundation: app, database, sample vault |
+| 0.2 | Done | Parser, chunker, links and backlinks |
+| 0.3 | Done | Hybrid search |
+| 0.4 | Done | Cited answers, local or Claude |
+| 0.5 | Done | Eval suite and first scores |
+| 0.6 | Next | Read-only MCP server for Claude Desktop |
+| 0.7 | | `/evals` page charting scores over time; one retrieval improvement measured by the evals |
+| 0.8 | | Public demo: hosted database, rate limits, deploy |
+| 0.9 | | Visual polish, README with scores, demo video |
+| 1.0 | | Launch |
 
 ## Run it locally
 

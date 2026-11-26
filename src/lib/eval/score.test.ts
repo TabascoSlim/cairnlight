@@ -1,0 +1,127 @@
+import { describe, expect, it } from "vitest";
+import { contextRecall, formatSummary, hitAtK, scoreRun, type QuestionResult } from "./score";
+
+describe("hitAtK", () => {
+  it("is true when the first expected note is in the top k titles, ignoring case", () => {
+    expect(hitAtK(["Irene Adler"], ["A", "irene adler", "B"], 5)).toBe(true);
+  });
+
+  it("only looks at the first k titles", () => {
+    expect(hitAtK(["X"], ["A", "B", "C", "D", "E", "X"], 5)).toBe(false);
+    expect(hitAtK(["X"], ["A", "B", "C", "D", "E", "X"], 6)).toBe(true);
+  });
+
+  it("checks the first expected note only (the one the question is about)", () => {
+    expect(hitAtK(["Story", "Linked note"], ["Linked note"], 5)).toBe(false);
+  });
+
+  it("is false when nothing is expected", () => {
+    expect(hitAtK([], ["A"], 5)).toBe(false);
+  });
+});
+
+describe("contextRecall", () => {
+  it("is the share of expected notes present in the passages sent", () => {
+    expect(contextRecall(["A", "B"], ["A", "C"])).toBe(0.5);
+    expect(contextRecall(["A", "B"], ["b", "x", "A"])).toBe(1);
+    expect(contextRecall([], ["A"])).toBe(0);
+  });
+});
+
+const base = (over: Partial<QuestionResult>): QuestionResult => ({
+  id: "D01",
+  category: "direct",
+  question: "q",
+  expectedNotes: ["A"],
+  retrieval: { hybrid: ["A"], keyword: ["A"], semantic: ["B"] },
+  context: ["A"],
+  answer: { text: "x [1]", cited: [1], invalid: [], refused: false, uncited: false, citedTitles: ["A"], ms: 10 },
+  ...over,
+});
+
+describe("scoreRun", () => {
+  it("scores retrieval per search mode over answerable questions only", () => {
+    const s = scoreRun([
+      base({ id: "D01" }),
+      base({ id: "D02", retrieval: { hybrid: ["Z"], keyword: ["A"], semantic: ["Z"] } }),
+      base({ id: "N01", category: "none", expectedNotes: [], retrieval: { hybrid: [], keyword: [], semantic: [] } }),
+    ]);
+    expect(s.retrieval.hybrid).toEqual({ hits: 1, total: 2 });
+    expect(s.retrieval.keyword).toEqual({ hits: 2, total: 2 });
+    expect(s.retrieval.semantic).toEqual({ hits: 0, total: 2 });
+    expect(s.retrieval.byCategory.direct).toEqual({ hits: 1, total: 2 });
+  });
+
+  it("counts linked questions whose context holds every expected note", () => {
+    const s = scoreRun([
+      base({ id: "L01", category: "linked", expectedNotes: ["A", "B"], context: ["A", "B"] }),
+      base({ id: "L02", category: "linked", expectedNotes: ["A", "B"], context: ["A"] }),
+    ]);
+    expect(s.linkedContext).toEqual({ hits: 1, total: 2 });
+  });
+
+  it("scores citations on answers only: valid numbers, and citing an expected note", () => {
+    const s = scoreRun([
+      base({ id: "D01" }),
+      base({
+        id: "D02",
+        answer: { text: "y", cited: [], invalid: [9], refused: false, uncited: true, citedTitles: [], ms: 1 },
+      }),
+      base({ id: "D03", answer: { text: "z [1]", cited: [1], invalid: [], refused: false, uncited: false, citedTitles: ["Q"], ms: 1 } }),
+      base({ id: "D04", answer: { text: "I don't know based on your notes.", cited: [], invalid: [], refused: true, uncited: false, citedTitles: [], ms: 1 } }),
+    ]);
+    expect(s.citations.valid).toEqual({ hits: 2, total: 3 });
+    expect(s.citations.citesExpected).toEqual({ hits: 1, total: 3 });
+    expect(s.citations.uncited).toEqual({ hits: 1, total: 3 });
+  });
+
+  it("separates honest refusals from false ones", () => {
+    const refusal = { text: "I don't know based on your notes.", cited: [], invalid: [], refused: true, uncited: false, citedTitles: [], ms: 1 };
+    const s = scoreRun([
+      base({ id: "N01", category: "none", expectedNotes: [], answer: refusal }),
+      base({ id: "N02", category: "none", expectedNotes: [] }),
+      base({ id: "D01", answer: refusal }),
+      base({ id: "D02" }),
+    ]);
+    expect(s.refusals.honest).toEqual({ hits: 1, total: 2 });
+    expect(s.refusals.false).toEqual({ hits: 1, total: 2 });
+  });
+
+  it("weights partial verdicts as half for groundedness and correctness", () => {
+    const s = scoreRun([
+      base({ id: "D01", judge: { claims: ["supported", "partial"], answer: "correct" } }),
+      base({ id: "D02", judge: { claims: ["unsupported"], answer: "partial" } }),
+      base({ id: "D03", judge: { error: "could not parse" } }),
+      base({ id: "D04" }),
+    ]);
+    expect(s.groundedness).toEqual({ score: 1.5, total: 3, judged: 2, failed: 1 });
+    expect(s.correctness).toEqual({ score: 1.5, total: 2 });
+  });
+
+  it("counts questions whose answer failed, and leaves them out of answer scores", () => {
+    const s = scoreRun([base({ id: "D01", answer: undefined, error: "Ollama isn't running" }), base({ id: "D02" })]);
+    expect(s.errors).toBe(1);
+    expect(s.citations.valid.total).toBe(1);
+  });
+});
+
+describe("formatSummary", () => {
+  const results = [base({ id: "D01", judge: { claims: ["supported"], answer: "correct" } })];
+
+  it("prints each score as a percentage with its counts", () => {
+    const out = formatSummary(scoreRun(results));
+    expect(out).toMatch(/Retrieval hit rate \(top 5\)\s+100%\s+1\/1/);
+    expect(out).toMatch(/Groundedness\s+100%/);
+  });
+
+  it("shows the change from a previous run in percentage points", () => {
+    const worse = scoreRun([base({ id: "D01", retrieval: { hybrid: ["Z"], keyword: [], semantic: [] } })]);
+    const out = formatSummary(scoreRun(results), worse);
+    expect(out).toMatch(/Retrieval hit rate \(top 5\)\s+100%\s+1\/1\s+\+100 pts/);
+  });
+
+  it("marks scores that weren't measured", () => {
+    const out = formatSummary(scoreRun([base({ id: "D01", answer: undefined })]));
+    expect(out).toMatch(/Groundedness\s+–/);
+  });
+});

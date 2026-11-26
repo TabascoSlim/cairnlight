@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { VERSION } from "@/lib/version";
 
 export function Nav() {
   return (
@@ -6,6 +7,7 @@ export function Nav() {
       <div className="mx-auto flex w-full max-w-5xl items-center gap-5 px-4 py-3 text-sm sm:px-6">
         <Link href="/" className="font-semibold tracking-tight">
           Cairnlight
+          <span className="ml-1.5 align-middle font-mono text-[11px] font-normal text-zinc-500">v{VERSION}</span>
         </Link>
         <Link href="/ask" className="text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100">
           Ask

@@ -1,0 +1,52 @@
+# Changelog
+
+Cairnlight uses [semantic versioning](https://semver.org). Until 1.0, each minor version adds one major capability; see the [roadmap](README.md#roadmap) for what's left.
+
+## [0.5.0] - 2026-11-25
+
+### Added
+- Eval suite: `npm run eval` runs every question in `evals/questions.json` through search, the answer pipeline and a judge model, then prints a score table with the change since the last full run.
+- Scores: retrieval hit rate in the top 5 (hybrid, keyword-only and meaning-only), whether linked questions get both notes in context, citation validity, answers citing an expected note, groundedness and answer correctness from the judge, honest "I don't know" on unanswerable questions, and false refusals on answerable ones.
+- Groundedness judge with a fixed rubric and JSON verdicts, one retry on unreadable output, and a separate `JUDGE_PROVIDER` / `JUDGE_MODEL` setting.
+- Runs are saved to Postgres (`eval_runs`, `eval_results`) and to `evals/runs/*.json`, with the version, commit and models that produced them.
+- Question set of 40 (15 direct, 10 linked, 8 exact-term, 7 unanswerable), with a test that checks every expected note exists, every evidence quote matches its note word for word, every linked pair is really linked, and no unanswerable question is answered anywhere in the vault.
+- The version number is shown in the nav bar.
+
+### Fixed
+- Integration tests no longer report an unhandled error when a test database is dropped while a connection is still closing.
+
+## [0.4.0] - 2026-11-22
+
+### Added
+- Ask page: answers stream in with numbered citations; each citation opens its passage, highlighted, in a side panel.
+- Answer pipeline: hybrid search picks 8 passages, plus one from a note the top passage links to.
+- Citation check: citations to passages that weren't sent are removed and reported; grouped and ranged citations are normalised.
+- A single exact refusal phrase when the notes don't hold the answer.
+- Answer providers: a local model through Ollama by default (nothing leaves the machine), Claude when an API key is set.
+
+## [0.3.0] - 2026-11-22
+
+### Added
+- Hybrid search: Postgres full-text search and local embeddings (all-MiniLM-L6-v2 via Transformers.js, stored in pgvector), merged with reciprocal rank fusion.
+- Search page and `/api/search`, with snippets, a mode switch and a tag filter that includes nested tags.
+- Line-level links into notes: a search result opens its note scrolled to the passage.
+
+## [0.2.0] - 2026-11-18
+
+### Added
+- Note parser: front matter, tags, aliases, headings and wikilinks (aliases, heading and block links, embeds, escaped pipes in tables), each with its line number; code is ignored.
+- Chunker: heading-aware passages of whole paragraphs, each with its heading path and line range.
+- Links resolved the way Obsidian resolves them; backlinks with context on every note page.
+
+## [0.1.0] - 2026-11-17
+
+### Added
+- Next.js app, Postgres 17 with pgvector in Docker, and plain SQL migrations.
+- Ingest script that loads a vault folder and skips unchanged notes.
+- Sample vault: 57 linked notes on *The Adventures of Sherlock Holmes*.
+
+[0.5.0]: https://github.com/TabascoSlim/cairnlight/compare/v0.4.0...v0.5.0
+[0.4.0]: https://github.com/TabascoSlim/cairnlight/compare/v0.3.0...v0.4.0
+[0.3.0]: https://github.com/TabascoSlim/cairnlight/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/TabascoSlim/cairnlight/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/TabascoSlim/cairnlight/releases/tag/v0.1.0

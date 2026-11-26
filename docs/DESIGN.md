@@ -29,6 +29,8 @@ vault folder ─▶ read.ts ─▶ parse.ts ─▶ chunk.ts ─▶ ingest.ts ─
 | `notes` | `path` (unique), `title`, `content`, `content_hash`, `front_matter` (jsonb), `tags`, `aliases` |
 | `links` | `source_note_id`, `target` (as written), `target_note_id` (null when the note doesn't exist), `heading`, `block`, `alias`, `embed`, `line` |
 | `chunks` | `note_id`, `chunk_index`, `heading_path`, `start_line`, `end_line`, `text`, `word_count`, `search_tsv` (full-text), `embedding` (vector(384)), `embedding_model` |
+| `eval_runs` | `version`, `git_commit`, `label`, `answer_model`, `judge_model`, `question_count`, `summary` (jsonb) |
+| `eval_results` | `run_id`, `question_id`, `result` (jsonb: retrieval, context, answer, citations, judge verdicts) |
 
 Migrations are plain SQL in `db/migrations/`, applied once each, in name order, by `scripts/migrate.ts`.
 
@@ -87,6 +89,32 @@ question ─▶ hybrid search (top 8) ─▶ + one passage from a note the top p
 
 **Refusal is one exact phrase.** "I don't know based on your notes." is easy for a small model to copy and easy for code (and the eval) to detect.
 
+## Evals
+
+```
+evals/questions.json ─▶ for each question:
+   search (hybrid, keyword, meaning) ─▶ retrieval scores
+   answer pipeline (same code as /ask) ─▶ citation and refusal scores
+   judge model ─▶ groundedness and correctness
+─▶ score table, saved to Postgres and evals/runs/*.json
+```
+
+| File | What it does |
+| --- | --- |
+| `evals/questions.json` | 40 questions: 15 direct, 10 linked (the answer needs a note the first one links to), 8 exact names or terms, 7 the vault can't answer. Each answerable one lists its expected notes, a reference answer and exact quotes as evidence. |
+| `evals/questions.test.ts` | Keeps the set honest as notes change: expected notes exist, quotes match word for word, linked pairs are linked, unanswerable questions stay unanswerable. |
+| `src/lib/eval/score.ts` | Pure scoring rules: hit rate in the top 5, linked context, citations, refusals, judge verdicts, and the score table. |
+| `src/lib/eval/judge.ts` | Splits an answer into cited claims, asks the judge model for a verdict per claim and for the whole answer, and parses its JSON. |
+| `src/lib/eval/run.ts` | Runs each question through search and the real answer pipeline. A failed answer is recorded, not fatal. |
+| `src/lib/eval/store.ts` | Saves runs to `eval_runs` / `eval_results` and to a JSON file, and finds the previous full run to compare against. |
+| `scripts/eval.ts` | `npm run eval`, with `--no-judge`, `--only=D01,L03` and `--label=...`. |
+
+**What each score means.** Retrieval hit rate: the question's main note is among the top 5 search results, measured for each search mode, so the benefit of hybrid search is a number, not a claim. Linked context: both notes of a linked question reach the model. Citations: every [n] points at a passage that was sent, and at least one points at an expected note. Groundedness: the judge's share of cited claims supported by the passages they cite ("partial" counts half). Correctness: the judge's grade against the reference answer. Honest "I don't know": refusals on unanswerable questions. False refusals: refusals on answerable ones, so a model can't score well by refusing everything.
+
+**Code where code can decide, a judge only where it can't.** Retrieval, citations and refusals are exact checks. Only "is this claim supported by this passage" and "does this answer match the reference" need a model. The judge sees just the claim and the passages it cites, follows a fixed rubric, and must answer in JSON; one unreadable reply is retried, a second is recorded as unjudged rather than guessed.
+
+**Runs are kept in the repo.** Each full run is written to `evals/runs/` with the version, commit and models used, so the score history survives rebuilding the database and every number in the README can be traced to a file.
+
 ## Decisions
 
 **Line numbers everywhere.** A cited answer is only useful if it can be checked, so line numbers are recorded during parsing rather than reconstructed later.
@@ -125,6 +153,9 @@ question ─▶ hybrid search (top 8) ─▶ + one passage from a note the top p
 - `citations.test.ts`, `prompt.test.ts`, `providers.test.ts`: the citation check, the prompt format, and each provider against fake servers (split NDJSON lines, missing model, Ollama not running, refusals).
 - `answer.test.ts`: the pipeline end to end on a throwaway database with the stub model: sources, streaming, stripped citations, refusals, linked passages, bad input, provider failures.
 - `search.test.ts`: keyword, meaning and merged search end to end on a throwaway database: exact names, paraphrases, snippets, tag filters, re-embedding after a model change.
+- `score.test.ts`, `judge.test.ts`: the scoring rules, claim splitting, the judge prompt and verdict parsing (including malformed replies and the retry).
+- `run.test.ts`: the eval runner end to end on a throwaway database with stub answer and judge models, including a failed answer and saving runs.
+- `evals/questions.test.ts`: the question set against the sample vault.
 
 ## Known limitations
 

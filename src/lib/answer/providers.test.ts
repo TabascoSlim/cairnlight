@@ -141,3 +141,18 @@ describe("stub provider", () => {
     expect(await collect(createStubProvider((r) => `Echo: ${r.user}`).stream(req))).toBe("Echo: question");
   });
 });
+
+describe("JSON mode", () => {
+  it("asks Ollama for a JSON reply when the request wants one", async () => {
+    let body: { format?: string } = {};
+    const capture = (async (_url: string, init?: RequestInit) => {
+      body = JSON.parse(String(init?.body));
+      return new Response('{"message":{"content":"{}"}}\n');
+    }) as typeof fetch;
+    const p = createOllamaProvider({ model: "m", baseUrl: "http://x", fetch: capture });
+    expect(await collect(p.stream({ ...req, json: true }))).toBe("{}");
+    expect(body.format).toBe("json");
+    await collect(p.stream(req));
+    expect(body.format).toBeUndefined();
+  });
+});

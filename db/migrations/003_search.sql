@@ -1,4 +1,4 @@
--- Days 5–6: meaning search (pgvector) and keyword search (Postgres full-text).
+-- Meaning search (pgvector) and keyword search (Postgres full-text).
 
 -- What keyword search matches against: the note title and heading path weigh
 -- more (A) than the passage text (B). One definition, used by ingest and below.

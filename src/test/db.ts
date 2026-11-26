@@ -25,6 +25,11 @@ export async function createTestDatabase(): Promise<{ pool: Pool; url: string; d
   const admin = new Pool({ connectionString: ADMIN_URL });
   await admin.query(`CREATE DATABASE "${name}"`);
   const pool = new Pool({ connectionString: url.toString() });
+  // DROP DATABASE ... WITH (FORCE) terminates connections that are still closing
+  // after pool.end(); Postgres reports that as error 57P01. Expected at teardown only.
+  pool.on("error", (err: Error & { code?: string }) => {
+    if (err.code !== "57P01") throw err;
+  });
   await migrate(pool);
   return {
     pool,

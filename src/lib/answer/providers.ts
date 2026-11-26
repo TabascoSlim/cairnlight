@@ -13,6 +13,8 @@ export interface AnswerRequest {
   system: string;
   user: string;
   signal?: AbortSignal;
+  /** Ask for a JSON reply. Ollama enforces it; Claude follows the prompt's instructions. */
+  json?: boolean;
 }
 
 export interface Provider {
@@ -67,6 +69,7 @@ export function createOllamaProvider(opts: { model: string; baseUrl: string; fet
             ],
             // Low temperature: stick to the passages. 8K context fits 8 passages comfortably.
             options: { temperature: 0.1, num_ctx: 8192 },
+            ...(req.json && { format: "json" }),
           }),
         });
       } catch (err) {
