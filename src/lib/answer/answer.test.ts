@@ -142,3 +142,55 @@ describe.skipIf(!up)("answerQuestion (Postgres + stub model)", { timeout: 120_00
     }
   });
 });
+
+// One long note can match a question in many places. These check that it can't
+// fill the whole context, and that the link step finds the linked note that
+// answers the question rather than whichever link comes first.
+const CROWDED: Record<string, string> = {
+  "Twisted Lip.md": [
+    "# Twisted Lip",
+    "",
+    "## Opening",
+    "[[John Watson]] goes to an opium den to fetch a friend, and finds Holmes in disguise at the [[Bar of Gold]].",
+    "",
+    ...[1, 2, 3, 4, 5, 6].flatMap((i) => [
+      `## Part ${i}`,
+      `More of the opium den story, part ${i}: the den, the smoke, the lascar who keeps the opium den.`,
+      "",
+    ]),
+  ].join("\n"),
+  "John Watson.md": "# John Watson\n\nHolmes's friend and biographer, a doctor who served in Afghanistan.",
+  "Bar of Gold.md": "# Bar of Gold\n\nThe opium den stands in Upper Swandam Lane, behind a slop shop near London Bridge.",
+  "Five Orange Pips.md": "# Five Orange Pips\n\nHolmes posts five orange pips to Captain Calhoun.",
+};
+
+describe.skipIf(!up)("selectPassages with one note that matches everywhere", { timeout: 120_000 }, () => {
+  let db: Awaited<ReturnType<typeof createTestDatabase>>;
+  let root: string;
+
+  beforeAll(async () => {
+    db = await createTestDatabase();
+    root = await mkdtemp(path.join(tmpdir(), "cairnlight-crowded-"));
+    for (const [name, content] of Object.entries(CROWDED)) await writeFile(path.join(root, name), content);
+    await ingestVault(db.pool, root);
+  });
+
+  afterAll(async () => {
+    await db?.drop();
+    if (root) await rm(root, { recursive: true, force: true });
+  });
+
+  const question = "In Twisted Lip, what street is the opium den on?";
+
+  it("sends at most three passages from any one note", async () => {
+    const sources = sourcesOf(await run(db.pool, question, createStubProvider("x [1]"), 8));
+    expect(sources.filter((s) => s.title === "Twisted Lip").length).toBeLessThanOrEqual(3);
+    expect(sources.map((s) => s.n)).toEqual(sources.map((_, i) => i + 1));
+  });
+
+  it("follows the link that best matches the question, not the first one", async () => {
+    const sources = sourcesOf(await run(db.pool, question, createStubProvider("x [1]"), 1));
+    expect(sources).toHaveLength(2);
+    expect(sources[1]).toMatchObject({ title: "Bar of Gold", viaLink: "Twisted Lip" });
+  });
+});

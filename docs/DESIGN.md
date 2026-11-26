@@ -70,7 +70,7 @@ Each side returns its top 30 passages. Fusion scores each passage by `1 / (60 + 
 ## Answers
 
 ```
-question ─▶ hybrid search (top 8) ─▶ + one passage from a note the top passage links to
+question ─▶ hybrid search (top 8, at most 3 per note) ─▶ + the best passage from a linked note
          ─▶ numbered passages + rules ─▶ model (streamed) ─▶ citation check ─▶ UI
 ```
 
@@ -83,7 +83,9 @@ question ─▶ hybrid search (top 8) ─▶ + one passage from a note the top p
 | `src/app/api/answer/route.ts` | `POST /api/answer` streams the events as newline-delimited JSON. |
 | `src/components/Ask.tsx` | The chat page: citations as buttons, the sources list, and the side panel with the highlighted passage. |
 
-**Obsidian-aware context.** After hybrid search, the passage ranked first is checked for links on its own lines. The first linked note not already in the results contributes its passage closest to the question. Asking how Roylott died brings in the Stoke Moran note his story links to.
+**At most three passages per note.** One long note can match a question in many places. Without a cap, "In The Man with the Twisted Lip, what street is the opium den on?" sent seven passages from the story and none from the Bar of Gold note that holds the answer. The cap leaves room for other notes.
+
+**Obsidian-aware context.** After hybrid search, the links in the notes of the top three passages are followed to notes not already in the results, and the linked passage closest in meaning to the question is added. An earlier version followed only the first link on the top passage's own lines, which often picked an irrelevant note (John Watson rather than Bar of Gold). The eval suite measured both versions.
 
 **Citation check after streaming.** The answer streams as the model writes it, then is replaced by the checked version. A citation to passage 42 when 9 were sent is removed, and the UI says so.
 

@@ -72,36 +72,53 @@ export async function* answerQuestion(
   yield { type: "done", answer: checkCitations(full, passages.length), provider: meta, ms: Date.now() - started };
 }
 
+/** No note fills more than this many of the passages sent, so other notes get a say. */
+export const MAX_PASSAGES_PER_NOTE = 3;
+/** The link step follows links from the notes of this many top passages. */
+const LINK_SOURCES = 3;
+
 /**
- * The top `limit` passages from hybrid search, plus one passage from a note
- * that the top passage links to (if it isn't represented already): the part
- * that makes this Obsidian-aware rather than plain document search.
+ * The top `limit` passages from hybrid search, at most MAX_PASSAGES_PER_NOTE
+ * from any one note, plus one passage from a linked note: the part that makes
+ * this Obsidian-aware rather than plain document search. Links anywhere in the
+ * notes of the top passages are followed to notes not already represented, and
+ * the linked passage closest in meaning to the question is added.
  */
 export async function selectPassages(pool: Pool, question: string, limit: number): Promise<Passage[]> {
-  const results = await search(pool, question, { limit });
+  const candidates = await search(pool, question, { limit: Math.min(limit * 3, 50) });
+  const perNote = new Map<number, number>();
+  const results = candidates.filter((r) => {
+    const count = perNote.get(r.noteId) ?? 0;
+    if (count >= MAX_PASSAGES_PER_NOTE) return false;
+    perNote.set(r.noteId, count + 1);
+    return true;
+  }).slice(0, limit);
   if (results.length === 0) return [];
 
-  const top = results[0];
-  const notesInResults = new Set(results.map((r) => r.noteId));
   const picks: { chunkId: number; viaLink?: string }[] = results.map((r) => ({ chunkId: r.chunkId }));
-
-  const { rows: linked } = await pool.query<{ noteId: number }>(
-    `SELECT l.target_note_id AS "noteId"
-       FROM links l
-      WHERE l.source_note_id = $1 AND l.line BETWEEN $2 AND $3
-        AND l.target_note_id IS NOT NULL AND l.target_note_id <> $1
-      ORDER BY l.line, l.id`,
-    [top.noteId, top.startLine, top.endLine],
+  const linkSources = results.slice(0, LINK_SOURCES);
+  const vector = toVectorLiteral(await embedQuery(question));
+  const { rows: linked } = await pool.query<{ chunkId: number; sourceNoteId: number }>(
+    `WITH targets AS (
+       SELECT DISTINCT l.target_note_id AS note_id, l.source_note_id
+         FROM links l
+        WHERE l.source_note_id = ANY($1::int[])
+          AND l.target_note_id IS NOT NULL AND l.target_note_id <> l.source_note_id
+          AND NOT (l.target_note_id = ANY($2::int[]))
+     )
+     SELECT c.id AS "chunkId", t.source_note_id AS "sourceNoteId"
+       FROM chunks c JOIN targets t ON t.note_id = c.note_id
+      ORDER BY c.embedding <=> $3::vector NULLS LAST, c.id
+      LIMIT 1`,
+    [
+      [...new Set(linkSources.map((r) => r.noteId))],
+      [...new Set(results.map((r) => r.noteId))],
+      vector,
+    ],
   );
-  const target = linked.find((l) => !notesInResults.has(l.noteId));
-  if (target) {
-    const vector = toVectorLiteral(await embedQuery(question));
-    const { rows } = await pool.query<{ id: number }>(
-      `SELECT id FROM chunks WHERE note_id = $1
-        ORDER BY embedding <=> $2::vector NULLS LAST, chunk_index LIMIT 1`,
-      [target.noteId, vector],
-    );
-    if (rows[0]) picks.push({ chunkId: rows[0].id, viaLink: top.title });
+  if (linked[0]) {
+    const via = results.find((r) => r.noteId === linked[0].sourceNoteId)!.title;
+    picks.push({ chunkId: linked[0].chunkId, viaLink: via });
   }
 
   const { rows } = await pool.query<Omit<Passage, "n" | "viaLink">>(
