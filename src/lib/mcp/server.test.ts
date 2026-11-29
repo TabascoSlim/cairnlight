@@ -26,7 +26,8 @@ const NOTES: Record<string, string> = {
     "Roylott trained a swamp adder to climb down the bell-pull. He is killed by his own snake.",
     "Helen Stoner lived at [[Stoke Moran]] with her stepfather [[Grimesby Roylott]].",
   ].join("\n"),
-  "Places/Stoke Moran.md": "# Stoke Moran\n\nA crumbling grey manor in Surrey with a cheetah and a baboon in the grounds.",
+  "Places/Stoke Moran.md":
+    "# Stoke Moran\n\nA crumbling grey manor in Surrey with a cheetah and a baboon in the grounds.\n![[stoke-moran.jpg]]",
   "Characters/Grimesby Roylott.md": [
     "---",
     "aliases: [Dr. Roylott]",
@@ -124,6 +125,12 @@ describe.skipIf(!up)("Cairnlight MCP server", { timeout: 120_000 }, () => {
         expect(text).toContain("Links to: Stoke Moran, The Speckled Band");
         expect(text).toContain("7 | A violent doctor");
       }
+    });
+
+    it("lists attachments apart from links to notes that don't exist", async () => {
+      const text = textOf(await client.callTool({ name: "get_note", arguments: { title: "Stoke Moran" } }));
+      expect(text).toContain("Attachments (not searchable): stoke-moran.jpg");
+      expect(text).not.toContain("don't exist yet");
     });
 
     it("suggests close titles when the note doesn't exist", async () => {

@@ -14,6 +14,8 @@ export interface OutgoingLink {
   target: string;
   heading: string | null;
   embed: boolean;
+  /** A link to an image, PDF or other file rather than a note. */
+  attachment: boolean;
   line: number;
   targetNoteId: number | null;
   targetTitle: string | null;
@@ -36,7 +38,7 @@ export async function getNote(id: number, db: Pool = pool): Promise<Note | null>
 
 export async function getOutgoingLinks(noteId: number, db: Pool = pool): Promise<OutgoingLink[]> {
   const { rows } = await db.query<OutgoingLink>(
-    `SELECT l.target, l.heading, l.embed, l.line,
+    `SELECT l.target, l.heading, l.embed, l.attachment, l.line,
             l.target_note_id AS "targetNoteId", t.title AS "targetTitle"
        FROM links l LEFT JOIN notes t ON t.id = l.target_note_id
       WHERE l.source_note_id = $1 AND l.target <> ''

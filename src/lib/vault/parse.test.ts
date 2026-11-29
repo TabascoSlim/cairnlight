@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { listMarkdownFiles } from "./read";
-import { parseNote } from "./parse";
+import { isAttachment, parseNote } from "./parse";
 
 const md = (...lines: string[]) => lines.join("\n");
 
@@ -344,5 +344,27 @@ describe("the sample vault", () => {
     const p = parseNote(await readFile(path.join(root, "Vault Conventions.md"), "utf8"));
     expect(p.links.map((l) => l.target).sort()).toEqual(["Neville St. Clair", "The Strand Magazine"]);
     expect(p.tags).toEqual(["meta"]);
+  });
+});
+
+describe("attachment links", () => {
+  it("recognises images, PDFs, audio and video by extension, in any case", () => {
+    for (const t of ["Pasted image 20241102.png", "files/Report.PDF", "voice memo.m4a", "a/b/clip.MP4", "Board.canvas"]) {
+      expect(isAttachment(t)).toBe(true);
+    }
+  });
+
+  it("leaves note names with dots alone", () => {
+    for (const t of ["Dr. Roylott", "Note.md", "v0.5 plan", "Mr. Holmes.v2", ".png", "folder.png/Note", ""]) {
+      expect(isAttachment(t)).toBe(false);
+    }
+  });
+
+  it("marks embedded and linked attachments, keeping headings like #page=2", () => {
+    expect(parseNote("![[whiteboard.png]] and [[Report.pdf#page=2|the report]] and [[Irene Adler]]").links).toEqual([
+      { target: "whiteboard.png", embed: true, attachment: true, line: 1 },
+      { target: "Report.pdf", heading: "page=2", alias: "the report", embed: false, attachment: true, line: 1 },
+      { target: "Irene Adler", embed: false, line: 1 },
+    ]);
   });
 });

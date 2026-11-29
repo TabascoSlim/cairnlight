@@ -28,6 +28,8 @@ export interface Wikilink {
   block?: string;
   alias?: string;
   embed: boolean;
+  /** Set when the target is a file Obsidian opens itself (image, PDF, audio, video), not a note. */
+  attachment?: true;
   /** 1-based line in the file. */
   line: number;
 }
@@ -216,6 +218,22 @@ function findBacktickRun(line: string, from: number, n: number): number {
 
 // ── wikilinks ───────────────────────────────────────────────────────────────
 
+/** File types Obsidian embeds or opens itself. A link to one of these is an attachment, never a note. */
+export const ATTACHMENT_EXTENSIONS = new Set([
+  "avif", "bmp", "gif", "jpeg", "jpg", "png", "svg", "webp", "heic", "tif", "tiff",
+  "pdf",
+  "flac", "m4a", "mp3", "ogg", "wav", "3gp",
+  "mkv", "mov", "mp4", "ogv", "webm",
+  "canvas", "base",
+]);
+
+/** True for "Pasted image 2024.png" or "files/report.PDF"; false for "Dr. Roylott" or "Note.md". */
+export function isAttachment(target: string): boolean {
+  const name = target.slice(target.lastIndexOf("/") + 1);
+  const dot = name.lastIndexOf(".");
+  return dot > 0 && ATTACHMENT_EXTENSIONS.has(name.slice(dot + 1).toLowerCase());
+}
+
 const LINK_RE = /(!?)\[\[([^[\]\n]*)\]\]/g;
 
 function findLinks(text: string, line: number): { link: Wikilink; start: number; end: number }[] {
@@ -246,6 +264,7 @@ function parseLinkInner(inner: string, embed: boolean, line: number): Wikilink |
     link.heading = sub;
   }
   if (alias) link.alias = alias;
+  if (isAttachment(target)) link.attachment = true;
   return link;
 }
 

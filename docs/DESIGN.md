@@ -27,7 +27,7 @@ vault folder ─▶ read.ts ─▶ parse.ts ─▶ chunk.ts ─▶ ingest.ts ─
 | Table | Key columns |
 | --- | --- |
 | `notes` | `path` (unique), `title`, `content`, `content_hash`, `front_matter` (jsonb), `tags`, `aliases` |
-| `links` | `source_note_id`, `target` (as written), `target_note_id` (null when the note doesn't exist), `heading`, `block`, `alias`, `embed`, `line` |
+| `links` | `source_note_id`, `target` (as written), `target_note_id` (null when the note doesn't exist), `heading`, `block`, `alias`, `embed`, `attachment` (a link to an image, PDF or other file), `line` |
 | `chunks` | `note_id`, `chunk_index`, `heading_path`, `start_line`, `end_line`, `text`, `word_count`, `search_tsv` (full-text), `embedding` (vector(384)), `embedding_model` |
 | `eval_runs` | `version`, `git_commit`, `label`, `answer_model`, `judge_model`, `question_count`, `summary` (jsonb) |
 | `eval_results` | `run_id`, `question_id`, `result` (jsonb: retrieval, context, answer, citations, judge verdicts) |
@@ -45,6 +45,7 @@ These follow Obsidian's own behaviour.
 | `[[Note#^quote1]]` | Link to a block |
 | `[[#Methods]]` | Link within the same note |
 | `![[Baker Street map]]` | Embed |
+| `![[whiteboard.png]]`, `[[report.pdf#page=2]]` | Attachment: listed with the note, never counted as a missing note. The file's contents aren't indexed. |
 | `[[Irene Adler\|Irene]]` inside a table, with `\|` escaped | Link with alias; the backslash belongs to the separator |
 | `` `[[not a link]]` `` or a fenced code block | Ignored |
 | `#role/adversary` | Nested tag |
@@ -52,6 +53,8 @@ These follow Obsidian's own behaviour.
 | Links in front matter values | Counted, as Obsidian's backlinks do |
 
 Inline code is replaced with spaces of the same length before links and tags are matched, so nothing inside code is picked up and every character keeps its column. Invalid YAML front matter is reported as a warning instead of stopping the ingest.
+
+Attachments are recognised by Obsidian's own file types (images, PDF, audio, video, canvas): `Dr. Roylott` is a note, `scan.PNG` is not. Links are resolved with one hash join on two keys per note (title, and path without `.md`), so a large vault resolves in one pass rather than scanning every note for every link.
 
 Not handled, by choice: setext headings, indented code blocks, `%%comments%%`, and inline code that wraps onto the next line. They are rare in real vaults.
 
@@ -190,6 +193,23 @@ Claude Desktop ─stdio─▶ scripts/mcp.ts ─▶ createCairnlightServer() ─
 - `evals/questions.test.ts`: the question set against the sample vault.
 - `mcp/server.test.ts`: a real MCP client against the server over an in-memory transport: the tool list and annotations, each tool's output, lookups by alias and path, size caps, input limits, and the read-only connection.
 
+## Security
+
+Cairnlight has no accounts: it serves one person's notes to that person. So the defences are about keeping requests local, enforced in `src/proxy.ts` with the rules in `src/lib/request-guard.ts`:
+
+| Threat | Defence |
+| --- | --- |
+| Another device on the network opens the app | `next dev` and `next start` bind to 127.0.0.1 |
+| Another device connects to Postgres with the default password | Docker publishes the port on 127.0.0.1 only |
+| DNS rebinding: a web page re-points its domain at 127.0.0.1 to read notes | Requests must name a local host (or one in `ALLOWED_HOSTS`); others get 421 |
+| A web page posts to `/api/answer` to run (and bill) model calls | `Sec-Fetch-Site: cross-site` writes get 403; cross-site reads are already blocked by the browser |
+| A crafted URL (`?run=../x`, `/notes/abc`) | Run ids must name a file in the folder listing; ids are checked as positive integers |
+| HTML or script inside a note | Rendered as text by React; nothing uses `dangerouslySetInnerHTML` |
+| SQL injection | Every query is parameterised; user words become tsquery terms of letters and digits only |
+| A bug in the MCP server writing to the database | Its connection is read-only at the Postgres level |
+
+Not defended: prompt injection from note text. A note can contain instructions aimed at the model. In the app the worst case is a bad answer. Through MCP, the text reaches Claude Desktop, whose other tools may be able to act on it. Rate limits and a request budget are needed before the public demo, since there the answer endpoint is open to anyone.
+
 ## Known limitations
 
 The note page streams, so a missing note shows the 404 page but returns HTTP 200: the status is sent before `notFound()` runs.
@@ -205,5 +225,9 @@ Refusals are scored by the exact phrase. "Isa Whitney's wife is not mentioned in
 Each eval run is one sample: the model runs at a low but non-zero temperature, so a question can flip between runs. Small changes (one or two questions) are within that noise.
 
 The first answer after Ollama starts takes 20 to 30 seconds while the model loads into memory.
+
+Images and other attachments aren't read: text inside a screenshot or a photo of handwriting can't be found. Notes in a folder named `attachments`, and symlinked files or folders, are skipped.
+
+Ingest mirrors one folder. Ingesting a different vault removes the notes of the previous one, and eval runs assume the sample vault is loaded.
 
 Search results (unlike the passages sent for an answer) can still show several passages from one note. Two story questions miss the top 5 because character notes about the same people rank above the story.

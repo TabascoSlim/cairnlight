@@ -41,7 +41,10 @@ async function NoteView({ id, lines }: { id: string; lines?: string }) {
   if (!note) notFound();
 
   // One entry per distinct target, in order of first appearance.
-  const targets = [...new Map(outgoing.map((l) => [l.targetTitle ?? l.target, l])).values()];
+  const targets = [
+    ...new Map(outgoing.filter((l) => !l.attachment).map((l) => [l.targetTitle ?? l.target, l])).values(),
+  ];
+  const attachments = [...new Set(outgoing.filter((l) => l.attachment).map((l) => l.target))];
 
   return (
     <div className="mt-6 grid gap-10 lg:grid-cols-[1fr_18rem]">
@@ -115,6 +118,21 @@ async function NoteView({ id, lines }: { id: string; lines?: string }) {
             )}
           </ul>
         </section>
+
+        {attachments.length > 0 && (
+          <section>
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+              Attachments <span className="font-normal">({attachments.length})</span>
+            </h2>
+            <ul className="mt-2 space-y-1 text-zinc-600 dark:text-zinc-400">
+              {attachments.map((a) => (
+                <li key={a} className="break-all" title="Images and files aren't searched yet">
+                  {a}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </aside>
     </div>
   );

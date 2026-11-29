@@ -134,7 +134,8 @@ export function createCairnlightServer(opts: { pool: Pool; version: string; prov
       if (!isNote(found)) return found;
       const links = await getOutgoingLinks(found.id, pool);
       const resolved = [...new Set(links.flatMap((l) => (l.targetTitle ? [l.targetTitle] : [])))];
-      const missing = [...new Set(links.filter((l) => !l.targetNoteId).map((l) => l.target))];
+      const attachments = [...new Set(links.filter((l) => l.attachment).map((l) => l.target))];
+      const missing = [...new Set(links.filter((l) => !l.targetNoteId && !l.attachment).map((l) => l.target))];
       const lines = found.content.split(/\r?\n/);
       const width = String(lines.length).length;
       const header = [
@@ -144,6 +145,7 @@ export function createCairnlightServer(opts: { pool: Pool; version: string; prov
         found.aliases.length ? `Aliases: ${found.aliases.join(", ")}` : null,
         resolved.length ? `Links to: ${resolved.join(", ")}` : null,
         missing.length ? `Links to notes that don't exist yet: ${missing.join(", ")}` : null,
+        attachments.length ? `Attachments (not searchable): ${attachments.join(", ")}` : null,
       ].filter(Boolean);
       const body = lines.map((l, i) => `${String(i + 1).padStart(width)} | ${l}`).join("\n");
       return text(`${header.join("\n")}\n\n${body}`);

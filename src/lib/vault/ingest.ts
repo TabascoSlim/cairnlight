@@ -11,7 +11,10 @@ export interface IngestStats {
   unchanged: number;
   removed: number;
   links: number;
+  /** Links to notes that don't exist (yet). Attachment links aren't counted. */
   unresolvedLinks: number;
+  /** Links to images, PDFs and other files. Their contents aren't indexed. */
+  attachmentLinks: number;
   chunks: number;
   /** Chunks embedded this run: new, changed, or made by a different model. */
   embedded: number;
@@ -32,7 +35,7 @@ export async function ingestVault(pool: Pool, root: string, { force = false } = 
   const seen = new Set<string>();
   const stats: IngestStats = {
     found: files.length, added: 0, updated: 0, unchanged: 0, removed: 0,
-    links: 0, unresolvedLinks: 0, chunks: 0, embedded: 0, frontMatterErrors: [],
+    links: 0, unresolvedLinks: 0, attachmentLinks: 0, chunks: 0, embedded: 0, frontMatterErrors: [],
   };
 
   for (const full of files) {
@@ -56,12 +59,14 @@ export async function ingestVault(pool: Pool, root: string, { force = false } = 
   await resolveLinks(pool);
   stats.embedded = await embedPendingChunks(pool);
 
-  const counts = await pool.query<{ links: string; unresolved: string; chunks: string }>(`
+  const counts = await pool.query<{ links: string; unresolved: string; attachments: string; chunks: string }>(`
     SELECT (SELECT count(*) FROM links) AS links,
-           (SELECT count(*) FROM links WHERE target_note_id IS NULL) AS unresolved,
+           (SELECT count(*) FROM links WHERE target_note_id IS NULL AND NOT attachment) AS unresolved,
+           (SELECT count(*) FROM links WHERE attachment) AS attachments,
            (SELECT count(*) FROM chunks) AS chunks`);
   stats.links = Number(counts.rows[0].links);
   stats.unresolvedLinks = Number(counts.rows[0].unresolved);
+  stats.attachmentLinks = Number(counts.rows[0].attachments);
   stats.chunks = Number(counts.rows[0].chunks);
   return stats;
 }
@@ -106,8 +111,8 @@ async function writeNote(pool: Pool, file: VaultFile): Promise<string | undefine
 async function insertLinks(client: PoolClient, noteId: number, links: ReturnType<typeof parseNote>["links"]) {
   if (!links.length) return;
   await client.query(
-    `INSERT INTO links (source_note_id, target, heading, block, alias, embed, line)
-     SELECT $1, * FROM unnest($2::text[], $3::text[], $4::text[], $5::text[], $6::boolean[], $7::int[])`,
+    `INSERT INTO links (source_note_id, target, heading, block, alias, embed, line, attachment)
+     SELECT $1, * FROM unnest($2::text[], $3::text[], $4::text[], $5::text[], $6::boolean[], $7::int[], $8::boolean[])`,
     [
       noteId,
       links.map((l) => l.target),
@@ -116,6 +121,7 @@ async function insertLinks(client: PoolClient, noteId: number, links: ReturnType
       links.map((l) => l.alias ?? null),
       links.map((l) => l.embed),
       links.map((l) => l.line),
+      links.map((l) => l.attachment === true),
     ],
   );
 }
@@ -170,17 +176,42 @@ async function embedPendingChunks(pool: Pool, batchSize = 64): Promise<number> {
  * with or without ".md". Aliases don't resolve links in Obsidian, so they don't here.
  * If two notes share a name, the one with the shortest path wins.
  * A link with an empty target ("[[#Heading]]") points at its own note.
+ * Attachment links (images, PDFs, ...) never point at a note.
+ *
+ * Every note gets two lookup keys (title and path without .md), and links are
+ * matched to keys with one hash join, so this stays fast on large vaults
+ * instead of scanning every note for every link.
  */
 async function resolveLinks(pool: Pool) {
-  await pool.query(`
-    UPDATE links l SET target_note_id = CASE
-      WHEN l.target = '' THEN l.source_note_id
-      ELSE (
-        SELECT n.id FROM notes n
-        WHERE lower(n.title) = lower(regexp_replace(l.target, '\\.md$', '', 'i'))
-           OR lower(regexp_replace(n.path, '\\.md$', '', 'i')) = lower(regexp_replace(l.target, '\\.md$', '', 'i'))
-        ORDER BY length(n.path), n.path
-        LIMIT 1
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    await client.query(`
+      WITH keys AS (
+        SELECT DISTINCT ON (key) key, id FROM (
+          SELECT lower(title) AS key, id, path FROM notes
+          UNION ALL
+          SELECT lower(regexp_replace(path, '\\.md$', '', 'i')), id, path FROM notes
+        ) k
+        ORDER BY key, length(path), path
+      ),
+      resolved AS (
+        SELECT l.id,
+               CASE WHEN l.attachment THEN NULL
+                    WHEN l.target = '' THEN l.source_note_id
+                    ELSE k.id END AS note_id
+          FROM links l
+          LEFT JOIN keys k ON NOT l.attachment AND l.target <> ''
+                          AND k.key = lower(regexp_replace(l.target, '\\.md$', '', 'i'))
       )
-    END`);
+      UPDATE links l SET target_note_id = r.note_id
+        FROM resolved r
+       WHERE r.id = l.id AND l.target_note_id IS DISTINCT FROM r.note_id`);
+    await client.query("COMMIT");
+  } catch (err) {
+    await client.query("ROLLBACK");
+    throw err;
+  } finally {
+    client.release();
+  }
 }

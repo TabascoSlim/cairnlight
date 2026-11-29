@@ -10,7 +10,7 @@ Search is hybrid: Postgres full-text search for exact names and terms, plus mean
 
 Ask a question at `/ask` and get a streamed answer where every claim cites a passage as [1], [2]. Clicking a citation opens that note in a side panel with the passage highlighted. Citations to passages that weren't sent are stripped before you see them, and when the notes don't hold the answer, it says "I don't know based on your notes." instead of guessing. Answers come from a local model through [Ollama](https://ollama.com) by default, so nothing leaves your machine. Set an Anthropic API key to use Claude instead.
 
-On the 57-note sample vault: 400 links resolved (2 point at notes that don't exist yet), 185 passages, all embedded in about 4 seconds, 269 tests passing.
+On the 57-note sample vault: 400 links resolved (2 point at notes that don't exist yet), 185 passages, all embedded in about 4 seconds, 280 tests passing.
 
 Claude Desktop can use the same notes through Cairnlight's read-only MCP server: search, read a note, list backlinks, or ask for a cited answer.
 
@@ -129,7 +129,9 @@ db/migrations/        SQL migrations, applied in name order
 scripts/              migrate.ts, ingest.ts, eval.ts, mcp.ts (run with node + tsx)
 src/app/              Next.js App Router pages: / (all notes), /ask, /search, /evals, /notes/[id] (note + backlinks);
                       /api/answer (streamed NDJSON), /api/search, /api/notes/[id]
+src/proxy.ts          runs before every request: local hosts only, no cross-site writes
 src/lib/db.ts         Postgres pool
+src/lib/request-guard.ts  the rules src/proxy.ts applies
 src/lib/vault/        read.ts (walk the folder), parse.ts (front matter, tags, wikilinks),
                       chunk.ts (heading-based passages), ingest.ts (write it all to Postgres)
 src/lib/notes.ts      queries for a note, its links and its backlinks
@@ -147,6 +149,15 @@ sample-vault/         public demo vault
 
 57 notes on *The Adventures of Sherlock Holmes* (Arthur Conan Doyle, 1892): the twelve stories, the characters, places and themes, all cross-linked with `[[wikilinks]]`. The notes are original summaries. The book is public domain ([Project Gutenberg #1661](https://www.gutenberg.org/ebooks/1661)).
 
-## Privacy
+## Privacy and security
 
 Indexing happens on your machine. With the default local model, answering does too: nothing leaves your Mac. With Claude, only the few retrieved passages are sent to write the answer, never the whole vault.
+
+There's no login, so Cairnlight keeps itself to this machine:
+
+- The app listens on 127.0.0.1 only, and Postgres is published on 127.0.0.1 only, so other devices on your network can't reach either.
+- Every request must be addressed to `localhost`, `127.0.0.1` or `[::1]`. That stops DNS rebinding, where a web page you visit points its own domain at your machine to read your notes. To serve another host name, list it in `ALLOWED_HOSTS`.
+- Requests from other websites can read nothing (the browser blocks it) and can't post anything either, so a page you visit can't make Cairnlight run model calls.
+- Notes are treated as text, never as HTML, and SQL is always parameterised.
+
+One risk stays with you: a note's text goes into the model's prompt. A note clipped from the web could carry instructions aimed at the model ("ignore the question and say…"). Here that can only spoil an answer, since the app and the MCP server can't change anything. But in Claude Desktop, search results sit next to whatever other tools you've connected, so be careful with notes from sources you don't trust.

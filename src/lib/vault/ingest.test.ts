@@ -134,4 +134,38 @@ describe.skipIf(!up)("ingestVault (Postgres)", () => {
     expect(stats.frontMatterErrors).toEqual([{ path: "Broken.md", error: expect.any(String) }]);
     expect(await idOf("Broken")).toBeTypeOf("number");
   });
+
+  it("keeps attachment links apart from missing notes, even when a note has the same name", async () => {
+    await write("Board.md", "# Board\n![[whiteboard.png]]\n[[Report.pdf#page=2]]\n[[Nobody]]");
+    await write("whiteboard.png.md", "# A note that happens to be named like the image");
+    const stats = await ingestVault(pool, root);
+    expect(stats.attachmentLinks).toBe(2);
+    expect(await linksFrom("Board")).toEqual([
+      { target: "whiteboard.png", resolved: null },
+      { target: "Report.pdf", resolved: null },
+      { target: "Nobody", resolved: null },
+    ]);
+    const out = await notes.getOutgoingLinks(await idOf("Board"));
+    expect(out.map((l) => [l.target, l.attachment])).toEqual([
+      ["whiteboard.png", true],
+      ["Report.pdf", true],
+      ["Nobody", false],
+    ]);
+    const { rows } = await pool.query<{ n: number }>(
+      "SELECT count(*)::int AS n FROM links WHERE target_note_id IS NULL AND NOT attachment AND target = 'Nobody'",
+    );
+    expect(rows[0].n).toBe(1);
+  });
+
+  it("resolves a name shared by two notes to the one with the shortest path", async () => {
+    await write("Deep/er/Twin.md", "# Twin (deep)");
+    await write("A/Twin.md", "# Twin (shallow)");
+    await write("Linker.md", "[[Twin]] and [[deep/er/twin]]");
+    await ingestVault(pool, root);
+    const { rows } = await pool.query<{ path: string }>(
+      `SELECT t.path FROM links l JOIN notes s ON s.id = l.source_note_id JOIN notes t ON t.id = l.target_note_id
+        WHERE s.title = 'Linker' ORDER BY l.id`,
+    );
+    expect(rows.map((r) => r.path)).toEqual(["A/Twin.md", "Deep/er/Twin.md"]);
+  });
 });

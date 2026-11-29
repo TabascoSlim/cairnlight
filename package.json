@@ -1,11 +1,11 @@
 {
   "name": "cairnlight",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev -H 127.0.0.1",
     "build": "next build",
-    "start": "next start",
+    "start": "next start -H 127.0.0.1",
     "lint": "eslint",
     "db:up": "docker compose up -d --wait",
     "db:migrate": "node --env-file-if-exists=.env --import tsx scripts/migrate.ts",

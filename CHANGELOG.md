@@ -2,6 +2,18 @@
 
 Cairnlight uses [semantic versioning](https://semver.org). Until 1.0, each minor version adds one major capability; see the [roadmap](README.md#roadmap) for what's left.
 
+## [0.7.1] - 2026-11-28
+
+### Fixed
+- Links to images, PDFs and other files (`![[whiteboard.png]]`) are attachments, not links to missing notes. They're listed separately on the note page and in the MCP `get_note` tool, and no longer counted as unresolved.
+- Link resolution is one hash join instead of a scan of every note per link, so large vaults ingest quickly.
+
+### Security
+- The app now listens on 127.0.0.1 only. Before, `npm run dev` answered on every network interface, so anyone on the same Wi-Fi could read the notes.
+- Postgres is now published on 127.0.0.1 only. Before, it accepted connections from the network with the default password.
+- Requests must be addressed to a local host name (or one in `ALLOWED_HOSTS`), which blocks DNS rebinding.
+- Cross-site POSTs are refused, so another website can't trigger model calls.
+
 ## [0.7.0] - 2026-11-28
 
 ### Added
@@ -79,6 +91,7 @@ First full eval run, then the context change above, both with Llama 3.1 8B answe
 - Ingest script that loads a vault folder and skips unchanged notes.
 - Sample vault: 57 linked notes on *The Adventures of Sherlock Holmes*.
 
+[0.7.1]: https://github.com/TabascoSlim/cairnlight/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/TabascoSlim/cairnlight/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/TabascoSlim/cairnlight/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/TabascoSlim/cairnlight/compare/v0.4.0...v0.5.0
