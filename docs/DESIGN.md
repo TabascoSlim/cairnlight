@@ -172,7 +172,7 @@ Claude Desktop ─stdio─▶ scripts/mcp.ts ─▶ createCairnlightServer() ─
 
 **Embed after the note transaction.** Passages are written without embeddings, and a separate pass embeds anything missing or made by a different model. A crash mid-way leaves some passages pending for the next run, instead of rolling back their notes. Changing the model is a one-line change.
 
-**Local model by default, Claude optional.** A local model (Llama 3.1 8B via Ollama) costs nothing and keeps the passages on the machine; Claude gives better answers and is needed for the public demo. Both sit behind the same interface, so switching is one environment variable. On the sample vault the local model answered four test questions correctly with valid citations and refused the unanswerable one, in 5 to 15 seconds once loaded.
+**Local model by default, Claude optional.** A local model (Llama 3.1 8B via Ollama) costs nothing and keeps the passages on the machine; Claude gives better answers and makes a stronger eval judge. Both sit behind the same interface, so switching is one environment variable. On the sample vault the local model answered four test questions correctly with valid citations and refused the unanswerable one, in 5 to 15 seconds once loaded.
 
 **Claude settings.** `claude-opus-5-5` at medium effort, output capped at 4,096 tokens, and the server-side refusal fallback on, so a safety-classifier decline is retried on a fallback model inside the same call.
 
@@ -208,7 +208,7 @@ Cairnlight has no accounts: it serves one person's notes to that person. So the 
 | SQL injection | Every query is parameterised; user words become tsquery terms of letters and digits only |
 | A bug in the MCP server writing to the database | Its connection is read-only at the Postgres level |
 
-Not defended: prompt injection from note text. A note can contain instructions aimed at the model. In the app the worst case is a bad answer. Through MCP, the text reaches Claude Desktop, whose other tools may be able to act on it. Rate limits and a request budget are needed before the public demo, since there the answer endpoint is open to anyone.
+Not defended: prompt injection from note text. A note can contain instructions aimed at the model. In the app the worst case is a bad answer. Through MCP, the text reaches Claude Desktop, whose other tools may be able to act on it. Cairnlight is built to run on your own machine; serving it to the public would also need accounts, rate limits and a spending cap on model calls.
 
 ## Known limitations
 

@@ -48,9 +48,11 @@ Each version adds one capability. See [CHANGELOG.md](CHANGELOG.md) for what each
 | 0.5 | Done | Eval suite, first scores, one measured improvement |
 | 0.6 | Done | Read-only MCP server for Claude Desktop |
 | 0.7 | Done | `/evals` page: scores over time, per-question drill-down |
-| 0.8 | Next | Public demo: hosted database, rate limits, deploy |
-| 0.9 | | Visual polish, README with scores, demo video |
-| 1.0 | | Launch |
+| 0.8 | Next | Continuous integration: every push runs the tests against Postgres; README screenshots |
+| 0.9 | | Reviewed question set, a fresh eval run with a stronger judge, demo video |
+| 1.0 | | Complete: everything above, documented end to end |
+
+Later: search text inside images (screenshots, photos of handwriting) with OCR, highlighting the matched words on the image.
 
 ## Use it from Claude Desktop (MCP)
 
@@ -142,7 +144,7 @@ src/lib/mcp/          server.ts (the four MCP tools)
 evals/                questions.json, runs/ (saved eval runs)
 src/components/       Ask (chat + source panel), NoteLines, SearchForm, Snippet, Nav
 src/test/db.ts        throwaway databases for integration tests
-sample-vault/         public demo vault
+sample-vault/         sample vault (public-domain stories)
 ```
 
 ## Sample vault
