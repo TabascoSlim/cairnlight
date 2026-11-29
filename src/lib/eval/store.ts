@@ -1,7 +1,8 @@
 // Saves eval runs in two places:
-// - Postgres (eval_runs, eval_results), which the /evals page reads.
+// - Postgres (eval_runs, eval_results), for ad-hoc SQL across runs.
 // - evals/runs/*.json, committed with the code, so the score history survives
-//   rebuilding the database and anyone reading the repo can check it.
+//   rebuilding the database and anyone reading the repo can check it. The
+//   /evals page reads these files (see history.ts).
 
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";

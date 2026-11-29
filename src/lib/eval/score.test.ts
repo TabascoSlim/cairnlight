@@ -1,5 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { contextRecall, formatSummary, hitAtK, scoreRun, type QuestionResult } from "./score";
+import {
+  contextRecall,
+  formatSummary,
+  hitAtK,
+  outcomeOf,
+  pointsChange,
+  problemsOf,
+  scoreRows,
+  scoreRun,
+  verdictOf,
+  type QuestionResult,
+} from "./score";
 
 describe("hitAtK", () => {
   it("is true when the first expected note is in the top k titles, ignoring case", () => {
@@ -123,5 +134,65 @@ describe("formatSummary", () => {
   it("marks scores that weren't measured", () => {
     const out = formatSummary(scoreRun([base({ id: "D01", answer: undefined })]));
     expect(out).toMatch(/Groundedness\s+–/);
+  });
+});
+
+describe("outcomeOf and verdictOf", () => {
+  const refused = { text: "I don't know based on your notes.", cited: [], invalid: [], refused: true, uncited: true, citedTitles: [], ms: 5 };
+
+  it("judges refusals and answers by category", () => {
+    expect(outcomeOf(base({}))).toBe("answered");
+    expect(outcomeOf(base({ answer: refused }))).toBe("refused-wrong");
+    expect(outcomeOf(base({ category: "none", expectedNotes: [], answer: refused }))).toBe("refused-right");
+    expect(outcomeOf(base({ category: "none", expectedNotes: [] }))).toBe("answered-wrong");
+    expect(outcomeOf(base({ answer: undefined, error: "boom" }))).toBe("error");
+    expect(outcomeOf(base({ answer: undefined }))).toBe("no-answer");
+  });
+
+  it("reads the judge's answer verdict, or says it failed", () => {
+    expect(verdictOf(base({}))).toBeNull();
+    expect(verdictOf(base({ judge: { claims: ["supported"], answer: "partial" } }))).toBe("partial");
+    expect(verdictOf(base({ judge: { error: "bad json" } }))).toBe("unjudged");
+  });
+});
+
+describe("problemsOf", () => {
+  it("is empty for a question that passed everything", () => {
+    expect(problemsOf(base({ judge: { claims: ["supported"], answer: "correct" } }))).toEqual([]);
+    const right = { text: "I don't know based on your notes.", cited: [], invalid: [], refused: true, uncited: true, citedTitles: [], ms: 5 };
+    expect(problemsOf(base({ category: "none", expectedNotes: [], retrieval: { hybrid: [], keyword: [], semantic: [] }, answer: right }))).toEqual([]);
+  });
+
+  it("lists every score the question lost", () => {
+    const r = base({
+      category: "linked",
+      expectedNotes: ["A", "B"],
+      retrieval: { hybrid: ["X"], keyword: [], semantic: [] },
+      context: ["A"],
+      answer: { text: "x [1][9]", cited: [1], invalid: [9], refused: false, uncited: false, citedTitles: ["A"], ms: 1 },
+      judge: { claims: ["partial"], answer: "wrong" },
+    });
+    expect(problemsOf(r)).toEqual([
+      "main note not in top 5",
+      "linked note not in context",
+      "cited a passage that wasn't sent",
+      "judge: wrong",
+      "claim not fully supported",
+    ]);
+  });
+});
+
+describe("scoreRows and pointsChange", () => {
+  it("gives every row a unique key and marks the lower-is-better rows", () => {
+    const rows = scoreRows(scoreRun([base({})]));
+    expect(new Set(rows.map((r) => r.key)).size).toBe(rows.length);
+    expect(rows.filter((r) => r.lowerIsBetter).map((r) => r.key)).toEqual(["citations.uncited", "refusals.false"]);
+  });
+
+  it("compares rounded percentages, like the table shows them", () => {
+    expect(pointsChange(30 / 33, 29 / 33)).toBe(3);
+    expect(pointsChange(0.5, 0.5)).toBe(0);
+    expect(pointsChange(0.5, null)).toBeNull();
+    expect(pointsChange(null, 0.5)).toBeNull();
   });
 });

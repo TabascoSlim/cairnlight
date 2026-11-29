@@ -109,6 +109,8 @@ evals/questions.json ─▶ for each question:
 | `src/lib/eval/judge.ts` | Splits an answer into cited claims, asks the judge model for a verdict per claim and for the whole answer, and parses its JSON. |
 | `src/lib/eval/run.ts` | Runs each question through search and the real answer pipeline. A failed answer is recorded, not fatal. |
 | `src/lib/eval/store.ts` | Saves runs to `eval_runs` / `eval_results` and to a JSON file, and finds the previous full run to compare against. |
+| `src/lib/eval/history.ts` | Lists and loads the saved run files for the `/evals` page. A run id must name a file that is in the folder, so a URL can't open anything else. |
+| `src/app/evals/page.tsx` | The `/evals` page: score table with changes, a chart of full runs, all runs, and every question with its search results, context, answer and verdict. |
 | `scripts/eval.ts` | `npm run eval`, with `--no-judge`, `--only=D01,L03` and `--label=...`. |
 
 **What each score means.** Retrieval hit rate: the question's main note is among the top 5 search results, measured for each search mode, so the benefit of hybrid search is a number, not a claim. Linked context: both notes of a linked question reach the model. Citations: every [n] points at a passage that was sent, and at least one points at an expected note. Groundedness: the judge's share of cited claims supported by the passages they cite ("partial" counts half). Correctness: the judge's grade against the reference answer. Honest "I don't know": refusals on unanswerable questions. False refusals: refusals on answerable ones, so a model can't score well by refusing everything.
@@ -116,6 +118,10 @@ evals/questions.json ─▶ for each question:
 **Code where code can decide, a judge only where it can't.** Retrieval, citations and refusals are exact checks. Only "is this claim supported by this passage" and "does this answer match the reference" need a model. The judge sees just the claim and the passages it cites, follows a fixed rubric, and must answer in JSON; one unreadable reply is retried, a second is recorded as unjudged rather than guessed.
 
 **Runs are kept in the repo.** Each full run is written to `evals/runs/` with the version, commit and models used, so the score history survives rebuilding the database and every number in the README can be traced to a file.
+
+**The page reads the files, not the database.** The files are the history of record: the same on every checkout, and they need no database to display. The score table on the page and the one `npm run eval` prints come from the same function (`scoreRows`), so the two can't disagree. The chart is plain server-rendered SVG; a handful of points doesn't need a chart library, and the page ships no client JavaScript of its own.
+
+**"Worth a look" lists every score a question lost**, not just wrong answers: a correct answer whose main note wasn't in the top 5, a linked question missing its second note, a claim the judge only partly supported. Each question opens to show what search found, what was sent and what came back, which is usually enough to tell a retrieval problem from a model problem.
 
 ## MCP server
 

@@ -141,54 +141,119 @@ export function scoreRun(results: QuestionResult[]): Summary {
   };
 }
 
+// ── per question ────────────────────────────────────────────────────────────
+
+export type Outcome = "refused-right" | "refused-wrong" | "answered" | "answered-wrong" | "error" | "no-answer";
+
+/** What happened to one question's answer, judged by its category alone. */
+export function outcomeOf(r: QuestionResult): Outcome {
+  if (r.error) return "error";
+  if (!r.answer) return "no-answer";
+  const none = r.category === "none";
+  if (r.answer.refused) return none ? "refused-right" : "refused-wrong";
+  return none ? "answered-wrong" : "answered";
+}
+
+/** The judge's verdict on the whole answer, "unjudged" when it failed, null when it wasn't asked. */
+export function verdictOf(r: QuestionResult): AnswerVerdict | "unjudged" | null {
+  if (!r.judge) return null;
+  return "claims" in r.judge ? r.judge.answer : "unjudged";
+}
+
+/** Why a question is worth a look: every score it lost. Empty when it passed everything. */
+export function problemsOf(r: QuestionResult): string[] {
+  const out: string[] = [];
+  if (r.category !== "none" && !hitAtK(r.expectedNotes, r.retrieval.hybrid)) out.push(`main note not in top ${TOP_K}`);
+  if (r.category === "linked" && contextRecall(r.expectedNotes, r.context) < 1) out.push("linked note not in context");
+  const outcome = outcomeOf(r);
+  if (outcome === "error") out.push("answer failed");
+  if (outcome === "refused-wrong") out.push("refused an answerable question");
+  if (outcome === "answered-wrong") out.push("answered a question the notes can't answer");
+  if (r.answer?.invalid.length) out.push("cited a passage that wasn't sent");
+  if (outcome === "answered" && r.answer?.uncited) out.push("no citations");
+  const verdict = verdictOf(r);
+  if (verdict === "wrong" || verdict === "partial") out.push(`judge: ${verdict}`);
+  if (verdict === "unjudged") out.push("judge failed");
+  if (r.judge && "claims" in r.judge && r.judge.claims.some((c) => c !== "supported")) out.push("claim not fully supported");
+  return out;
+}
+
 // ── report ──────────────────────────────────────────────────────────────────
 
-type Row = { label: string; value: number | null; detail: string };
+export interface ScoreRow {
+  key: string;
+  label: string;
+  /** Indented under the row before it in the table. */
+  sub: boolean;
+  /** 0–1, or null when nothing was measured. */
+  value: number | null;
+  detail: string;
+  lowerIsBetter: boolean;
+}
 
-function rows(s: Summary): Row[] {
-  const r = (label: string, x: Rate, unit = ""): Row => ({
+/** The score table, in report order. Shared by the CLI and the /evals page so they never disagree. */
+export function scoreRows(s: Summary): ScoreRow[] {
+  const r = (key: string, label: string, x: Rate, extra: Partial<ScoreRow> = {}): ScoreRow => ({
+    key,
     label,
+    sub: false,
+    lowerIsBetter: false,
     value: x.total ? x.hits / x.total : null,
-    detail: x.total ? `${x.hits}/${x.total}${unit}` : "",
+    detail: x.total ? `${x.hits}/${x.total}` : "",
+    ...extra,
   });
   const g = s.groundedness;
   const c = s.correctness;
   const num = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
   return [
-    r(`Retrieval hit rate (top ${TOP_K})`, s.retrieval.hybrid),
-    r("  keyword search only", s.retrieval.keyword),
-    r("  meaning search only", s.retrieval.semantic),
-    r("  direct questions", s.retrieval.byCategory.direct),
-    r("  linked questions", s.retrieval.byCategory.linked),
-    r("  exact-term questions", s.retrieval.byCategory.exact),
-    r("Linked: both notes in context", s.linkedContext),
-    r("Citations point at sent passages", s.citations.valid),
-    r("Answers cite an expected note", s.citations.citesExpected),
-    r("Uncited answers (lower is better)", s.citations.uncited),
+    r("retrieval", `Retrieval hit rate (top ${TOP_K})`, s.retrieval.hybrid),
+    r("retrieval.keyword", "keyword search only", s.retrieval.keyword, { sub: true }),
+    r("retrieval.semantic", "meaning search only", s.retrieval.semantic, { sub: true }),
+    r("retrieval.direct", "direct questions", s.retrieval.byCategory.direct, { sub: true }),
+    r("retrieval.linked", "linked questions", s.retrieval.byCategory.linked, { sub: true }),
+    r("retrieval.exact", "exact-term questions", s.retrieval.byCategory.exact, { sub: true }),
+    r("linkedContext", "Linked: both notes in context", s.linkedContext),
+    r("citations.valid", "Citations point at sent passages", s.citations.valid),
+    r("citations.expected", "Answers cite an expected note", s.citations.citesExpected),
+    r("citations.uncited", "Uncited answers", s.citations.uncited, { lowerIsBetter: true }),
     {
+      key: "groundedness",
       label: "Groundedness",
+      sub: false,
+      lowerIsBetter: false,
       value: g && g.total ? g.score / g.total : null,
       detail: g ? `${num(g.score)}/${g.total} claims${g.failed ? `, ${g.failed} unjudged` : ""}` : "",
     },
-    { label: "Answer correctness", value: c ? c.score / c.total : null, detail: c ? `${num(c.score)}/${c.total}` : "" },
-    r('Honest "I don\'t know"', s.refusals.honest),
-    r("False refusals (lower is better)", s.refusals.false),
+    {
+      key: "correctness",
+      label: "Answer correctness",
+      sub: false,
+      lowerIsBetter: false,
+      value: c ? c.score / c.total : null,
+      detail: c ? `${num(c.score)}/${c.total}` : "",
+    },
+    r("refusals.honest", 'Honest "I don\'t know"', s.refusals.honest),
+    r("refusals.false", "False refusals", s.refusals.false, { lowerIsBetter: true }),
   ];
+}
+
+/** Change in whole percentage points, as the table rounds them; null when either side is missing. */
+export function pointsChange(now: number | null, before: number | null | undefined): number | null {
+  if (now === null || before === null || before === undefined) return null;
+  return Math.round(now * 100) - Math.round(before * 100);
 }
 
 /** A plain-text score table; with `previous`, each line shows the change in percentage points. */
 export function formatSummary(current: Summary, previous?: Summary): string {
-  const now = rows(current);
-  const before = previous ? rows(previous) : undefined;
-  const width = Math.max(...now.map((r) => r.label.length)) + 2;
+  const now = scoreRows(current);
+  const before = previous ? scoreRows(previous) : undefined;
+  const label = (row: ScoreRow) => `${row.sub ? "  " : ""}${row.label}${row.lowerIsBetter ? " (lower is better)" : ""}`;
+  const width = Math.max(...now.map((r) => label(r).length)) + 2;
   const lines = now.map((row, i) => {
     const pct = row.value === null ? "–" : `${Math.round(row.value * 100)}%`;
-    let line = `${row.label.padEnd(width)}${pct.padStart(5)}  ${row.detail}`;
-    const old = before?.[i].value;
-    if (old !== undefined && old !== null && row.value !== null) {
-      const d = Math.round(row.value * 100) - Math.round(old * 100);
-      line = `${line.padEnd(width + 28)}${d === 0 ? "±0" : `${d > 0 ? "+" : "−"}${Math.abs(d)} pts`}`;
-    }
+    let line = `${label(row).padEnd(width)}${pct.padStart(5)}  ${row.detail}`;
+    const d = pointsChange(row.value, before?.[i].value);
+    if (d !== null) line = `${line.padEnd(width + 28)}${d === 0 ? "±0" : `${d > 0 ? "+" : "−"}${Math.abs(d)} pts`}`;
     return line.trimEnd();
   });
   const tail = current.errors ? [`\n${current.errors} question(s) failed to answer; see the run's results.`] : [];

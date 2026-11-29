@@ -18,6 +18,9 @@ export function Nav() {
         <Link href="/" className="text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100">
           Notes
         </Link>
+        <Link href="/evals" className="text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100">
+          Evals
+        </Link>
       </div>
     </nav>
   );

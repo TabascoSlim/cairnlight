@@ -14,7 +14,15 @@ import path from "node:path";
 import { selectProvider, type Provider } from "../src/lib/answer/providers";
 import { pool } from "../src/lib/db";
 import { loadQuestions, runEval } from "../src/lib/eval/run";
-import { formatSummary, hitAtK, scoreRun, type QuestionResult } from "../src/lib/eval/score";
+import {
+  formatSummary,
+  hitAtK,
+  outcomeOf,
+  scoreRun,
+  verdictOf,
+  type Outcome,
+  type QuestionResult,
+} from "../src/lib/eval/score";
 import { latestFullRun, saveRunToDb, saveRunToFile, type RunReport } from "../src/lib/eval/store";
 
 const RUNS_DIR = path.resolve("evals/runs");
@@ -45,17 +53,25 @@ function gitCommit(): string | null {
   }
 }
 
+const OUTCOME_TEXT: Record<Outcome, string> = {
+  "refused-right": "refused (right)",
+  "refused-wrong": "refused (WRONG)",
+  answered: "answered",
+  "answered-wrong": "answered (WRONG)",
+  error: "error",
+  "no-answer": "no answer",
+};
+
 function progressLine(r: QuestionResult, i: number, total: number): string {
   const n = String(i + 1).padStart(String(total).length);
   const hit = r.category === "none" ? "    " : hitAtK(r.expectedNotes, r.retrieval.hybrid) ? "hit " : "MISS";
-  let outcome: string;
-  if (r.error) outcome = `error: ${r.error}`;
-  else if (r.answer?.refused) outcome = r.category === "none" ? "refused (right)" : "refused (WRONG)";
-  else if (r.answer) {
-    const cites = r.answer.cited.length ? `[${r.answer.cited.join("][")}]` : "no citations";
-    outcome = `${r.category === "none" ? "answered (WRONG) " : "answered "}${cites}`;
-    if (r.judge) outcome += "claims" in r.judge ? `, judge: ${r.judge.answer}` : ", judge failed";
-  } else outcome = "no answer";
+  const kind = outcomeOf(r);
+  let outcome = kind === "error" ? `error: ${r.error}` : OUTCOME_TEXT[kind];
+  if (r.answer && !r.answer.refused) {
+    outcome += ` ${r.answer.cited.length ? `[${r.answer.cited.join("][")}]` : "no citations"}`;
+    const verdict = verdictOf(r);
+    if (verdict) outcome += verdict === "unjudged" ? ", judge failed" : `, judge: ${verdict}`;
+  }
   const secs = r.answer ? ` ${(r.answer.ms / 1000).toFixed(1)}s` : "";
   return `${n}/${total} ${r.id.padEnd(4)} ${hit} ${outcome}${secs}`;
 }

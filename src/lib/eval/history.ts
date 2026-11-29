@@ -1,0 +1,77 @@
+// Reads the saved eval runs in evals/runs/ for the /evals page.
+//
+// The page reads the files rather than the eval_runs table: the files are
+// committed with the code, so the history is the same on every checkout and
+// survives rebuilding the database. Run ids are file names without .json, and
+// only names that are actually in the folder are ever opened.
+
+import { readdir, readFile } from "node:fs/promises";
+import path from "node:path";
+import type { QuestionSet, EvalQuestion } from "./run";
+import type { RunMeta, RunReport } from "./store";
+import type { Summary } from "./score";
+
+export const RUNS_DIR = path.join(process.cwd(), "evals", "runs");
+export const QUESTIONS_FILE = path.join(process.cwd(), "evals", "questions.json");
+
+export interface RunEntry {
+  id: string;
+  meta: RunMeta;
+  summary: Summary;
+}
+
+async function runFiles(dir: string): Promise<string[]> {
+  try {
+    return (await readdir(dir)).filter((n) => n.endsWith(".json")).sort().reverse();
+  } catch {
+    return [];
+  }
+}
+
+function isReport(x: unknown): x is RunReport {
+  const r = x as RunReport;
+  return !!r && typeof r === "object" && !!r.meta?.startedAt && !!r.summary && Array.isArray(r.results);
+}
+
+async function readReport(dir: string, name: string): Promise<RunReport | null> {
+  try {
+    const parsed: unknown = JSON.parse(await readFile(path.join(dir, name), "utf8"));
+    return isReport(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Every readable run, newest first. Files that aren't run reports are skipped. */
+export async function listRuns(dir = RUNS_DIR): Promise<RunEntry[]> {
+  const entries: RunEntry[] = [];
+  for (const name of await runFiles(dir)) {
+    const report = await readReport(dir, name);
+    if (report) entries.push({ id: name.slice(0, -".json".length), meta: report.meta, summary: report.summary });
+  }
+  return entries.sort((a, b) => b.meta.startedAt.localeCompare(a.meta.startedAt));
+}
+
+/** One run with its per-question results, or null if no saved run has this id. */
+export async function loadRun(id: string, dir = RUNS_DIR): Promise<RunReport | null> {
+  const name = `${id}.json`;
+  if (!(await runFiles(dir)).includes(name)) return null;
+  return readReport(dir, name);
+}
+
+/** The full run before the given one, to compare against: what `npm run eval` compares with. */
+export function previousFullRun(runs: RunEntry[], id: string): RunEntry | null {
+  const i = runs.findIndex((r) => r.id === id);
+  if (i === -1) return null;
+  return runs.slice(i + 1).find((r) => !r.meta.partial) ?? null;
+}
+
+/** The question set by id, for reference answers. Empty if the file is missing. */
+export async function questionsById(file = QUESTIONS_FILE): Promise<Map<string, EvalQuestion>> {
+  try {
+    const set = JSON.parse(await readFile(file, "utf8")) as QuestionSet;
+    return new Map(set.questions.map((q) => [q.id, q]));
+  } catch {
+    return new Map();
+  }
+}

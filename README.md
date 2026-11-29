@@ -10,7 +10,7 @@ Search is hybrid: Postgres full-text search for exact names and terms, plus mean
 
 Ask a question at `/ask` and get a streamed answer where every claim cites a passage as [1], [2]. Clicking a citation opens that note in a side panel with the passage highlighted. Citations to passages that weren't sent are stripped before you see them, and when the notes don't hold the answer, it says "I don't know based on your notes." instead of guessing. Answers come from a local model through [Ollama](https://ollama.com) by default, so nothing leaves your machine. Set an Anthropic API key to use Claude instead.
 
-On the 57-note sample vault: 400 links resolved (2 point at notes that don't exist yet), 185 passages, all embedded in about 4 seconds, 258 tests passing.
+On the 57-note sample vault: 400 links resolved (2 point at notes that don't exist yet), 185 passages, all embedded in about 4 seconds, 269 tests passing.
 
 Claude Desktop can use the same notes through Cairnlight's read-only MCP server: search, read a note, list backlinks, or ask for a cited answer.
 
@@ -33,7 +33,7 @@ How it works and why it's built this way: [docs/DESIGN.md](docs/DESIGN.md).
 
 **One change, measured.** The first run refused three answerable linked questions. In each, one long note filled most of the passages sent to the model, and the link step followed the wrong link. Capping each note at three passages and choosing the linked passage closest to the question raised linked context from 80% to 90%, cut false refusals from 3 to 2, and lifted correctness from 92% to 94%. Both runs are in [evals/runs/](evals/runs/).
 
-How the scores are computed: [docs/DESIGN.md](docs/DESIGN.md#evals).
+The `/evals` page shows every saved run: the score table with changes since the previous run, a chart of scores over time, and each question with what search found, what was sent to the model, the answer and the judge's verdict. How the scores are computed: [docs/DESIGN.md](docs/DESIGN.md#evals).
 
 ## Roadmap
 
@@ -47,8 +47,8 @@ Each version adds one capability. See [CHANGELOG.md](CHANGELOG.md) for what each
 | 0.4 | Done | Cited answers, local or Claude |
 | 0.5 | Done | Eval suite, first scores, one measured improvement |
 | 0.6 | Done | Read-only MCP server for Claude Desktop |
-| 0.7 | Next | `/evals` page charting scores over time |
-| 0.8 | | Public demo: hosted database, rate limits, deploy |
+| 0.7 | Done | `/evals` page: scores over time, per-question drill-down |
+| 0.8 | Next | Public demo: hosted database, rate limits, deploy |
 | 0.9 | | Visual polish, README with scores, demo video |
 | 1.0 | | Launch |
 
@@ -127,7 +127,7 @@ Re-running `npm run ingest` skips notes whose content hasn't changed (sha256) an
 ```
 db/migrations/        SQL migrations, applied in name order
 scripts/              migrate.ts, ingest.ts, eval.ts, mcp.ts (run with node + tsx)
-src/app/              Next.js App Router pages: / (all notes), /ask, /search, /notes/[id] (note + backlinks);
+src/app/              Next.js App Router pages: / (all notes), /ask, /search, /evals, /notes/[id] (note + backlinks);
                       /api/answer (streamed NDJSON), /api/search, /api/notes/[id]
 src/lib/db.ts         Postgres pool
 src/lib/vault/        read.ts (walk the folder), parse.ts (front matter, tags, wikilinks),
@@ -135,7 +135,7 @@ src/lib/vault/        read.ts (walk the folder), parse.ts (front matter, tags, w
 src/lib/notes.ts      queries for a note, its links and its backlinks
 src/lib/search/       embed.ts (local embeddings), rrf.ts (rank fusion), search.ts (keyword + meaning)
 src/lib/answer/       providers.ts (Ollama, Claude), prompt.ts, answer.ts (pipeline), citations.ts (check)
-src/lib/eval/         score.ts, judge.ts, run.ts, store.ts (the eval suite)
+src/lib/eval/         score.ts, judge.ts, run.ts, store.ts, history.ts (the eval suite and its page)
 src/lib/mcp/          server.ts (the four MCP tools)
 evals/                questions.json, runs/ (saved eval runs)
 src/components/       Ask (chat + source panel), NoteLines, SearchForm, Snippet, Nav
