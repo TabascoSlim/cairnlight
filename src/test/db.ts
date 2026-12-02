@@ -5,12 +5,21 @@ import { migrate } from "@/lib/migrate";
 export const ADMIN_URL =
   process.env.DATABASE_URL ?? "postgres://cairnlight:cairnlight@localhost:5433/cairnlight";
 
+/**
+ * True when Postgres answers. Database tests skip themselves when it doesn't,
+ * unless REQUIRE_POSTGRES is set (as in CI), where a skip would hide failures.
+ */
 export async function postgresIsUp(): Promise<boolean> {
   const probe = new Pool({ connectionString: ADMIN_URL, connectionTimeoutMillis: 1500 });
   try {
     await probe.query("SELECT 1");
     return true;
-  } catch {
+  } catch (err) {
+    if (process.env.REQUIRE_POSTGRES) {
+      throw new Error(`REQUIRE_POSTGRES is set but Postgres isn't reachable at ${new URL(ADMIN_URL).host}`, {
+        cause: err,
+      });
+    }
     return false;
   } finally {
     await probe.end();

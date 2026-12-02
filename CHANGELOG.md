@@ -2,6 +2,16 @@
 
 Cairnlight uses [semantic versioning](https://semver.org). Until 1.0, each minor version adds one major capability; see the [roadmap](README.md#roadmap) for what's left.
 
+## [0.8.0] - 2026-12-02
+
+### Added
+- Continuous integration on GitHub Actions: every push and pull request runs lint, the type check, all tests against Postgres 17 with pgvector, and a production build, on Node 22 (the documented minimum).
+- Screenshots of Ask, Search, a note page and the Evals page in the README.
+
+### Fixed
+- On a fresh clone, the database tests timed out: each test file started downloading the embedding model at once. The model is now loaded once before the tests run.
+- With `REQUIRE_POSTGRES` set, database tests fail when Postgres is unreachable instead of silently skipping.
+
 ## [0.7.1] - 2026-11-28
 
 ### Fixed
@@ -91,6 +101,7 @@ First full eval run, then the context change above, both with Llama 3.1 8B answe
 - Ingest script that loads a vault folder and skips unchanged notes.
 - Sample vault: 57 linked notes on *The Adventures of Sherlock Holmes*.
 
+[0.8.0]: https://github.com/TabascoSlim/cairnlight/compare/v0.7.1...v0.8.0
 [0.7.1]: https://github.com/TabascoSlim/cairnlight/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/TabascoSlim/cairnlight/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/TabascoSlim/cairnlight/compare/v0.5.0...v0.6.0

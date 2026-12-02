@@ -180,6 +180,8 @@ Claude Desktop ─stdio─▶ scripts/mcp.ts ─▶ createCairnlightServer() ─
 
 ## Testing
 
+Database tests create a throwaway database each, run the real migrations, and drop it afterwards. On a laptop they skip themselves when Postgres isn't running. CI sets `REQUIRE_POSTGRES=1`, which turns that skip into a failure, so a green run means every test ran. A global setup step loads the embedding model once before the test files start in parallel; on a fresh machine they would otherwise all start the same 90 MB download and time out.
+
 - `parse.test.ts`: 58 cases covering the rules above.
 - `chunk.test.ts`: includes a property test over the whole sample vault that checks every body line lands in exactly one passage.
 - `ingest.test.ts`: an integration test against a throwaway Postgres database, created and dropped on each run.

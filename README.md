@@ -1,6 +1,14 @@
 # Cairnlight
 
+[![CI](https://github.com/TabascoSlim/cairnlight/actions/workflows/ci.yml/badge.svg)](https://github.com/TabascoSlim/cairnlight/actions/workflows/ci.yml)
+
 Ask questions of an Obsidian vault and get answers that cite the exact note and passage. Built with Next.js, Postgres + pgvector, and Claude.
+
+![An answer with numbered citations; the cited passage is open and highlighted in the side panel](docs/screenshots/ask.png)
+
+| Hybrid search | A note with its backlinks | Eval scores over time |
+| --- | --- | --- |
+| ![Search results with matched words highlighted](docs/screenshots/search.png) | ![A note page with the linked passage highlighted and its backlinks](docs/screenshots/note.png) | ![The evals page: score table and chart across runs](docs/screenshots/evals.png) |
 
 ## What works today
 
@@ -48,8 +56,8 @@ Each version adds one capability. See [CHANGELOG.md](CHANGELOG.md) for what each
 | 0.5 | Done | Eval suite, first scores, one measured improvement |
 | 0.6 | Done | Read-only MCP server for Claude Desktop |
 | 0.7 | Done | `/evals` page: scores over time, per-question drill-down |
-| 0.8 | Next | Continuous integration: every push runs the tests against Postgres; README screenshots |
-| 0.9 | | Reviewed question set, a fresh eval run with a stronger judge, demo video |
+| 0.8 | Done | Continuous integration: every push runs the tests against Postgres; README screenshots |
+| 0.9 | Next | Reviewed question set, a fresh eval run with a stronger judge, demo video |
 | 1.0 | | Complete: everything above, documented end to end |
 
 Later: search text inside images (screenshots, photos of handwriting) with OCR, highlighting the matched words on the image.
@@ -108,7 +116,7 @@ To use Claude for answers instead, add `ANTHROPIC_API_KEY=...` to `.env` (API us
 
 Re-running `npm run ingest` skips notes whose content hasn't changed (sha256) and removes notes whose files are gone. Add `-- --force` to re-parse everything.
 
-`npm test` runs the unit tests, plus an integration test against a throwaway database when Postgres is running.
+`npm test` runs the unit tests, plus integration tests against throwaway databases when Postgres is running. On GitHub, every push runs lint, the type check, the full test suite against a real Postgres with pgvector, and a production build ([.github/workflows/ci.yml](.github/workflows/ci.yml)). There, a database test that can't reach Postgres fails instead of skipping.
 
 ## Scripts
 

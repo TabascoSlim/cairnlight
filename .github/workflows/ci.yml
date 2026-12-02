@@ -1,0 +1,62 @@
+# Runs every check on each push and pull request: lint, types, the full test
+# suite against a real Postgres with pgvector, and a production build.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+# A newer push to the same branch cancels the run still going for the old one.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: cairnlight
+          POSTGRES_PASSWORD: cairnlight
+          POSTGRES_DB: cairnlight
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U cairnlight -d cairnlight"
+          --health-interval 3s
+          --health-timeout 3s
+          --health-retries 20
+
+    env:
+      DATABASE_URL: postgres://cairnlight:cairnlight@localhost:5433/cairnlight
+      # The database tests skip themselves when Postgres is down, which is handy
+      # on a laptop. Here a skip would hide failures, so make it an error.
+      REQUIRE_POSTGRES: "1"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22 # the minimum the README promises
+          cache: npm
+
+      - run: npm ci
+
+      # The embedding model (~90 MB) is downloaded on first use; keep it between runs.
+      - uses: actions/cache@v4
+        with:
+          path: .cache/transformers
+          key: transformers-${{ hashFiles('src/lib/search/embed.ts') }}
+
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
