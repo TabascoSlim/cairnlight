@@ -20,6 +20,10 @@ export interface RunMeta {
   questionCount: number;
   /** True when only some questions ran (--only): never used as a baseline. */
   partial: boolean;
+  /** Which vault was tested. Runs saved before vaults existed are the Sherlock Holmes vault. */
+  vault?: string;
+  /** First 12 hex digits of the question file's sha256: changes whenever a question is edited. */
+  questionSet?: string;
 }
 
 export interface RunReport {

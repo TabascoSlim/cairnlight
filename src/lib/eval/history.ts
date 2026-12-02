@@ -11,8 +11,15 @@ import type { QuestionSet, EvalQuestion } from "./run";
 import type { RunMeta, RunReport } from "./store";
 import type { Summary } from "./score";
 
-export const RUNS_DIR = path.join(process.cwd(), "evals", "runs");
-export const QUESTIONS_FILE = path.join(process.cwd(), "evals", "questions.json");
+import { DEFAULT_VAULT, type Vault } from "../vaults";
+
+/** Where a vault's runs and questions live, as absolute paths. */
+export function evalPaths(vault: Vault): { runsDir: string; questions: string } {
+  return { runsDir: path.join(process.cwd(), vault.runsDir), questions: path.join(process.cwd(), vault.questions) };
+}
+
+const RUNS_DIR = evalPaths(DEFAULT_VAULT).runsDir;
+const QUESTIONS_FILE = evalPaths(DEFAULT_VAULT).questions;
 
 export interface RunEntry {
   id: string;

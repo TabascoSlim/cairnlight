@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { NoteLines } from "@/components/NoteLines";
 import { ScrollToLine } from "@/components/ScrollToLine";
+import { currentVault } from "@/lib/current-vault";
+import { poolFor } from "@/lib/db";
 import { getBacklinks, getNote, getOutgoingLinks } from "@/lib/notes";
 
 export default function NotePage({ params, searchParams }: PageProps<"/notes/[id]">) {
@@ -33,10 +35,11 @@ async function NoteView({ id, lines }: { id: string; lines?: string }) {
   const highlight = parseLineRange(lines);
   const noteId = Number(id);
   if (!Number.isInteger(noteId) || noteId <= 0) notFound();
+  const db = poolFor(await currentVault());
   const [note, outgoing, backlinks] = await Promise.all([
-    getNote(noteId),
-    getOutgoingLinks(noteId),
-    getBacklinks(noteId),
+    getNote(noteId, db),
+    getOutgoingLinks(noteId, db),
+    getBacklinks(noteId, db),
   ]);
   if (!note) notFound();
 

@@ -1,5 +1,7 @@
 // Question → passages → model → checked, cited answer, as a stream of events.
 //
+//   rewritten  the follow-up as a question that stands alone (only for
+//            follow-ups the model rewrote; search and the answer use it)
 //   sources  the numbered passages the model will see (sent first, so the UI
 //            can show them while the answer streams)
 //   delta    a piece of the answer as the model writes it
@@ -10,34 +12,40 @@ import type { Pool } from "pg";
 import { embedQuery, toVectorLiteral } from "../search/embed";
 import { search } from "../search/search";
 import { REFUSAL, checkCitations, type CitationCheck } from "./citations";
+import { rewriteQuestion, type Turn } from "./followup";
+import { MAX_QUESTION_CHARS } from "./limits";
 import { buildPrompt, type Passage } from "./prompt";
 import { ProviderError, selectProvider, type Provider } from "./providers";
 
 export type AnswerEvent =
+  | { type: "rewritten"; question: string }
   | { type: "sources"; sources: Passage[] }
   | { type: "delta"; text: string }
   | { type: "done"; answer: CitationCheck; provider: { name: string; model: string }; ms: number }
   | { type: "error"; message: string };
 
-export const MAX_QUESTION_CHARS = 500;
+export { MAX_QUESTION_CHARS };
 const DEFAULT_PASSAGES = 8;
 
 export async function* answerQuestion(
   pool: Pool,
   question: string,
-  opts: { provider?: Provider; limit?: number; signal?: AbortSignal } = {},
+  opts: { provider?: Provider; limit?: number; signal?: AbortSignal; history?: Turn[] } = {},
 ): AsyncGenerator<AnswerEvent> {
-  const q = question.trim();
-  if (!q || q.length > MAX_QUESTION_CHARS) {
+  const asked = question.trim();
+  if (!asked || asked.length > MAX_QUESTION_CHARS) {
     yield { type: "error", message: `Ask a question of 1–${MAX_QUESTION_CHARS} characters.` };
     return;
   }
   const started = Date.now();
 
   let provider: Provider;
+  let q = asked;
   let passages: Passage[];
   try {
     provider = opts.provider ?? selectProvider();
+    q = await rewriteQuestion(provider, opts.history ?? [], asked, opts.signal);
+    if (q !== asked) yield { type: "rewritten", question: q };
     passages = await selectPassages(pool, q, opts.limit ?? DEFAULT_PASSAGES);
   } catch (err) {
     console.error("answer: setup failed", err);

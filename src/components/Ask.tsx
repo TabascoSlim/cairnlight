@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { AnswerEvent } from "@/lib/answer/answer";
-import { splitCitations, type CitationCheck } from "@/lib/answer/citations";
+import { plainWikilinks, splitCitations, type CitationCheck } from "@/lib/answer/citations";
 import type { Passage } from "@/lib/answer/prompt";
 import { NoteLines } from "./NoteLines";
 
@@ -13,6 +13,8 @@ interface Turn {
   status: "searching" | "writing" | "done" | "error";
   sources: Passage[];
   text: string;
+  /** For a follow-up: the standalone question that was actually searched and answered. */
+  searchedFor?: string;
   result?: CitationCheck;
   provider?: { name: string; model: string };
   ms?: number;
@@ -39,8 +41,12 @@ export function Ask() {
   const [open, setOpen] = useState<Passage | null>(null);
   const busy = turns.some((t) => t.status === "searching" || t.status === "writing");
   const abortRef = useRef<AbortController | null>(null);
+  const turnsRef = useRef<Turn[]>([]);
 
   useEffect(() => () => abortRef.current?.abort(), []);
+  useEffect(() => {
+    turnsRef.current = turns;
+  }, [turns]);
 
   const update = (id: number, patch: (t: Turn) => Partial<Turn>) =>
     setTurns((ts) => ts.map((t) => (t.id === id ? { ...t, ...patch(t) } : t)));
@@ -49,6 +55,11 @@ export function Ask() {
     const trimmed = q.trim();
     if (!trimmed) return;
     const id = Date.now();
+    // The last answered turns, so the server can tell what a follow-up refers to.
+    const history = turnsRef.current
+      .filter((t) => t.status === "done" && t.result)
+      .slice(-2)
+      .map((t) => ({ question: t.searchedFor ?? t.question, answer: t.result!.text }));
     setTurns((ts) => [...ts, { id, question: trimmed, status: "searching", sources: [], text: "" }]);
     setQuestion("");
     // Bring the new question to the top of the screen, so its answer streams into view below it.
@@ -60,7 +71,7 @@ export function Ask() {
       const res = await fetch("/api/answer", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ question: trimmed }),
+        body: JSON.stringify({ question: trimmed, history }),
         signal: controller.signal,
       });
       if (!res.ok || !res.body) {
@@ -90,6 +101,7 @@ export function Ask() {
   }, []);
 
   function apply(id: number, e: AnswerEvent) {
+    if (e.type === "rewritten") update(id, () => ({ searchedFor: e.question }));
     if (e.type === "sources") update(id, () => ({ sources: e.sources, status: "writing" }));
     if (e.type === "delta") update(id, (t) => ({ text: t.text + e.text }));
     if (e.type === "done") update(id, () => ({ status: "done", result: e.answer, provider: e.provider, ms: e.ms }));
@@ -145,6 +157,20 @@ export function Ask() {
             aria-label="Question"
             className="min-w-0 flex-1 rounded border border-zinc-300 bg-transparent px-3 py-2 text-sm dark:border-zinc-700"
           />
+          {turns.length > 0 && (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                setTurns([]);
+                setOpen(null);
+              }}
+              title="Forget this conversation, so the next question isn't read as a follow-up"
+              className="rounded border border-zinc-300 px-3 py-2 text-sm text-zinc-600 hover:bg-zinc-100 disabled:opacity-40 dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-900"
+            >
+              New
+            </button>
+          )}
           <button
             type="submit"
             disabled={busy || !question.trim()}
@@ -177,6 +203,11 @@ function TurnView({
   return (
     <section id={`turn-${turn.id}`} aria-label={turn.question} className="scroll-mt-6 last:min-h-[60vh]">
       <p className="font-medium">{turn.question}</p>
+      {turn.searchedFor && (
+        <p className="mt-1 text-sm text-zinc-500">
+          Read as a follow-up: <span className="italic">{turn.searchedFor}</span>
+        </p>
+      )}
 
       <div className="mt-3 text-[15px] leading-7">
         {turn.status === "searching" && <p className="text-sm text-zinc-500">Finding passages…</p>}
@@ -355,9 +386,9 @@ function SourcePanel({ source, onClose }: { source: Passage; onClose: () => void
   );
 }
 
-/** Renders **bold** and *italic* from model output as elements. Never parses HTML. */
+/** Renders **bold** and *italic* from model output as elements, and [[wikilinks]] as plain text. Never parses HTML. */
 function InlineText({ text }: { text: string }) {
-  const parts = text.split(/(\*\*[^*\n]+\*\*|\*[^*\s][^*\n]*\*)/g);
+  const parts = plainWikilinks(text).split(/(\*\*[^*\n]+\*\*|\*[^*\s][^*\n]*\*)/g);
   return (
     <>
       {parts.map((p, i) =>

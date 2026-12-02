@@ -1,7 +1,8 @@
-// Runs the eval suite: every question in evals/questions.json through search,
+// Runs the eval suite: every question in a vault's question set through search,
 // the answer pipeline and the judge, then prints and saves the scores.
 //
-//   npm run eval                      all questions, answer model + judge
+//   npm run eval                      the Sherlock Holmes vault, answer model + judge
+//   npm run eval -- --vault=lab-docs  the lab documents vault
 //   npm run eval -- --no-judge        skip groundedness and correctness (faster)
 //   npm run eval -- --only=D01,L03    some questions (saved as a partial run)
 //   npm run eval -- --label="group results by note"
@@ -9,10 +10,11 @@
 // The answer model is chosen as in the app (LLM_PROVIDER, OLLAMA_MODEL, ...).
 // The judge defaults to the same model; override with JUDGE_PROVIDER and JUDGE_MODEL.
 import { execSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { selectProvider, type Provider } from "../src/lib/answer/providers";
-import { pool } from "../src/lib/db";
+import { closePools, poolFor } from "../src/lib/db";
 import { loadQuestions, runEval } from "../src/lib/eval/run";
 import {
   formatSummary,
@@ -24,8 +26,8 @@ import {
   type QuestionResult,
 } from "../src/lib/eval/score";
 import { latestFullRun, saveRunToDb, saveRunToFile, type RunReport } from "../src/lib/eval/store";
+import { vaultFromArgs } from "./vault-arg";
 
-const RUNS_DIR = path.resolve("evals/runs");
 const args = process.argv.slice(2);
 const flag = (name: string) => args.find((a) => a === `--${name}` || a.startsWith(`--${name}=`));
 const value = (name: string) => flag(name)?.split("=").slice(1).join("=") || null;
@@ -77,13 +79,19 @@ function progressLine(r: QuestionResult, i: number, total: number): string {
 }
 
 async function main() {
-  const set = await loadQuestions(path.resolve("evals/questions.json"));
+  const vault = vaultFromArgs(args);
+  const pool = poolFor(vault);
+  const runsDir = path.resolve(vault.runsDir);
+  const questionsText = await readFile(path.resolve(vault.questions), "utf8");
+  // Identifies the exact question set, so runs on different sets are never compared silently.
+  const questionSet = createHash("sha256").update(questionsText).digest("hex").slice(0, 12);
+  const set = await loadQuestions(path.resolve(vault.questions));
   const only = value("only")?.split(",").map((s) => s.trim().toUpperCase());
   const questions = only ? set.questions.filter((q) => only.includes(q.id)) : set.questions;
   if (questions.length === 0) throw new Error(`No questions match --only=${value("only")}`);
 
   const { rows } = await pool.query<{ n: number }>("SELECT count(*)::int AS n FROM notes");
-  if (rows[0].n === 0) throw new Error("The database has no notes. Run `npm run ingest` first.");
+  if (rows[0].n === 0) throw new Error(`The ${vault.id} vault has no notes. Run \`npm run ingest -- --vault=${vault.id}\` first.`);
 
   const provider = selectProvider();
   const judge = flag("no-judge") ? undefined : selectJudge();
@@ -92,7 +100,7 @@ async function main() {
   // Read at the start: the code under test is loaded now, whatever changes during the run.
   const commit = gitCommit();
 
-  console.log(`Cairnlight v${pkg.version} · ${questions.length} questions · answers: ${provider.name}/${provider.model}` +
+  console.log(`Cairnlight v${pkg.version} · vault ${vault.id} · ${questions.length} questions · answers: ${provider.name}/${provider.model}` +
     ` · judge: ${judge ? `${judge.name}/${judge.model}` : "off"}`);
   if (set.status) console.log(`Question set: ${set.status}`);
 
@@ -114,18 +122,23 @@ async function main() {
       judgeModel: judge ? `${judge.name}/${judge.model}` : null,
       questionCount: questions.length,
       partial: questions.length !== set.questions.length,
+      vault: vault.id,
+      questionSet,
     },
     summary,
     results,
   };
 
-  const previous = report.meta.partial ? null : await latestFullRun(RUNS_DIR);
+  const previous = report.meta.partial ? null : await latestFullRun(runsDir);
   console.log("");
   console.log(formatSummary(summary, previous?.summary));
   if (previous) console.log(`\nChanges are against the run of ${previous.meta.startedAt.slice(0, 16)} (v${previous.meta.version}).`);
+  if (previous?.meta.questionSet && previous.meta.questionSet !== questionSet) {
+    console.log("Note: the question set has changed since that run, so the changes mix system and question edits.");
+  }
 
   const id = await saveRunToDb(pool, report);
-  const file = await saveRunToFile(RUNS_DIR, report);
+  const file = await saveRunToFile(runsDir, report);
   console.log(`Saved as run ${id} and ${path.relative(process.cwd(), file)}`);
 }
 
@@ -137,4 +150,4 @@ main()
     else console.error(err instanceof Error ? err.message || String(err) : err);
     process.exitCode = 1;
   })
-  .finally(() => pool.end());
+  .finally(() => closePools());

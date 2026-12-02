@@ -2,6 +2,19 @@
 
 Cairnlight uses [semantic versioning](https://semver.org). Until 1.0, each minor version adds one major capability; see the [roadmap](README.md#roadmap) for what's left.
 
+## [Unreleased]
+
+### Added
+- A second sample vault, `lab-docs`: 19 documents for a fictional weathering-test lab (UV, xenon arc and salt fog procedures, sample handling, safety rules, customer FAQs), including one deliberately outdated FAQ.
+- Several vaults side by side, each in its own Postgres database. Switch at the top right; search, answers, notes and evals follow. Scripts take `--vault=<id>`.
+- Per-vault eval question sets and run history. Each run records its vault and a hash of its questions, and warns when compared with a run on different questions.
+- A "conflict" question category and score: when a current and an outdated document disagree, does the answer give the current value?
+- 12 eval questions for the lab vault, 3 of which it should refuse and 2 of which test conflicts.
+- Follow-up questions on the Ask page. A follow-up such as "is it not 96 hours?" is first rewritten, using the last two turns, into a question that stands on its own; search and the answer use the rewrite, and the page shows it. **New** starts a fresh conversation.
+
+### Fixed
+- Answers that quote a passage no longer show raw Obsidian links: `[[Sample Receiving]]` reads as "Sample Receiving", and `[[Note|label]]` as "label".
+
 ## [0.8.0] - 2026-12-02
 
 ### Added

@@ -59,8 +59,7 @@ describe.skipIf(!up)("ingestVault (Postgres)", () => {
   });
 
   afterAll(async () => {
-    const shared = (globalThis as { cairnlightPool?: Pool }).cairnlightPool;
-    await shared?.end();
+    await (await import("../db")).closePools();
     await db?.drop();
     if (root) await rm(root, { recursive: true, force: true });
   });

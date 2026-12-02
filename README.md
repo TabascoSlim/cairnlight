@@ -16,9 +16,11 @@ The indexing layer is complete. Cairnlight reads a vault folder, parses every no
 
 Search is hybrid: Postgres full-text search for exact names and terms, plus meaning search with a small embedding model that runs locally, merged into one ranking. Each result opens its note with the matching lines highlighted. The same search is available as JSON at `/api/search`.
 
-Ask a question at `/ask` and get a streamed answer where every claim cites a passage as [1], [2]. Clicking a citation opens that note in a side panel with the passage highlighted. Citations to passages that weren't sent are stripped before you see them, and when the notes don't hold the answer, it says "I don't know based on your notes." instead of guessing. Answers come from a local model through [Ollama](https://ollama.com) by default, so nothing leaves your machine. Set an Anthropic API key to use Claude instead.
+Ask a question at `/ask` and get a streamed answer where every claim cites a passage as [1], [2]. Clicking a citation opens that note in a side panel with the passage highlighted. Follow-ups work too: "is it not 96 hours?" is rewritten into a full question using the previous turn, and the page shows what was searched. Citations to passages that weren't sent are stripped before you see them, and when the notes don't hold the answer, it says "I don't know based on your notes." instead of guessing. Answers come from a local model through [Ollama](https://ollama.com) by default, so nothing leaves your machine. Set an Anthropic API key to use Claude instead.
 
-On the 57-note sample vault: 400 links resolved (2 point at notes that don't exist yet), 185 passages, all embedded in about 4 seconds, 280 tests passing.
+On the 57-note sample vault: 400 links resolved (2 point at notes that don't exist yet), 185 passages, all embedded in about 4 seconds, 326 tests passing.
+
+Two sample vaults ship with it, each in its own Postgres database: the Sherlock Holmes study notes, and `lab-docs`, the document library of a fictional weathering-test lab. Switch between them at the top right of any page; search, answers, notes and evals all follow the selected vault.
 
 Claude Desktop can use the same notes through Cairnlight's read-only MCP server: search, read a note, list backlinks, or ask for a cited answer.
 
@@ -26,7 +28,7 @@ How it works and why it's built this way: [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Eval scores
 
-`npm run eval` runs 40 questions about the sample vault through search, the answer pipeline and a judge model. Latest run, v0.5.0, with Llama 3.1 8B answering and judging locally:
+`npm run eval` runs 40 questions about the Sherlock vault through search, the answer pipeline and a judge model. Latest run, v0.5.0, with Llama 3.1 8B answering and judging locally:
 
 | Score | Result |
 | --- | --- |
@@ -100,6 +102,7 @@ cp .env.example .env
 npm run db:up        # Postgres 17 + pgvector in Docker, on host port 5433
 npm run db:migrate   # applies db/migrations/*.sql
 npm run ingest       # loads ./sample-vault (or: npm run ingest -- /path/to/vault)
+npm run ingest -- --vault=lab-docs   # the second sample vault, into its own database
 ollama pull llama3.1:8b   # the local answer model, about 5 GB; needs ~16 GB RAM
 npm run dev
 ```
@@ -128,6 +131,8 @@ Re-running `npm run ingest` skips notes whose content hasn't changed (sha256) an
 | `npm run ingest` | Load a vault folder: notes, links, passages and embeddings |
 | `npm run eval` | Run the eval suite and save the scores (`--no-judge`, `--only=D01,L03`, `--label=...`) |
 | `npm run mcp` | The MCP server over stdio (for Claude Desktop) |
+
+`ingest`, `eval` and `mcp` take `--vault=lab-docs` (or `CAIRNLIGHT_VAULT=lab-docs`); the default is the Sherlock vault.
 | `npm test` | Vitest unit tests |
 | `npm run typecheck` | Generate Next route types, then `tsc` |
 | `npm run lint` | ESLint |
@@ -140,7 +145,8 @@ scripts/              migrate.ts, ingest.ts, eval.ts, mcp.ts (run with node + ts
 src/app/              Next.js App Router pages: / (all notes), /ask, /search, /evals, /notes/[id] (note + backlinks);
                       /api/answer (streamed NDJSON), /api/search, /api/notes/[id]
 src/proxy.ts          runs before every request: local hosts only, no cross-site writes
-src/lib/db.ts         Postgres pool
+src/lib/db.ts         Postgres pools, one per vault
+src/lib/vaults.ts     the vaults: folder, database, questions and runs folder of each
 src/lib/request-guard.ts  the rules src/proxy.ts applies
 src/lib/vault/        read.ts (walk the folder), parse.ts (front matter, tags, wikilinks),
                       chunk.ts (heading-based passages), ingest.ts (write it all to Postgres)
@@ -149,15 +155,18 @@ src/lib/search/       embed.ts (local embeddings), rrf.ts (rank fusion), search.
 src/lib/answer/       providers.ts (Ollama, Claude), prompt.ts, answer.ts (pipeline), citations.ts (check)
 src/lib/eval/         score.ts, judge.ts, run.ts, store.ts, history.ts (the eval suite and its page)
 src/lib/mcp/          server.ts (the four MCP tools)
-evals/                questions.json, runs/ (saved eval runs)
+evals/                questions.json, runs/ (saved eval runs); lab-docs/ and runs/lab-docs/ for the lab vault
 src/components/       Ask (chat + source panel), NoteLines, SearchForm, Snippet, Nav
 src/test/db.ts        throwaway databases for integration tests
 sample-vault/         sample vault (public-domain stories)
+lab-docs/             second sample vault (a fictional weathering-test lab)
 ```
 
-## Sample vault
+## Sample vaults
 
-57 notes on *The Adventures of Sherlock Holmes* (Arthur Conan Doyle, 1892): the twelve stories, the characters, places and themes, all cross-linked with `[[wikilinks]]`. The notes are original summaries. The book is public domain ([Project Gutenberg #1661](https://www.gutenberg.org/ebooks/1661)).
+**Sherlock Holmes** (`sample-vault/`): 57 notes on *The Adventures of Sherlock Holmes* (Arthur Conan Doyle, 1892): the twelve stories, the characters, places and themes, all cross-linked with `[[wikilinks]]`. The notes are original summaries. The book is public domain ([Project Gutenberg #1661](https://www.gutenberg.org/ebooks/1661)).
+
+**Lab docs** (`lab-docs/`): 19 documents for Cinderbrook Weathering Lab, a made-up lab that runs UV, xenon arc and salt fog exposure tests. Procedures, sample handling, safety rules and customer FAQs. One document is deliberately out of date: the 2023 edition of the customer FAQ gives an old salt fog duration and sample retention period, so the eval can check whether answers follow the current procedure. The lab, its staff and its numbers are invented; nothing in it comes from a real standard or company.
 
 ## Privacy and security
 

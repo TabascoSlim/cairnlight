@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  conflictOf,
   contextRecall,
   formatSummary,
   hitAtK,
@@ -182,11 +183,55 @@ describe("problemsOf", () => {
   });
 });
 
+describe("conflict questions", () => {
+  const conflict = (text: string, refused = false) =>
+    base({
+      id: "C01",
+      category: "conflict",
+      expectedNotes: ["Current", "Old"],
+      conflict: { current: ["72"], stale: ["96"] },
+      answer: { text, cited: [1], invalid: [], refused, uncited: false, citedTitles: ["Current"], ms: 10 },
+    });
+
+  it("passes when the current value is given, even next to the old one", () => {
+    expect(conflictOf(conflict("72 hours [1]."))).toBe("current");
+    expect(conflictOf(conflict("72 hours [1]; an older FAQ says 96 hours [2]."))).toBe("current");
+    expect(conflictOf(conflict("A 72-hour test [1]."))).toBe("current");
+  });
+
+  it("flags answers that give only the outdated value, or neither", () => {
+    expect(conflictOf(conflict("96 hours [2]."))).toBe("stale-only");
+    expect(conflictOf(conflict("Three days [1]."))).toBe("neither");
+    expect(conflictOf(conflict("I don't know based on your notes.", true))).toBe("neither");
+  });
+
+  it("matches whole numbers only", () => {
+    expect(conflictOf(conflict("1,072 hours or 172 hours [1]."))).toBe("neither");
+    expect(conflictOf(conflict("pH 7.2 [1]."))).toBe("neither");
+  });
+
+  it("is null for other categories", () => {
+    expect(conflictOf(base({}))).toBeNull();
+  });
+
+  it("scores the share of conflict answers that give the current value", () => {
+    const s = scoreRun([conflict("72 hours [1]."), conflict("96 hours [2]."), base({})]);
+    expect(s.conflicts).toEqual({ current: { hits: 1, total: 2 }, staleOnly: { hits: 1, total: 2 } });
+    expect(problemsOf(conflict("96 hours [2]."))).toContain("gave only the outdated value");
+    expect(problemsOf(conflict("Three days [1]."))).toContain("didn't give the current value");
+  });
+
+  it("shows no conflict score for runs saved before conflicts existed", () => {
+    const old = { ...scoreRun([base({})]), conflicts: undefined };
+    expect(scoreRows(old).find((r) => r.key === "conflicts.current")?.value).toBeNull();
+  });
+});
+
 describe("scoreRows and pointsChange", () => {
   it("gives every row a unique key and marks the lower-is-better rows", () => {
     const rows = scoreRows(scoreRun([base({})]));
     expect(new Set(rows.map((r) => r.key)).size).toBe(rows.length);
-    expect(rows.filter((r) => r.lowerIsBetter).map((r) => r.key)).toEqual(["citations.uncited", "refusals.false"]);
+    expect(rows.filter((r) => r.lowerIsBetter).map((r) => r.key)).toEqual(["citations.uncited", "refusals.false", "conflicts.staleOnly"]);
   });
 
   it("compares rounded percentages, like the table shows them", () => {

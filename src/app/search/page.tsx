@@ -2,7 +2,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Snippet } from "@/components/Snippet";
 import { SearchForm } from "@/components/SearchForm";
-import { pool } from "@/lib/db";
+import { currentVault } from "@/lib/current-vault";
+import { poolFor } from "@/lib/db";
 import { readSearchParams } from "@/lib/search/params";
 import { search } from "@/lib/search/search";
 
@@ -38,7 +39,7 @@ export default function SearchPage({ searchParams }: PageProps<"/search">) {
 }
 
 async function Results(opts: ReturnType<typeof readSearchParams>) {
-  const results = await search(pool, opts.q, { mode: opts.mode, tag: opts.tag || undefined, limit: 20 });
+  const results = await search(poolFor(await currentVault()), opts.q, { mode: opts.mode, tag: opts.tag || undefined, limit: 20 });
   if (results.length === 0) {
     return <p className="mt-8 text-sm text-zinc-500">No passages match.</p>;
   }

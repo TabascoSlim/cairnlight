@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { ScoreChart } from "@/components/ScoreChart";
-import { listRuns, loadRun, previousFullRun, questionsById, type RunEntry } from "@/lib/eval/history";
+import { currentVault } from "@/lib/current-vault";
+import { evalPaths, listRuns, loadRun, previousFullRun, questionsById, type RunEntry } from "@/lib/eval/history";
 import type { EvalQuestion } from "@/lib/eval/run";
 import {
   TOP_K,
@@ -22,9 +23,9 @@ export default function EvalsPage({ searchParams }: PageProps<"/evals">) {
     <main className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6">
       <h1 className="text-2xl font-semibold tracking-tight">Evals</h1>
       <p className="mt-1 max-w-2xl text-sm text-zinc-500">
-        How well Cairnlight finds the right notes and answers from them, measured on a fixed set of questions about the
-        sample vault. Every run is saved in <code>evals/runs/</code> with the version, commit and models that produced
-        it.
+        How well Cairnlight finds the right notes and answers from them, measured on a fixed set of questions for each
+        vault. Every run is saved in <code>evals/runs/</code> with the version, commit, models and question set that
+        produced it.
       </p>
       <Suspense fallback={<p className="mt-8 text-sm text-zinc-500">Loading runs…</p>}>
         {searchParams.then((sp) => {
@@ -54,17 +55,20 @@ function formatTime(iso: string): string {
 const pct = (v: number | null) => (v === null ? "–" : `${Math.round(v * 100)}%`);
 
 async function Evals({ runId, problemsOnly }: { runId?: string; problemsOnly: boolean }) {
-  const runs = await listRuns();
+  const vault = await currentVault();
+  const paths = evalPaths(vault);
+  const runs = await listRuns(paths.runsDir);
   if (runs.length === 0) {
     return (
       <p className="mt-8 text-sm text-zinc-500">
-        No eval runs yet. Load the sample vault with <code>npm run ingest</code>, then run <code>npm run eval</code>.
+        No eval runs for the {vault.label} vault yet. Load it with <code>npm run ingest -- --vault={vault.id}</code>,
+        then run <code>npm run eval -- --vault={vault.id}</code>.
       </p>
     );
   }
   const selected =
     runs.find((r) => r.id === runId) ?? runs.find((r) => !r.meta.partial) ?? runs[0];
-  const [report, questions] = await Promise.all([loadRun(selected.id), questionsById()]);
+  const [report, questions] = await Promise.all([loadRun(selected.id, paths.runsDir), questionsById(paths.questions)]);
   if (!report) return <p className="mt-8 text-sm text-red-700">Couldn&apos;t read run {selected.id}.</p>;
   const previous = previousFullRun(runs, selected.id);
   const fullRuns = runs.filter((r) => !r.meta.partial).reverse();
@@ -74,6 +78,10 @@ async function Evals({ runId, problemsOnly }: { runId?: string; problemsOnly: bo
       {runId && runId !== selected.id && (
         <p className="mt-6 text-sm text-amber-700 dark:text-amber-400">No run named {runId}; showing the latest.</p>
       )}
+      <p className="mt-6 text-sm text-zinc-500">
+        Vault: <span className="font-medium text-zinc-800 dark:text-zinc-200">{vault.label}</span> · {runs.length}{" "}
+        {runs.length === 1 ? "run" : "runs"}
+      </p>
       <RunHeader report={report} previous={previous} />
       <Scores report={report} previous={previous} />
       {fullRuns.length > 1 && (
@@ -127,6 +135,11 @@ function RunHeader({ report, previous }: { report: RunReport; previous: RunEntry
             </Link>
           ) : (
             "nothing (no earlier full run)"
+          )}
+          {previous && meta.questionSet && previous.meta.questionSet && previous.meta.questionSet !== meta.questionSet && (
+            <p className="mt-1 text-amber-700 dark:text-amber-400">
+              The questions changed between these runs, so the changes mix system and question edits.
+            </p>
           )}
         </dd>
       </dl>
@@ -195,6 +208,7 @@ function History({ runs, selected }: { runs: RunEntry[]; selected: string }) {
     ["correctness", "Correct"],
     ["refusals.honest", "Honest IDK"],
     ["refusals.false", "False refusals"],
+    ["conflicts.current", "Conflicts"],
   ] as const;
   return (
     <section className="mt-12">
@@ -257,6 +271,7 @@ const CATEGORY: Record<QuestionResult["category"], string> = {
   linked: "linked",
   exact: "exact term",
   none: "not in notes",
+  conflict: "conflicting notes",
 };
 
 function Chip({ bad, children }: { bad: boolean; children: React.ReactNode }) {

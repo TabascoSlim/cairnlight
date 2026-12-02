@@ -1,4 +1,8 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import { VaultSwitch } from "@/components/VaultSwitch";
+import { currentVault } from "@/lib/current-vault";
+import { VAULTS } from "@/lib/vaults";
 import { VERSION } from "@/lib/version";
 
 export function Nav() {
@@ -21,7 +25,15 @@ export function Nav() {
         <Link href="/evals" className="text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100">
           Evals
         </Link>
+        <Suspense fallback={null}>
+          <CurrentVaultSwitch />
+        </Suspense>
       </div>
     </nav>
   );
+}
+
+async function CurrentVaultSwitch() {
+  const vault = await currentVault();
+  return <VaultSwitch current={vault.id} vaults={VAULTS.map(({ id, label }) => ({ id, label }))} />;
 }

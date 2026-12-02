@@ -77,6 +77,27 @@ describe.skipIf(!up)("answerQuestion (Postgres + stub model)", { timeout: 120_00
     expect(seen.endsWith("Question: How did Roylott die?")).toBe(true);
   });
 
+  it("rewrites a follow-up, then searches and answers the rewrite", async () => {
+    const asked: string[] = [];
+    const stub = createStubProvider((req) => {
+      if (req.user.endsWith("Standalone question:")) return "What killed Roylott?";
+      asked.push(req.user);
+      return "His own snake [1].";
+    });
+    const events: AnswerEvent[] = [];
+    const history = [{ question: "Who trained the swamp adder?", answer: "Roylott did [1]." }];
+    for await (const e of answerQuestion(db.pool, "and what killed him?", { provider: stub, history })) events.push(e);
+    expect(events[0]).toEqual({ type: "rewritten", question: "What killed Roylott?" });
+    expect(sourcesOf(events)[0].title).toBe("The Speckled Band");
+    expect(asked).toHaveLength(1);
+    expect(asked[0].endsWith("Question: What killed Roylott?")).toBe(true);
+  });
+
+  it("sends no rewritten event when there is no history", async () => {
+    const events = await run(db.pool, "How did Roylott die?", createStubProvider("His own snake killed him [1]."));
+    expect(events.some((e) => e.type === "rewritten")).toBe(false);
+  });
+
   it("strips citations to passages that weren't sent", async () => {
     const events = await run(db.pool, "How did Roylott die?", createStubProvider("Snake [1]. Cheetah [42]."));
     expect(doneOf(events).answer).toMatchObject({ text: "Snake [1]. Cheetah.", invalid: [42] });

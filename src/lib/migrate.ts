@@ -1,6 +1,6 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
-import type { Pool } from "pg";
+import { Pool } from "pg";
 
 export const MIGRATIONS_DIR = path.join(process.cwd(), "db", "migrations");
 
@@ -33,4 +33,25 @@ export async function migrate(pool: Pool, dir = MIGRATIONS_DIR): Promise<string[
     }
   }
   return newlyApplied;
+}
+
+/**
+ * Creates the database in `url` if it doesn't exist yet, by connecting to the
+ * server's maintenance database ("postgres"). Returns true when it was created.
+ */
+export async function ensureDatabase(url: string): Promise<boolean> {
+  const target = new URL(url);
+  const name = decodeURIComponent(target.pathname.slice(1));
+  if (!/^[a-z0-9_]+$/.test(name)) throw new Error(`Unexpected database name "${name}"`);
+  const admin = new URL(url);
+  admin.pathname = "/postgres";
+  const pool = new Pool({ connectionString: admin.toString(), max: 1 });
+  try {
+    const { rowCount } = await pool.query("SELECT 1 FROM pg_database WHERE datname = $1", [name]);
+    if (rowCount) return false;
+    await pool.query(`CREATE DATABASE "${name}"`);
+    return true;
+  } finally {
+    await pool.end();
+  }
 }

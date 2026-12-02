@@ -15,8 +15,11 @@
 //   "partial" counts as half.
 // - Honest "I don't know": refusals on questions the vault can't answer.
 // - False refusals: refusals on questions it can. Lower is better.
+// - Conflicts: for "conflict" questions, where a current note and an outdated
+//   note disagree, the answer gives the current value. Naming the outdated
+//   value too is fine; giving only the outdated one is the failure to watch.
 
-export type Category = "direct" | "linked" | "exact" | "none";
+export type Category = "direct" | "linked" | "exact" | "none" | "conflict";
 export type ClaimVerdict = "supported" | "partial" | "unsupported";
 export type AnswerVerdict = "correct" | "partial" | "wrong";
 export type JudgeVerdict = { claims: ClaimVerdict[]; answer: AnswerVerdict };
@@ -45,6 +48,8 @@ export interface QuestionResult {
   judge?: JudgeVerdict | { error: string };
   /** Set when the answer step failed. */
   error?: string;
+  /** For "conflict" questions: values that only the current note gives, and the outdated note's values. */
+  conflict?: { current: string[]; stale: string[] };
 }
 
 export interface Rate {
@@ -66,6 +71,8 @@ export interface Summary {
   groundedness: { score: number; total: number; judged: number; failed: number } | null;
   correctness: { score: number; total: number } | null;
   refusals: { honest: Rate; false: Rate };
+  /** Missing from runs saved before conflict questions existed. */
+  conflicts?: { current: Rate; staleOnly: Rate };
 }
 
 export const TOP_K = 5;
@@ -88,6 +95,20 @@ const rate = <T>(items: T[], hit: (item: T) => boolean): Rate => ({
   hits: items.filter(hit).length,
   total: items.length,
 });
+
+const mentions = (text: string, term: string) =>
+  new RegExp(`(^|[^\\p{L}\\p{N}])${term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}($|[^\\p{L}\\p{N}])`, "iu").test(text);
+
+export type ConflictOutcome = "current" | "stale-only" | "neither";
+
+/** Which side of a conflict the answer took; null for other questions or when there's no answer. */
+export function conflictOf(r: QuestionResult): ConflictOutcome | null {
+  if (r.category !== "conflict" || !r.conflict || !r.answer) return null;
+  const text = r.answer.refused ? "" : r.answer.text;
+  if (r.conflict.current.some((t) => mentions(text, t))) return "current";
+  if (r.conflict.stale.some((t) => mentions(text, t))) return "stale-only";
+  return "neither";
+}
 
 const WEIGHT = { supported: 1, correct: 1, partial: 0.5, unsupported: 0, wrong: 0 } as const;
 
@@ -138,6 +159,10 @@ export function scoreRun(results: QuestionResult[]): Summary {
       honest: rate(answeredOrRefused(unanswerable), (r) => r.answer!.refused),
       false: rate(answeredOrRefused(answerable), (r) => r.answer!.refused),
     },
+    conflicts: {
+      current: rate(answeredOrRefused(inCategory("conflict")), (r) => conflictOf(r) === "current"),
+      staleOnly: rate(answeredOrRefused(inCategory("conflict")), (r) => conflictOf(r) === "stale-only"),
+    },
   };
 }
 
@@ -169,6 +194,9 @@ export function problemsOf(r: QuestionResult): string[] {
   if (outcome === "error") out.push("answer failed");
   if (outcome === "refused-wrong") out.push("refused an answerable question");
   if (outcome === "answered-wrong") out.push("answered a question the notes can't answer");
+  const side = conflictOf(r);
+  if (side === "stale-only") out.push("gave only the outdated value");
+  if (side === "neither" && outcome === "answered") out.push("didn't give the current value");
   if (r.answer?.invalid.length) out.push("cited a passage that wasn't sent");
   if (outcome === "answered" && r.answer?.uncited) out.push("no citations");
   const verdict = verdictOf(r);
@@ -193,6 +221,7 @@ export interface ScoreRow {
 
 /** The score table, in report order. Shared by the CLI and the /evals page so they never disagree. */
 export function scoreRows(s: Summary): ScoreRow[] {
+  const none: Rate = { hits: 0, total: 0 };
   const r = (key: string, label: string, x: Rate, extra: Partial<ScoreRow> = {}): ScoreRow => ({
     key,
     label,
@@ -234,6 +263,8 @@ export function scoreRows(s: Summary): ScoreRow[] {
     },
     r("refusals.honest", 'Honest "I don\'t know"', s.refusals.honest),
     r("refusals.false", "False refusals", s.refusals.false, { lowerIsBetter: true }),
+    r("conflicts.current", "Conflicts: gives the current value", s.conflicts?.current ?? none),
+    r("conflicts.staleOnly", "gives only the outdated value", s.conflicts?.staleOnly ?? none, { sub: true, lowerIsBetter: true }),
   ];
 }
 

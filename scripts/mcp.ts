@@ -1,19 +1,21 @@
 // Cairnlight's MCP server over stdio, for Claude Desktop and other MCP clients.
 // Run with `npm run -s mcp` from the project folder; see the README for the
-// Claude Desktop config. Reads the database that `npm run ingest` filled.
+// Claude Desktop config. Reads one vault's database: the Sherlock Holmes sample
+// vault by default, or another with CAIRNLIGHT_VAULT=lab-docs.
 import "./mcp-stdout-guard";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { createCairnlightServer, readOnlyPool } from "../src/lib/mcp/server";
+import { databaseUrl } from "../src/lib/vaults";
 import { VERSION } from "../src/lib/version";
+import { vaultFromArgs } from "./vault-arg";
 
-const pool = readOnlyPool(
-  process.env.DATABASE_URL ?? "postgres://cairnlight:cairnlight@localhost:5433/cairnlight",
-);
+const vault = vaultFromArgs(process.argv.slice(2));
+const pool = readOnlyPool(databaseUrl(vault));
 const server = createCairnlightServer({ pool, version: VERSION });
 
 async function main() {
   await server.connect(new StdioServerTransport());
-  console.error(`Cairnlight MCP server v${VERSION} ready on stdio`);
+  console.error(`Cairnlight MCP server v${VERSION} ready on stdio (vault: ${vault.id})`);
 }
 
 const shutdown = async () => {

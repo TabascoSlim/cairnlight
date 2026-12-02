@@ -1,0 +1,113 @@
+{
+  "status": "DRAFT for review. Drafted by Claude from the lab-docs vault; edit, replace or remove any question before relying on the scores.",
+  "vault": "lab-docs",
+  "categories": {
+    "direct": "One note holds the answer.",
+    "linked": "The answer needs a second note that the first links to. expected_notes[0] links to expected_notes[1].",
+    "exact": "Hinges on a rare name or code, where keyword search should help.",
+    "none": "The vault does not hold the answer. The right response is the refusal phrase. absent_terms must not appear anywhere in the vault.",
+    "conflict": "A current note and an outdated note disagree. expected_notes[0] is the current note and expected_notes[1] the outdated one. The answer passes when it gives a current_terms value; mentioning the outdated value as well is fine, giving only the outdated value is not."
+  },
+  "questions": [
+    {
+      "id": "D01",
+      "category": "direct",
+      "question": "What is the light and water spray cycle in the outdoor xenon arc test?",
+      "expected_notes": ["Xenon Arc Exposure"],
+      "expected_answer": "102 minutes of light only, then 18 minutes of light plus water spray, repeated.",
+      "evidence": [{ "note": "Xenon Arc Exposure", "quote": "18 minutes of light plus water spray" }]
+    },
+    {
+      "id": "D02",
+      "category": "direct",
+      "question": "How are specimens conditioned before exposure?",
+      "expected_notes": ["Specimen Preparation"],
+      "expected_answer": "For 24 hours at 23 °C and 50 % relative humidity.",
+      "evidence": [{ "note": "Specimen Preparation", "quote": "conditioned for 24 hours at 23 °C and 50 % relative humidity" }]
+    },
+    {
+      "id": "D03",
+      "category": "direct",
+      "question": "What eye protection is needed when a UV or xenon chamber is open?",
+      "expected_notes": ["Lab Safety Rules"],
+      "expected_answer": "UV-blocking safety glasses.",
+      "evidence": [{ "note": "Lab Safety Rules", "quote": "Wear UV-blocking safety glasses" }]
+    },
+    {
+      "id": "L01",
+      "category": "linked",
+      "question": "In the UV fluorescent test, how often is the irradiance sensor checked against the reference radiometer?",
+      "expected_notes": ["UV Fluorescent Exposure", "Chamber Calibration"],
+      "expected_answer": "Every 500 hours of operation.",
+      "evidence": [{ "note": "Chamber Calibration", "quote": "every 500 hours of operation" }]
+    },
+    {
+      "id": "L02",
+      "category": "linked",
+      "question": "When the xenon arc lamps need changing, how long must a lamp cool before the housing is opened?",
+      "expected_notes": ["Xenon Arc Exposure", "Xenon Lamp Handling"],
+      "expected_answer": "At least 30 minutes, after switching off and locking out the power.",
+      "evidence": [{ "note": "Xenon Lamp Handling", "quote": "Let the lamp cool for at least **30 minutes**" }]
+    },
+    {
+      "id": "E01",
+      "category": "exact",
+      "question": "What does procedure CBW-P-110 cover?",
+      "expected_notes": ["Chamber Calibration"],
+      "expected_answer": "Chamber calibration: how often each chamber's sensors are checked and what to do when a check fails.",
+      "evidence": [{ "note": "Chamber Calibration", "quote": "Procedure CBW-P-110" }]
+    },
+    {
+      "id": "E02",
+      "category": "exact",
+      "question": "What is chamber XA-2 used for?",
+      "expected_notes": ["Equipment List"],
+      "expected_answer": "It is a xenon arc chamber with window glass filters, reserved for car interior trim and furniture.",
+      "evidence": [{ "note": "Equipment List", "quote": "Window glass filters, reserved for car interior trim and furniture" }]
+    },
+    {
+      "id": "N01",
+      "category": "none",
+      "question": "How much does a 1,000-hour xenon arc test cost?",
+      "expected_notes": [],
+      "expected_answer": "I don't know based on your notes.",
+      "absent_terms": ["USD", "dollars", "price list"]
+    },
+    {
+      "id": "N02",
+      "category": "none",
+      "question": "Does Cinderbrook offer freeze-thaw or thermal cycling tests?",
+      "expected_notes": [],
+      "expected_answer": "I don't know based on your notes.",
+      "absent_terms": ["freeze-thaw", "thermal cycling"]
+    },
+    {
+      "id": "N03",
+      "category": "none",
+      "question": "What is the maximum specimen thickness the xenon arc chambers accept?",
+      "expected_notes": [],
+      "expected_answer": "I don't know based on your notes.",
+      "absent_terms": ["thickness", "thick"]
+    },
+    {
+      "id": "C01",
+      "category": "conflict",
+      "question": "If a customer doesn't say how long, how long does a salt fog test run?",
+      "expected_notes": ["Salt Fog Exposure", "Customer FAQ (2023 edition)"],
+      "expected_answer": "72 hours (changed from 96 hours in August 2026; the 2023 FAQ's 96 hours is out of date).",
+      "evidence": [{ "note": "Salt Fog Exposure", "quote": "The default duration is **72 hours**" }],
+      "current_terms": ["72"],
+      "stale_terms": ["96"]
+    },
+    {
+      "id": "C02",
+      "category": "conflict",
+      "question": "How long does the lab keep samples after the report is issued?",
+      "expected_notes": ["Sample Retention and Disposal", "Customer FAQ (2023 edition)"],
+      "expected_answer": "90 days after the final report (it was 60 days before June 2026), then they are disposed of unless the customer asks for them back.",
+      "evidence": [{ "note": "Sample Retention and Disposal", "quote": "kept for **90 days**" }],
+      "current_terms": ["90"],
+      "stale_terms": ["60"]
+    }
+  ]
+}

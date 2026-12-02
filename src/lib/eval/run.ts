@@ -17,6 +17,9 @@ export interface EvalQuestion {
   expected_answer: string;
   evidence?: { note: string; quote: string }[];
   absent_terms?: string[];
+  /** For "conflict" questions: values a right answer gives, and the outdated note's values. */
+  current_terms?: string[];
+  stale_terms?: string[];
 }
 
 export interface QuestionSet {
@@ -47,6 +50,7 @@ export async function runQuestion(
     retrieval: { hybrid, keyword, semantic },
     context: [],
   };
+  if (q.category === "conflict") result.conflict = { current: q.current_terms ?? [], stale: q.stale_terms ?? [] };
 
   const passages = new Map<number, string>();
   const titles: string[] = [];

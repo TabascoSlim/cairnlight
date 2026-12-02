@@ -2,7 +2,8 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { SearchForm } from "@/components/SearchForm";
-import { pool } from "@/lib/db";
+import { currentVault } from "@/lib/current-vault";
+import { poolFor } from "@/lib/db";
 
 interface NoteRow {
   id: number;
@@ -15,7 +16,7 @@ export default function Home() {
   return (
     <main className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6">
       <h1 className="text-2xl font-semibold tracking-tight">Cairnlight</h1>
-      <p className="mt-1 text-sm text-zinc-500">Notes loaded from the vault.</p>
+      <p className="mt-1 text-sm text-zinc-500">Notes in the selected vault. Switch vaults at the top right.</p>
       <div className="mt-6">
         <SearchForm />
       </div>
@@ -29,18 +30,18 @@ export default function Home() {
 async function NoteList() {
   // Read the database at request time, not at build time.
   await connection();
+  const vault = await currentVault();
   let notes: NoteRow[];
   try {
-    const { rows } = await pool.query<NoteRow>(
+    const { rows } = await poolFor(vault).query<NoteRow>(
       "SELECT id, path, title, word_count FROM notes ORDER BY path",
     );
     notes = rows;
   } catch (err) {
     return (
       <p className="mt-8 rounded border border-red-300 bg-red-50 p-4 text-sm text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200">
-        Can&apos;t reach the database ({(err as Error).message}). Is it running?
-        Try <code>docker compose up -d</code>, then <code>npm run db:migrate</code> and{" "}
-        <code>npm run ingest</code>.
+        Can&apos;t read the {vault.label} vault ({(err as Error).message}). Is Postgres running?
+        Try <code>npm run db:up</code>, then <code>npm run ingest -- --vault={vault.id}</code>.
       </p>
     );
   }
@@ -48,7 +49,7 @@ async function NoteList() {
   if (notes.length === 0) {
     return (
       <p className="mt-8 text-sm text-zinc-500">
-        No notes yet. Run <code>npm run ingest</code> to load the sample vault.
+        The {vault.label} vault is empty. Run <code>npm run ingest -- --vault={vault.id}</code> to load it.
       </p>
     );
   }
@@ -63,7 +64,7 @@ async function NoteList() {
 
   return (
     <div className="mt-8 space-y-8">
-      <p className="text-sm text-zinc-500">{notes.length} notes</p>
+      <p className="text-sm text-zinc-500">{notes.length} notes in {vault.label}</p>
       {ordered.map(([folder, items]) => (
         <section key={folder || "root"}>
           <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-500">

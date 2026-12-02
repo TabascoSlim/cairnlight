@@ -94,6 +94,8 @@ question ─▶ hybrid search (top 8, at most 3 per note) ─▶ + the best pass
 
 **Refusal is one exact phrase.** "I don't know based on your notes." is easy for a small model to copy and easy for code (and the eval) to detect.
 
+**Follow-ups are rewritten, not remembered.** Search matches one question at a time, so a follow-up like "you are wrong" finds random passages and gets a confident, cited, irrelevant answer. When the Ask page sends the last two turns, the model first rewrites the follow-up into a standalone question ("Is the sample ID format YYYY-CB-NNNNN?"); search, passages, the answer prompt and the citation check all run on the rewrite, unchanged. The page shows the rewrite, so a wrong reading is visible instead of silent. If the rewrite fails or comes back unusable, the question is used as asked. The eval runs single questions, so it doesn't measure this yet.
+
 ## Evals
 
 ```
@@ -106,8 +108,9 @@ evals/questions.json ─▶ for each question:
 
 | File | What it does |
 | --- | --- |
-| `evals/questions.json` | 40 questions: 15 direct, 10 linked (the answer needs a note the first one links to), 8 exact names or terms, 7 the vault can't answer. Each answerable one lists its expected notes, a reference answer and exact quotes as evidence. |
-| `evals/questions.test.ts` | Keeps the set honest as notes change: expected notes exist, quotes match word for word, linked pairs are linked, unanswerable questions stay unanswerable. |
+| `evals/questions.json` | 40 questions about the Sherlock vault: 15 direct, 10 linked (the answer needs a note the first one links to), 8 exact names or terms, 7 the vault can't answer. Each answerable one lists its expected notes, a reference answer and exact quotes as evidence. |
+| `evals/lab-docs/questions.json` | 12 questions about the lab vault: 3 direct, 2 linked, 2 exact, 3 it can't answer, and 2 conflict questions, where a current document and an outdated one disagree. |
+| `evals/questions.test.ts` | Keeps each vault's set honest as notes change: expected notes exist, quotes match word for word, linked pairs are linked, unanswerable questions stay unanswerable, and each conflict pairs a current note with one marked superseded that really gives a different value. |
 | `src/lib/eval/score.ts` | Pure scoring rules: hit rate in the top 5, linked context, citations, refusals, judge verdicts, and the score table. |
 | `src/lib/eval/judge.ts` | Splits an answer into cited claims, asks the judge model for a verdict per claim and for the whole answer, and parses its JSON. |
 | `src/lib/eval/run.ts` | Runs each question through search and the real answer pipeline. A failed answer is recorded, not fatal. |
@@ -116,9 +119,13 @@ evals/questions.json ─▶ for each question:
 | `src/app/evals/page.tsx` | The `/evals` page: score table with changes, a chart of full runs, all runs, and every question with its search results, context, answer and verdict. |
 | `scripts/eval.ts` | `npm run eval`, with `--no-judge`, `--only=D01,L03` and `--label=...`. |
 
-**What each score means.** Retrieval hit rate: the question's main note is among the top 5 search results, measured for each search mode, so the benefit of hybrid search is a number, not a claim. Linked context: both notes of a linked question reach the model. Citations: every [n] points at a passage that was sent, and at least one points at an expected note. Groundedness: the judge's share of cited claims supported by the passages they cite ("partial" counts half). Correctness: the judge's grade against the reference answer. Honest "I don't know": refusals on unanswerable questions. False refusals: refusals on answerable ones, so a model can't score well by refusing everything.
+**What each score means.** Retrieval hit rate: the question's main note is among the top 5 search results, measured for each search mode, so the benefit of hybrid search is a number, not a claim. Linked context: both notes of a linked question reach the model. Citations: every [n] points at a passage that was sent, and at least one points at an expected note. Groundedness: the judge's share of cited claims supported by the passages they cite ("partial" counts half). Correctness: the judge's grade against the reference answer. Honest "I don't know": refusals on unanswerable questions. False refusals: refusals on answerable ones, so a model can't score well by refusing everything. Conflicts: the answer gives the current value (say "72"); naming the outdated one too is fine, giving only the outdated one is counted separately, and a refusal is a miss.
 
 **Code where code can decide, a judge only where it can't.** Retrieval, citations and refusals are exact checks. Only "is this claim supported by this passage" and "does this answer match the reference" need a model. The judge sees just the claim and the passages it cites, follows a fixed rubric, and must answer in JSON; one unreadable reply is retried, a second is recorded as unjudged rather than guessed.
+
+**Grounded is not the same as current.** An outdated document is still "in the notes", so groundedness alone would pass an answer built on it. Conflict questions measure that failure on its own. The prompt has no rule about disagreeing passages yet, on purpose: the first lab run is the baseline that such a rule will be measured against.
+
+**Scores compare only within one vault and question set.** Each run records its vault and a hash of its question file; `npm run eval` and the `/evals` page warn when the previous run used different questions.
 
 **Runs are kept in the repo.** Each full run is written to `evals/runs/` with the version, commit and models used, so the score history survives rebuilding the database and every number in the README can be traced to a file.
 
@@ -176,6 +183,8 @@ Claude Desktop ─stdio─▶ scripts/mcp.ts ─▶ createCairnlightServer() ─
 
 **Claude settings.** `claude-opus-5-5` at medium effort, output capped at 4,096 tokens, and the server-side refusal fallback on, so a safety-classifier decline is retried on a fallback model inside the same call.
 
+**One database per vault.** Each vault gets its own database on the same Postgres server, created on first ingest. Ingest mirrors a folder (notes not in it are removed), so two vaults sharing tables would wipe each other; separate databases also mean no query needs a vault filter, and a search can't leak passages from the other vault. The selected vault is a cookie set by a server action; an unknown value falls back to the default vault.
+
 **Plain SQL, no ORM.** There are three tables, and the important queries (vector and full-text search in one place, batch inserts with `unnest`, link resolution in one statement) read more clearly as SQL.
 
 ## Testing
@@ -230,6 +239,8 @@ The first answer after Ollama starts takes 20 to 30 seconds while the model load
 
 Images and other attachments aren't read: text inside a screenshot or a photo of handwriting can't be found. Notes in a folder named `attachments`, and symlinked files or folders, are skipped.
 
-Ingest mirrors one folder. Ingesting a different vault removes the notes of the previous one, and eval runs assume the sample vault is loaded.
+Ingest mirrors one folder per vault: ingesting a different folder into the same vault removes the notes that aren't in it. New vaults are added in `src/lib/vaults.ts`, not from the app.
+
+Conflict scoring checks for the current value as a whole word or number. An answer that states "72 hours" but then recommends 96 still passes that check; the judge's correctness grade is what catches it.
 
 Search results (unlike the passages sent for an answer) can still show several passages from one note. Two story questions miss the top 5 because character notes about the same people rank above the story.

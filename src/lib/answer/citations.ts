@@ -85,3 +85,18 @@ export function splitCitations(text: string): AnswerPart[] {
   if (last < text.length) parts.push({ type: "text", text: text.slice(last) });
   return parts;
 }
+
+/**
+ * Obsidian links copied from a passage into an answer, shown as the text
+ * Obsidian would show: [[Note]] → Note, [[Note|label]] → label,
+ * [[Note#Heading]] → Note > Heading, ![[file.png]] → file.png.
+ */
+export function plainWikilinks(text: string): string {
+  return text.replace(/!?\[\[([^\[\]\n]+?)\]\]/g, (_, inner: string) => {
+    const [target, label] = inner.split("|");
+    if (label?.trim()) return label.trim();
+    const [note, ...rest] = target.split("#");
+    const heading = rest.join("#").replace(/^\^/, "").trim();
+    return heading ? `${note.trim()} > ${heading}` : note.trim();
+  });
+}

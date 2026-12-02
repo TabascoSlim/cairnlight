@@ -1,24 +1,37 @@
-// Loads a vault folder into Postgres. Run with `npm run ingest`
-// (uses VAULT_PATH, default ./sample-vault), `npm run ingest -- /path/to/vault`,
-// and add --force to re-parse every note even if its file hasn't changed.
+// Loads a vault folder into its own database. Examples:
+//   npm run ingest                        the Sherlock Holmes sample vault
+//   npm run ingest -- --vault=lab-docs    the lab documents vault
+//   npm run ingest -- /path/to/folder     any folder, into the default vault's database
+// Add --force to re-parse every note even if its file hasn't changed.
+// The vault's database is created and migrated first if it doesn't exist yet.
 import path from "node:path";
-import { pool } from "../src/lib/db";
+import { closePools, poolFor } from "../src/lib/db";
+import { ensureDatabase, migrate } from "../src/lib/migrate";
 import { ingestVault } from "../src/lib/vault/ingest";
+import { databaseUrl } from "../src/lib/vaults";
+import { vaultFromArgs } from "./vault-arg";
 
-const args = process.argv.slice(2);
-const force = args.includes("--force");
-const folder = args.find((a) => !a.startsWith("--"));
-const root = path.resolve(folder ?? process.env.VAULT_PATH ?? "sample-vault");
+async function main() {
+  const args = process.argv.slice(2);
+  const vault = vaultFromArgs(args);
+  const force = args.includes("--force");
+  const folder = args.find((a) => !a.startsWith("--"));
+  const root = path.resolve(folder ?? (vault.id === "sherlock" ? process.env.VAULT_PATH : undefined) ?? vault.folder);
 
-ingestVault(pool, root, { force })
-  .then((s) => {
-    console.log(`found ${s.found} notes in ${root}`);
-    console.log(`added ${s.added}, updated ${s.updated}, unchanged ${s.unchanged}, removed ${s.removed}`);
-    console.log(`${s.links} links (${s.unresolvedLinks} to notes that don't exist, ${s.attachmentLinks} to attachments), ${s.chunks} chunks, ${s.embedded} embedded`);
-    for (const e of s.frontMatterErrors) console.warn(`warning: bad front matter in ${e.path}: ${e.error}`);
-  })
+  if (await ensureDatabase(databaseUrl(vault))) console.log(`created database ${vault.database}`);
+  const pool = poolFor(vault);
+  await migrate(pool);
+
+  const s = await ingestVault(pool, root, { force });
+  console.log(`vault ${vault.id}: found ${s.found} notes in ${root}`);
+  console.log(`added ${s.added}, updated ${s.updated}, unchanged ${s.unchanged}, removed ${s.removed}`);
+  console.log(`${s.links} links (${s.unresolvedLinks} to notes that don't exist, ${s.attachmentLinks} to attachments), ${s.chunks} chunks, ${s.embedded} embedded`);
+  for (const e of s.frontMatterErrors) console.warn(`warning: bad front matter in ${e.path}: ${e.error}`);
+}
+
+main()
   .catch((err) => {
     console.error(err);
     process.exitCode = 1;
   })
-  .finally(() => pool.end());
+  .finally(() => closePools());

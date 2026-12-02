@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { REFUSAL, checkCitations, isRefusal, splitCitations } from "./citations";
+import { REFUSAL, checkCitations, isRefusal, plainWikilinks, splitCitations } from "./citations";
 
 describe("checkCitations", () => {
   it("keeps valid citations and lists them in order of first use", () => {
@@ -103,5 +103,19 @@ describe("splitCitations", () => {
       { type: "text", text: "[[A]] " },
       { type: "cite", n: 1 },
     ]);
+  });
+});
+
+describe("plainWikilinks", () => {
+  it("shows links the way Obsidian displays them", () => {
+    expect(plainWikilinks("the lab ID from [[Sample Receiving]]: CB-2026")).toBe("the lab ID from Sample Receiving: CB-2026");
+    expect(plainWikilinks("see [[Customer FAQ (2023 edition)|the old FAQ]].")).toBe("see the old FAQ.");
+    expect(plainWikilinks("[[Salt Fog Exposure#Duration]]")).toBe("Salt Fog Exposure > Duration");
+    expect(plainWikilinks("![[whiteboard.png]]")).toBe("whiteboard.png");
+  });
+
+  it("leaves citations and other brackets alone", () => {
+    expect(plainWikilinks("72 hours [1][3], pH [6.5]")).toBe("72 hours [1][3], pH [6.5]");
+    expect(plainWikilinks("an unclosed [[link")).toBe("an unclosed [[link");
   });
 });
