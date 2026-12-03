@@ -109,7 +109,7 @@ evals/questions.json ─▶ for each question:
 | File | What it does |
 | --- | --- |
 | `evals/questions.json` | 41 questions about the Sherlock vault: 15 direct, 10 linked (the answer needs a note the first one links to), 8 exact names or terms, 8 the vault can't answer. Each answerable one lists its expected notes, a reference answer and exact quotes as evidence. |
-| `evals/lab-docs/questions.json` | 15 questions about the lab vault: 3 direct, 2 linked, 2 exact, 5 it can't answer, and 3 conflict questions, where a current document and an outdated one disagree. |
+| `evals/lab-docs/questions.json` | 18 questions about the lab vault: 6 direct (3 of them in American spelling, since the documents use British spelling), 2 linked, 2 exact, 5 it can't answer, and 3 conflict questions, where a current document and an outdated one disagree. |
 | `evals/questions.test.ts` | Keeps each vault's set honest as notes change: expected notes exist, quotes match word for word, linked pairs are linked, unanswerable questions stay unanswerable, and each conflict pairs a current note with one marked superseded that really gives a different value. |
 | `src/lib/eval/score.ts` | Pure scoring rules: hit rate in the top 5, linked context, citations, refusals, judge verdicts, and the score table. |
 | `src/lib/eval/judge.ts` | Splits an answer into cited claims, asks the judge model for a verdict per claim and for the whole answer, and parses its JSON. |
