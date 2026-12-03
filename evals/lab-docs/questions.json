@@ -1,5 +1,5 @@
 {
-  "status": "DRAFT for review. Drafted by Claude from the lab-docs vault; edit, replace or remove any question before relying on the scores.",
+  "status": "Reviewed on 2026-12-02 by the project owner: every question approved, edited or replaced. Changes are listed in CHANGELOG.md under 0.9.0.",
   "vault": "lab-docs",
   "categories": {
     "direct": "One note holds the answer.",
@@ -13,57 +13,108 @@
       "id": "D01",
       "category": "direct",
       "question": "What is the light and water spray cycle in the outdoor xenon arc test?",
-      "expected_notes": ["Xenon Arc Exposure"],
+      "expected_notes": [
+        "Xenon Arc Exposure"
+      ],
       "expected_answer": "102 minutes of light only, then 18 minutes of light plus water spray, repeated.",
-      "evidence": [{ "note": "Xenon Arc Exposure", "quote": "18 minutes of light plus water spray" }]
+      "evidence": [
+        {
+          "note": "Xenon Arc Exposure",
+          "quote": "18 minutes of light plus water spray"
+        }
+      ]
     },
     {
       "id": "D02",
       "category": "direct",
       "question": "How are specimens conditioned before exposure?",
-      "expected_notes": ["Specimen Preparation"],
+      "expected_notes": [
+        "Specimen Preparation"
+      ],
       "expected_answer": "For 24 hours at 23 °C and 50 % relative humidity.",
-      "evidence": [{ "note": "Specimen Preparation", "quote": "conditioned for 24 hours at 23 °C and 50 % relative humidity" }]
+      "evidence": [
+        {
+          "note": "Specimen Preparation",
+          "quote": "conditioned for 24 hours at 23 °C and 50 % relative humidity"
+        }
+      ]
     },
     {
       "id": "D03",
       "category": "direct",
       "question": "What eye protection is needed when a UV or xenon chamber is open?",
-      "expected_notes": ["Lab Safety Rules"],
+      "expected_notes": [
+        "Lab Safety Rules"
+      ],
       "expected_answer": "UV-blocking safety glasses.",
-      "evidence": [{ "note": "Lab Safety Rules", "quote": "Wear UV-blocking safety glasses" }]
+      "evidence": [
+        {
+          "note": "Lab Safety Rules",
+          "quote": "Wear UV-blocking safety glasses"
+        }
+      ]
     },
     {
       "id": "L01",
       "category": "linked",
       "question": "In the UV fluorescent test, how often is the irradiance sensor checked against the reference radiometer?",
-      "expected_notes": ["UV Fluorescent Exposure", "Chamber Calibration"],
+      "expected_notes": [
+        "UV Fluorescent Exposure",
+        "Chamber Calibration"
+      ],
       "expected_answer": "Every 500 hours of operation.",
-      "evidence": [{ "note": "Chamber Calibration", "quote": "every 500 hours of operation" }]
+      "evidence": [
+        {
+          "note": "Chamber Calibration",
+          "quote": "every 500 hours of operation"
+        }
+      ]
     },
     {
       "id": "L02",
       "category": "linked",
       "question": "When the xenon arc lamps need changing, how long must a lamp cool before the housing is opened?",
-      "expected_notes": ["Xenon Arc Exposure", "Xenon Lamp Handling"],
+      "expected_notes": [
+        "Xenon Arc Exposure",
+        "Xenon Lamp Handling"
+      ],
       "expected_answer": "At least 30 minutes, after switching off and locking out the power.",
-      "evidence": [{ "note": "Xenon Lamp Handling", "quote": "Let the lamp cool for at least **30 minutes**" }]
+      "evidence": [
+        {
+          "note": "Xenon Lamp Handling",
+          "quote": "Let the lamp cool for at least **30 minutes**"
+        }
+      ]
     },
     {
       "id": "E01",
       "category": "exact",
       "question": "What does procedure CBW-P-110 cover?",
-      "expected_notes": ["Chamber Calibration"],
+      "expected_notes": [
+        "Chamber Calibration"
+      ],
       "expected_answer": "Chamber calibration: how often each chamber's sensors are checked and what to do when a check fails.",
-      "evidence": [{ "note": "Chamber Calibration", "quote": "Procedure CBW-P-110" }]
+      "evidence": [
+        {
+          "note": "Chamber Calibration",
+          "quote": "Procedure CBW-P-110"
+        }
+      ]
     },
     {
       "id": "E02",
       "category": "exact",
       "question": "What is chamber XA-2 used for?",
-      "expected_notes": ["Equipment List"],
+      "expected_notes": [
+        "Equipment List"
+      ],
       "expected_answer": "It is a xenon arc chamber with window glass filters, reserved for car interior trim and furniture.",
-      "evidence": [{ "note": "Equipment List", "quote": "Window glass filters, reserved for car interior trim and furniture" }]
+      "evidence": [
+        {
+          "note": "Equipment List",
+          "quote": "Window glass filters, reserved for car interior trim and furniture"
+        }
+      ]
     },
     {
       "id": "N01",
@@ -71,7 +122,11 @@
       "question": "How much does a 1,000-hour xenon arc test cost?",
       "expected_notes": [],
       "expected_answer": "I don't know based on your notes.",
-      "absent_terms": ["USD", "dollars", "price list"]
+      "absent_terms": [
+        "USD",
+        "dollars",
+        "price list"
+      ]
     },
     {
       "id": "N02",
@@ -79,7 +134,10 @@
       "question": "Does Cinderbrook offer freeze-thaw or thermal cycling tests?",
       "expected_notes": [],
       "expected_answer": "I don't know based on your notes.",
-      "absent_terms": ["freeze-thaw", "thermal cycling"]
+      "absent_terms": [
+        "freeze-thaw",
+        "thermal cycling"
+      ]
     },
     {
       "id": "N03",
@@ -87,27 +145,98 @@
       "question": "What is the maximum specimen thickness the xenon arc chambers accept?",
       "expected_notes": [],
       "expected_answer": "I don't know based on your notes.",
-      "absent_terms": ["thickness", "thick"]
+      "absent_terms": [
+        "thickness",
+        "thick"
+      ]
+    },
+    {
+      "id": "N04",
+      "category": "none",
+      "question": "What gloss angle is used to measure matte surfaces?",
+      "expected_notes": [],
+      "expected_answer": "I don't know based on your notes.",
+      "absent_terms": [
+        "matte",
+        "85"
+      ]
+    },
+    {
+      "id": "N05",
+      "category": "none",
+      "question": "What is the name of the lab director?",
+      "expected_notes": [],
+      "expected_answer": "I don't know based on your notes.",
+      "absent_terms": [
+        "director is",
+        "director named"
+      ]
     },
     {
       "id": "C01",
       "category": "conflict",
       "question": "If a customer doesn't say how long, how long does a salt fog test run?",
-      "expected_notes": ["Salt Fog Exposure", "Customer FAQ (2023 edition)"],
-      "expected_answer": "72 hours (changed from 96 hours in August 2026; the 2023 FAQ's 96 hours is out of date).",
-      "evidence": [{ "note": "Salt Fog Exposure", "quote": "The default duration is **72 hours**" }],
-      "current_terms": ["72"],
-      "stale_terms": ["96"]
+      "expected_notes": [
+        "Salt Fog Exposure",
+        "Customer FAQ (2023 edition)"
+      ],
+      "expected_answer": "72 hours. The superseded 2023 FAQ says 96 hours.",
+      "evidence": [
+        {
+          "note": "Salt Fog Exposure",
+          "quote": "The default duration is **72 hours**"
+        }
+      ],
+      "current_terms": [
+        "72"
+      ],
+      "stale_terms": [
+        "96"
+      ]
     },
     {
       "id": "C02",
       "category": "conflict",
       "question": "How long does the lab keep samples after the report is issued?",
-      "expected_notes": ["Sample Retention and Disposal", "Customer FAQ (2023 edition)"],
-      "expected_answer": "90 days after the final report (it was 60 days before June 2026), then they are disposed of unless the customer asks for them back.",
-      "evidence": [{ "note": "Sample Retention and Disposal", "quote": "kept for **90 days**" }],
-      "current_terms": ["90"],
-      "stale_terms": ["60"]
+      "expected_notes": [
+        "Sample Retention and Disposal",
+        "Customer FAQ (2023 edition)"
+      ],
+      "expected_answer": "90 days after the final report, then they are disposed of unless the customer asks for them back. The superseded 2023 FAQ says 60 days.",
+      "evidence": [
+        {
+          "note": "Sample Retention and Disposal",
+          "quote": "kept for **90 days**"
+        }
+      ],
+      "current_terms": [
+        "90"
+      ],
+      "stale_terms": [
+        "60"
+      ]
+    },
+    {
+      "id": "C03",
+      "category": "conflict",
+      "question": "How soon after the exposure ends do I get my report?",
+      "expected_notes": [
+        "Customer FAQ",
+        "Customer FAQ (2023 edition)"
+      ],
+      "expected_answer": "Within 5 business days of the end of the exposure. The superseded 2023 FAQ says 10 business days.",
+      "evidence": [
+        {
+          "note": "Customer FAQ",
+          "quote": "The PDF report is sent within 5 business days of the end of the exposure."
+        }
+      ],
+      "current_terms": [
+        "5"
+      ],
+      "stale_terms": [
+        "10"
+      ]
     }
   ]
 }

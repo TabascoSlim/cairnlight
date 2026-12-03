@@ -92,7 +92,7 @@ question ─▶ hybrid search (top 8, at most 3 per note) ─▶ + the best pass
 
 **Citation check after streaming.** The answer streams as the model writes it, then is replaced by the checked version. A citation to passage 42 when 9 were sent is removed, and the UI says so.
 
-**Refusal is one exact phrase.** "I don't know based on your notes." is easy for a small model to copy and easy for code (and the eval) to detect.
+**Refusal is one exact phrase, with a fallback.** "I don't know based on your notes." is easy for a small model to copy and easy for code (and the eval) to detect. Small models still refuse in their own words ("Isa Whitney's wife is not mentioned in the passages. I don't know."), so a short answer that cites nothing and says it doesn't know in other words also counts as a refusal. An answer that cites a passage is always an answer, even with "I don't know the rest" in it, and long uncited text stays an uncited answer rather than passing as a refusal.
 
 **Follow-ups are rewritten, not remembered.** Search matches one question at a time, so a follow-up like "you are wrong" finds random passages and gets a confident, cited, irrelevant answer. When the Ask page sends the last two turns, the model first rewrites the follow-up into a standalone question ("Is the sample ID format YYYY-CB-NNNNN?"); search, passages, the answer prompt and the citation check all run on the rewrite, unchanged. The page shows the rewrite, so a wrong reading is visible instead of silent. If the rewrite fails or comes back unusable, the question is used as asked. The eval runs single questions, so it doesn't measure this yet.
 
@@ -108,8 +108,8 @@ evals/questions.json ─▶ for each question:
 
 | File | What it does |
 | --- | --- |
-| `evals/questions.json` | 40 questions about the Sherlock vault: 15 direct, 10 linked (the answer needs a note the first one links to), 8 exact names or terms, 7 the vault can't answer. Each answerable one lists its expected notes, a reference answer and exact quotes as evidence. |
-| `evals/lab-docs/questions.json` | 12 questions about the lab vault: 3 direct, 2 linked, 2 exact, 3 it can't answer, and 2 conflict questions, where a current document and an outdated one disagree. |
+| `evals/questions.json` | 41 questions about the Sherlock vault: 15 direct, 10 linked (the answer needs a note the first one links to), 8 exact names or terms, 8 the vault can't answer. Each answerable one lists its expected notes, a reference answer and exact quotes as evidence. |
+| `evals/lab-docs/questions.json` | 15 questions about the lab vault: 3 direct, 2 linked, 2 exact, 5 it can't answer, and 3 conflict questions, where a current document and an outdated one disagree. |
 | `evals/questions.test.ts` | Keeps each vault's set honest as notes change: expected notes exist, quotes match word for word, linked pairs are linked, unanswerable questions stay unanswerable, and each conflict pairs a current note with one marked superseded that really gives a different value. |
 | `src/lib/eval/score.ts` | Pure scoring rules: hit rate in the top 5, linked context, citations, refusals, judge verdicts, and the score table. |
 | `src/lib/eval/judge.ts` | Splits an answer into cited claims, asks the judge model for a verdict per claim and for the whole answer, and parses its JSON. |
@@ -119,11 +119,13 @@ evals/questions.json ─▶ for each question:
 | `src/app/evals/page.tsx` | The `/evals` page: score table with changes, a chart of full runs, all runs, and every question with its search results, context, answer and verdict. |
 | `scripts/eval.ts` | `npm run eval`, with `--no-judge`, `--only=D01,L03` and `--label=...`. |
 
-**What each score means.** Retrieval hit rate: the question's main note is among the top 5 search results, measured for each search mode, so the benefit of hybrid search is a number, not a claim. Linked context: both notes of a linked question reach the model. Citations: every [n] points at a passage that was sent, and at least one points at an expected note. Groundedness: the judge's share of cited claims supported by the passages they cite ("partial" counts half). Correctness: the judge's grade against the reference answer. Honest "I don't know": refusals on unanswerable questions. False refusals: refusals on answerable ones, so a model can't score well by refusing everything. Conflicts: the answer gives the current value (say "72"); naming the outdated one too is fine, giving only the outdated one is counted separately, and a refusal is a miss.
+**What each score means.** Retrieval hit rate: the question's main note is among the top 5 search results, measured for each search mode, so the benefit of hybrid search is a number, not a claim. Linked context: both notes of a linked question reach the model. Citations: every [n] points at a passage that was sent, and at least one points at an expected note. Groundedness: the judge's share of cited claims supported by the passages they cite ("partial" counts half). Correctness: the judge's grade against the reference answer. Honest "I don't know": refusals on unanswerable questions. False refusals: refusals on answerable ones, so a model can't score well by refusing everything. Conflicts: the answer gives the current value (say "72"); naming the outdated one too is fine, giving only the outdated one is counted separately, and a refusal is a miss. Speed: the typical (median) and slowest time from question to finished answer, so a change that makes answers better but much slower shows up.
 
 **Code where code can decide, a judge only where it can't.** Retrieval, citations and refusals are exact checks. Only "is this claim supported by this passage" and "does this answer match the reference" need a model. The judge sees just the claim and the passages it cites, follows a fixed rubric, and must answer in JSON; one unreadable reply is retried, a second is recorded as unjudged rather than guessed.
 
 **Grounded is not the same as current.** An outdated document is still "in the notes", so groundedness alone would pass an answer built on it. Conflict questions measure that failure on its own. The prompt has no rule about disagreeing passages yet, on purpose: the first lab run is the baseline that such a rule will be measured against.
+
+**The question sets were reviewed by hand.** Before 0.9.0 they were drafts. Each question was approved, edited or replaced by the project owner, and the test that guards the set caught one proposed replacement that the notes could in fact answer. Questions that fail for real reasons (two answerable questions the model refuses, two partly right answers) were kept: cutting them would only raise the score.
 
 **Scores compare only within one vault and question set.** Each run records its vault and a hash of its question file; `npm run eval` and the `/evals` page warn when the previous run used different questions.
 
@@ -229,9 +231,11 @@ For the same reason, the browser's own jump to `#L20` fires before the note has 
 
 The local model sometimes writes "[1] states that…" instead of citing at the end of a sentence, and gives thinner answers than Claude.
 
-The local judge is harsher than it should be. In a hand check of its lowest verdicts, two correct answers were graded wrong (the Red-Headed League's pay, the fate of the *Lone Star*), so groundedness and correctness are likely understated. A stronger judge model (`JUDGE_PROVIDER=anthropic`) should fix this once an API key is set.
+The local judge is harsher than it should be. In a hand check of its lowest verdicts, two correct answers were graded wrong (the Red-Headed League's pay, the fate of the *Lone Star*), so groundedness and correctness are likely understated. A stronger judge model (`JUDGE_PROVIDER=anthropic`) should fix this once an API key is set. In v0.9 it graded the Lone Star answer (E08) "wrong" and called its claim unsupported, though the passage says it almost word for word; v0.5 graded the identical answer, from the identical passages, "correct". Its verdicts on single questions can't be trusted, only its totals, roughly.
 
-Refusals are scored by the exact phrase. "Isa Whitney's wife is not mentioned in the passages. I don't know." is honest but counts as an answer, which keeps the score strict and easy to check.
+Refusals in other wording are recognised by a short list of phrases ("not mentioned", "the passages don't say", "I don't know"). A refusal worded some other way still counts as an answer. Runs before 0.9.0 used the exact phrase only, so their refusal scores are slightly stricter.
+
+Speed depends on the machine's load. The same questions took a typical 11 s while the dev server and a browser were busy, and 3.7 s on a quiet machine. Compare speed only between runs made under the same conditions.
 
 Each eval run is one sample: the model runs at a low but non-zero temperature, so a question can flip between runs. Small changes (one or two questions) are within that noise.
 

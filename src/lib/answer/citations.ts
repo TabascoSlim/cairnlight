@@ -48,7 +48,7 @@ export function checkCitations(answer: string, sourceCount: number): CitationChe
     })
     .trim();
 
-  const refused = isRefusal(text);
+  const refused = isRefusal(text) || (cited.length === 0 && refusesInOwnWords(text));
   return { text, cited, invalid, refused, uncited: !refused && cited.length === 0 };
 }
 
@@ -69,6 +69,31 @@ function expandGroup(group: string): number[] {
 export function isRefusal(answer: string): boolean {
   const normalised = answer.trim().toLowerCase().replace(/[’‘]/g, "'");
   return normalised.startsWith(REFUSAL.toLowerCase().replace(/\.$/, ""));
+}
+
+// "I don't know", "is not mentioned in the passages", "the notes don't say",
+// "there is no information about"... Small models often refuse honestly but
+// not in the exact words they were given.
+const OWN_WORDS_RE = new RegExp(
+  [
+    String.raw`\bi (?:don't|do not) know\b`,
+    String.raw`\b(?:is|are|was|were) not (?:mentioned|stated|given|provided|included|specified|named|found|described)\b`,
+    String.raw`\b(?:the )?(?:provided )?(?:passages|notes|text) (?:don't|do not|does not|doesn't) (?:say|mention|contain|state|include|specify|name|give|provide)\b`,
+    String.raw`\bno (?:information|mention|details?)\b`,
+    String.raw`\b(?:cannot|can't|unable to) (?:answer|find|determine|tell)\b`,
+  ].join("|"),
+);
+/** Refusals longer than this are more likely an answer with a caveat than a refusal. */
+const MAX_OWN_WORDS_REFUSAL = 280;
+
+/**
+ * True for a short answer that says it doesn't know without using the exact
+ * phrase. Only applied to answers with no valid citations: an answer that
+ * cites a passage and then says "I don't know the rest" is still an answer.
+ */
+export function refusesInOwnWords(answer: string): boolean {
+  const text = answer.trim().toLowerCase().replace(/[’‘]/g, "'");
+  return text.length > 0 && text.length <= MAX_OWN_WORDS_REFUSAL && OWN_WORDS_RE.test(text);
 }
 
 export type AnswerPart = { type: "text"; text: string } | { type: "cite"; n: number };

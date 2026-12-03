@@ -18,6 +18,8 @@
 // - Conflicts: for "conflict" questions, where a current note and an outdated
 //   note disagree, the answer gives the current value. Naming the outdated
 //   value too is fine; giving only the outdated one is the failure to watch.
+// - Speed: the typical (median) and slowest time from question to finished
+//   answer, over every question that got an answer or a refusal.
 
 export type Category = "direct" | "linked" | "exact" | "none" | "conflict";
 export type ClaimVerdict = "supported" | "partial" | "unsupported";
@@ -73,6 +75,36 @@ export interface Summary {
   refusals: { honest: Rate; false: Rate };
   /** Missing from runs saved before conflict questions existed. */
   conflicts?: { current: Rate; staleOnly: Rate };
+  /** Milliseconds. Older saved runs get it from their results when loaded. */
+  speed?: Speed | null;
+}
+
+export interface Speed {
+  median: number;
+  slowest: number;
+  answers: number;
+}
+
+/** Typical and slowest answer time; null when nothing was answered. */
+export function speedOf(results: QuestionResult[]): Speed | null {
+  const ms = results.flatMap((r) => (r.answer ? [r.answer.ms] : [])).sort((a, b) => a - b);
+  if (ms.length === 0) return null;
+  const mid = ms.length >> 1;
+  const median = ms.length % 2 ? ms[mid] : (ms[mid - 1] + ms[mid]) / 2;
+  return { median, slowest: ms.at(-1)!, answers: ms.length };
+}
+
+const secs = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
+
+/** "typical 14.2 s, slowest 31.6 s", with the change in the typical time when there's an earlier run. */
+export function formatSpeed(now: Speed | null | undefined, before?: Speed | null): string {
+  if (!now) return "–";
+  let text = `typical ${secs(now.median)}, slowest ${secs(now.slowest)}`;
+  if (before) {
+    const d = (now.median - before.median) / 1000;
+    text += ` (typical ${Math.abs(d) < 0.05 ? "±0.0" : `${d > 0 ? "+" : "−"}${Math.abs(d).toFixed(1)}`} s)`;
+  }
+  return text;
 }
 
 export const TOP_K = 5;
@@ -163,6 +195,7 @@ export function scoreRun(results: QuestionResult[]): Summary {
       current: rate(answeredOrRefused(inCategory("conflict")), (r) => conflictOf(r) === "current"),
       staleOnly: rate(answeredOrRefused(inCategory("conflict")), (r) => conflictOf(r) === "stale-only"),
     },
+    speed: speedOf(results),
   };
 }
 
@@ -287,6 +320,7 @@ export function formatSummary(current: Summary, previous?: Summary): string {
     if (d !== null) line = `${line.padEnd(width + 28)}${d === 0 ? "±0" : `${d > 0 ? "+" : "−"}${Math.abs(d)} pts`}`;
     return line.trimEnd();
   });
+  lines.push("", `Speed (question to finished answer): ${formatSpeed(current.speed, previous?.speed)}`);
   const tail = current.errors ? [`\n${current.errors} question(s) failed to answer; see the run's results.`] : [];
   return [...lines, ...tail].join("\n");
 }

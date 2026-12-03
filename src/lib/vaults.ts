@@ -13,6 +13,11 @@ export interface Vault {
   questions: string;
   /** Where this vault's eval runs are saved, relative to the project root. */
   runsDir: string;
+  /**
+   * Starter questions on the Ask page. The last one is deliberately not
+   * answered by the notes, to show the app saying "I don't know".
+   */
+  examples: readonly string[];
 }
 
 export const VAULTS: readonly Vault[] = [
@@ -23,6 +28,12 @@ export const VAULTS: readonly Vault[] = [
     database: "cairnlight",
     questions: "evals/questions.json",
     runsDir: "evals/runs",
+    examples: [
+      "How did Grimesby Roylott die?",
+      "Who did Irene Adler marry, and who was the witness?",
+      "Why did the Red-Headed League pay Jabez Wilson?",
+      "What is Sherlock Holmes's favourite food?",
+    ],
   },
   {
     id: "lab-docs",
@@ -31,6 +42,12 @@ export const VAULTS: readonly Vault[] = [
     database: "cairnlight_lab_docs",
     questions: "evals/lab-docs/questions.json",
     runsDir: "evals/runs/lab-docs",
+    examples: [
+      "What is the default salt fog test duration?",
+      "How often is the xenon arc chamber calibrated?",
+      "What should I wear when changing a xenon lamp?",
+      "How much does a salt fog test cost?",
+    ],
   },
 ];
 

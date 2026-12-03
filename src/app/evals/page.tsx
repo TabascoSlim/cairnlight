@@ -2,10 +2,11 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { ScoreChart } from "@/components/ScoreChart";
 import { currentVault } from "@/lib/current-vault";
-import { evalPaths, listRuns, loadRun, previousFullRun, questionsById, type RunEntry } from "@/lib/eval/history";
+import { evalPaths, listRuns, loadRun, previousFullRun, questionSetWarning, questionsById, type RunEntry } from "@/lib/eval/history";
 import type { EvalQuestion } from "@/lib/eval/run";
 import {
   TOP_K,
+  formatSpeed,
   hitAtK,
   outcomeOf,
   pointsChange,
@@ -127,6 +128,8 @@ function RunHeader({ report, previous }: { report: RunReport; previous: RunEntry
         <dd>
           {meta.questionCount} · took {minutes < 1 ? "under a minute" : `${minutes} min`}
         </dd>
+        <dt>Speed</dt>
+        <dd>{formatSpeed(report.summary.speed, previous?.summary.speed)}</dd>
         <dt>Compared with</dt>
         <dd>
           {previous ? (
@@ -136,9 +139,9 @@ function RunHeader({ report, previous }: { report: RunReport; previous: RunEntry
           ) : (
             "nothing (no earlier full run)"
           )}
-          {previous && meta.questionSet && previous.meta.questionSet && previous.meta.questionSet !== meta.questionSet && (
+          {previous && questionSetWarning(meta.questionSet, previous.meta.questionSet) && (
             <p className="mt-1 text-amber-700 dark:text-amber-400">
-              The questions changed between these runs, so the changes mix system and question edits.
+              {questionSetWarning(meta.questionSet, previous.meta.questionSet)}
             </p>
           )}
         </dd>
@@ -210,11 +213,12 @@ function History({ runs, selected }: { runs: RunEntry[]; selected: string }) {
     ["refusals.false", "False refusals"],
     ["conflicts.current", "Conflicts"],
   ] as const;
+  const typical = (run: RunEntry) => (run.summary.speed ? `${(run.summary.speed.median / 1000).toFixed(1)} s` : "–");
   return (
     <section className="mt-12">
       <h2 className="text-lg font-semibold tracking-tight">All runs</h2>
       <div className="mt-3 overflow-x-auto">
-        <table className="w-full min-w-[44rem] text-sm">
+        <table className="w-full min-w-[50rem] text-sm">
           <thead className="text-left text-xs text-zinc-500">
             <tr className="border-b border-zinc-200 dark:border-zinc-800">
               <th className="py-2 font-normal">Run</th>
@@ -224,6 +228,7 @@ function History({ runs, selected }: { runs: RunEntry[]; selected: string }) {
                   {label}
                 </th>
               ))}
+              <th className="py-2 text-right font-normal">Typical answer</th>
             </tr>
           </thead>
           <tbody>
@@ -248,6 +253,7 @@ function History({ runs, selected }: { runs: RunEntry[]; selected: string }) {
                     {value(run, key)}
                   </td>
                 ))}
+                <td className="py-1.5 text-right align-top font-mono tabular-nums">{typical(run)}</td>
               </tr>
             ))}
           </tbody>

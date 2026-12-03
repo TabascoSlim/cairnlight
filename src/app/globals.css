@@ -24,3 +24,38 @@ body {
   color: var(--foreground);
   font-family: var(--font-sans), system-ui, sans-serif;
 }
+
+/*
+ * Ask page "Try" questions: while the vault switch is loading, the old
+ * questions fade out; the new vault's questions then fade in one by one.
+ * `backwards` (not `both`) so that after the fade-in the fade-out rule
+ * below can take over again.
+ */
+@keyframes try-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+.try-list {
+  transition: opacity 200ms ease-out;
+}
+
+html[data-vault-switching] .try-list {
+  opacity: 0;
+}
+
+.try-chip {
+  animation: try-in 400ms ease-out backwards;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .try-list {
+    transition: none;
+  }
+  .try-chip {
+    animation: none;
+  }
+}

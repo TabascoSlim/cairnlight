@@ -1,5 +1,5 @@
 {
-  "status": "DRAFT for review. Drafted by Claude from the sample vault; edit, replace or remove any question before the first eval run.",
+  "status": "Reviewed on 2026-12-02 by the project owner: every question approved, edited or replaced. Changes are listed in CHANGELOG.md under 0.9.0.",
   "vault": "sample-vault",
   "categories": {
     "direct": "One note holds the answer.",
@@ -482,7 +482,7 @@
       "expected_notes": [
         "The Adventure of the Engineer's Thumb"
       ],
-      "expected_answer": "A valuable clay that the press supposedly compressed; it was a cover story.",
+      "expected_answer": "A valuable clay, which he said the press compressed.",
       "evidence": [
         {
           "note": "The Adventure of the Engineer's Thumb",
@@ -585,12 +585,13 @@
     {
       "id": "N02",
       "category": "none",
-      "question": "What was the name of the princess the King of Bohemia was engaged to?",
+      "question": "What was the name of the barmaid James McCarthy secretly married?",
       "expected_notes": [],
       "expected_answer": "I don't know based on your notes.",
       "absent_terms": [
-        "Clotilde",
-        "Lothman"
+        "barmaid named",
+        "barmaid called",
+        "barmaid's name"
       ]
     },
     {
@@ -648,6 +649,16 @@
         "Diogenes",
         "auditor",
         "civil servant"
+      ]
+    },
+    {
+      "id": "N08",
+      "category": "none",
+      "question": "Who is Professor Moriarty?",
+      "expected_notes": [],
+      "expected_answer": "I don't know based on your notes.",
+      "absent_terms": [
+        "Moriarty"
       ]
     }
   ]

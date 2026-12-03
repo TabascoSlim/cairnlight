@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { REFUSAL, checkCitations, isRefusal, plainWikilinks, splitCitations } from "./citations";
+import { REFUSAL, checkCitations, isRefusal, plainWikilinks, refusesInOwnWords, splitCitations } from "./citations";
 
 describe("checkCitations", () => {
   it("keeps valid citations and lists them in order of first use", () => {
@@ -117,5 +117,38 @@ describe("plainWikilinks", () => {
   it("leaves citations and other brackets alone", () => {
     expect(plainWikilinks("72 hours [1][3], pH [6.5]")).toBe("72 hours [1][3], pH [6.5]");
     expect(plainWikilinks("an unclosed [[link")).toBe("an unclosed [[link");
+  });
+});
+
+describe("refusals in the model's own words", () => {
+  it("counts a short, uncited 'I don't know' in other wording as a refusal", () => {
+    // N05 in the v0.5.0 eval: honest, but not the exact phrase.
+    const n05 = checkCitations("Isa Whitney's wife is not mentioned in the passages. I don't know.", 8);
+    expect(n05).toMatchObject({ refused: true, uncited: false });
+    for (const text of [
+      "The passages do not mention the lab director's name.",
+      "There is no information about accreditation in the notes.",
+      "I cannot answer that from the provided passages.",
+      "I do not know.",
+    ]) {
+      expect(refusesInOwnWords(text), text).toBe(true);
+    }
+  });
+
+  it("keeps an answer that cites a passage, even with an 'I don't know' in it", () => {
+    const partial = checkCitations("The King was engaged to a Scandinavian princess [2]. Her name is not given.", 8);
+    expect(partial).toMatchObject({ refused: false, cited: [2] });
+  });
+
+  it("keeps long uncited text as an uncited answer, not a refusal", () => {
+    const long =
+      "Professor Moriarty is a criminal mastermind and Holmes's greatest enemy, a mathematics professor who runs a vast network of crime across London. " +
+      "He appears in The Final Problem, where he and Holmes struggle at the Reichenbach Falls. There is no mention of him in these notes, but he is well known.";
+    expect(checkCitations(long, 8)).toMatchObject({ refused: false, uncited: true });
+  });
+
+  it("doesn't mistake ordinary answers for refusals", () => {
+    expect(refusesInOwnWords("Three beryls were missing.")).toBe(false);
+    expect(refusesInOwnWords("")).toBe(false);
   });
 });

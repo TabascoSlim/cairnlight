@@ -28,18 +28,22 @@ How it works and why it's built this way: [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Eval scores
 
-`npm run eval` runs 40 questions about the Sherlock vault through search, the answer pipeline and a judge model. Latest run, v0.5.0, with Llama 3.1 8B answering and judging locally:
+`npm run eval` runs a fixed question set through search, the answer pipeline and a judge model: 41 questions for the Sherlock vault and 15 for the lab vault, each reviewed by hand. Latest runs, v0.9.0, with Llama 3.1 8B answering and judging locally on a MacBook:
 
-| Score | Result |
-| --- | --- |
-| Retrieval hit rate (right note in the top 5) | 91% (30/33) |
-| &nbsp;&nbsp;keyword only / meaning only | 91% / 85% |
-| Linked questions: both notes reach the model | 90% (9/10) |
-| Citations point at passages that were sent | 100% (33/33) |
-| Groundedness (cited claims supported by their passage) | 88% |
-| Answer correctness (judge vs reference answer) | 94% |
-| Honest "I don't know" on unanswerable questions | 71% (5/7) |
-| False refusals on answerable questions (lower is better) | 6% (2/33) |
+| Score | Sherlock | Lab docs |
+| --- | --- | --- |
+| Retrieval hit rate (right note in the top 5) | 91% (30/33) | 100% (10/10) |
+| &nbsp;&nbsp;keyword only / meaning only | 91% / 85% | 100% / 100% |
+| Linked questions: both notes reach the model | 90% (9/10) | 100% (2/2) |
+| Citations point at passages that were sent | 100% (31/31) | 100% (10/10) |
+| Groundedness (cited claims supported by their passage) | 88% | 95% |
+| Answer correctness (judge vs reference answer) | 90% | 95% |
+| Honest "I don't know" on unanswerable questions | 100% (8/8) | 100% (5/5) |
+| False refusals on answerable questions (lower is better) | 6% (2/33) | 0% (0/10) |
+| Outdated document: answer gives the current value | – | 100% (3/3) |
+| Speed: typical / slowest answer | 3.7 s / 12.3 s | 2.9 s / 12.0 s |
+
+**How to read these.** Each set was run twice on the same questions, and the scores matched within one claim, so they aren't one lucky run. Scores only compare within a vault and its question set: the lab set is smaller and easier, not proof the lab vault works better. The lab vault includes a deliberately outdated customer FAQ; on one of the three conflict questions the model gave both the old and the new value without saying which is current, which a prompt rule for disagreeing documents should fix. The local judge is the weakest part: it graded the same Lone Star answer, from the same passages, correct in v0.5 and wrong in v0.9, though the note says it almost word for word. Speed depends on what else the machine is doing (the same questions took 11 s each while the dev server and a browser were busy), so only compare runs made under the same conditions.
 
 **One change, measured.** The first run refused three answerable linked questions. In each, one long note filled most of the passages sent to the model, and the link step followed the wrong link. Capping each note at three passages and choosing the linked passage closest to the question raised linked context from 80% to 90%, cut false refusals from 3 to 2, and lifted correctness from 92% to 94%. Both runs are in [evals/runs/](evals/runs/).
 
@@ -59,10 +63,10 @@ Each version adds one capability. See [CHANGELOG.md](CHANGELOG.md) for what each
 | 0.6 | Done | Read-only MCP server for Claude Desktop |
 | 0.7 | Done | `/evals` page: scores over time, per-question drill-down |
 | 0.8 | Done | Continuous integration: every push runs the tests against Postgres; README screenshots |
-| 0.9 | Next | Reviewed question set, a fresh eval run with a stronger judge, demo video |
-| 1.0 | | Complete: everything above, documented end to end |
+| 0.9 | Done | Second vault with an outdated document, follow-up questions, reviewed question sets, speed in every run |
+| 1.0 | Next | How the work was split, documentation end to end, a demo video |
 
-Later: search text inside images (screenshots, photos of handwriting) with OCR, highlighting the matched words on the image.
+Later: a stronger judge model (Claude, with an API key), a prompt rule for documents that disagree, measured against the lab baseline, and search text inside images (screenshots, photos of handwriting) with OCR, highlighting the matched words on the image.
 
 ## Use it from Claude Desktop (MCP)
 

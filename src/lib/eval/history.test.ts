@@ -2,7 +2,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { listRuns, loadRun, previousFullRun, questionsById } from "./history";
+import { listRuns, loadRun, previousFullRun, questionSetWarning, questionsById } from "./history";
 import { scoreRun } from "./score";
 import { reportFileName, type RunReport } from "./store";
 
@@ -76,5 +76,16 @@ describe("eval history", () => {
     const qs = await questionsById(path.resolve("evals/questions.json"));
     expect(qs.get("D01")?.expected_answer).toBeTruthy();
     expect((await questionsById(path.join(dir, "missing.json"))).size).toBe(0);
+  });
+});
+
+describe("questionSetWarning", () => {
+  it("is quiet only when both runs recorded the same questions", () => {
+    expect(questionSetWarning("abc123", "abc123")).toBeNull();
+    expect(questionSetWarning("abc123", "def456")).toMatch(/questions changed/);
+  });
+
+  it("warns when the earlier run didn't record its questions", () => {
+    expect(questionSetWarning("abc123", undefined)).toMatch(/didn't record its questions/);
   });
 });

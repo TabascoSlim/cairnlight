@@ -9,7 +9,7 @@ import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import type { QuestionSet, EvalQuestion } from "./run";
 import type { RunMeta, RunReport } from "./store";
-import type { Summary } from "./score";
+import { speedOf, type Summary } from "./score";
 
 import { DEFAULT_VAULT, type Vault } from "../vaults";
 
@@ -43,7 +43,10 @@ function isReport(x: unknown): x is RunReport {
 async function readReport(dir: string, name: string): Promise<RunReport | null> {
   try {
     const parsed: unknown = JSON.parse(await readFile(path.join(dir, name), "utf8"));
-    return isReport(parsed) ? parsed : null;
+    if (!isReport(parsed)) return null;
+    // Runs saved before speed was scored: work it out from their results.
+    if (parsed.summary.speed === undefined) parsed.summary.speed = speedOf(parsed.results);
+    return parsed;
   } catch {
     return null;
   }
@@ -71,6 +74,17 @@ export function previousFullRun(runs: RunEntry[], id: string): RunEntry | null {
   const i = runs.findIndex((r) => r.id === id);
   if (i === -1) return null;
   return runs.slice(i + 1).find((r) => !r.meta.partial) ?? null;
+}
+
+/**
+ * A warning when two runs may not have used the same questions, so their
+ * score changes mix system changes with question edits. Runs saved before
+ * question sets were recorded count as unknown, not as the same.
+ */
+export function questionSetWarning(current: string | undefined, previous: string | undefined): string | null {
+  if (current && previous && current === previous) return null;
+  if (current && previous) return "The questions changed between these runs, so the changes mix system and question edits.";
+  return "The earlier run didn't record its questions, so they may differ and the changes may mix system and question edits.";
 }
 
 /** The question set by id, for reference answers. Empty if the file is missing. */

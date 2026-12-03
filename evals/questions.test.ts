@@ -11,8 +11,8 @@ import type { EvalQuestion } from "@/lib/eval/run";
 
 /** The planned mix per vault: direct, linked, exact, none, conflict. */
 const MIX: Record<string, [number, number, number, number, number]> = {
-  sherlock: [15, 10, 8, 7, 0],
-  "lab-docs": [3, 2, 2, 3, 2],
+  sherlock: [15, 10, 8, 8, 0],
+  "lab-docs": [3, 2, 2, 5, 3],
 };
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

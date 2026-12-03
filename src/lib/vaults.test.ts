@@ -14,6 +14,12 @@ describe("vaults", () => {
     }
   });
 
+  it("each vault has its own starter questions for the Ask page", () => {
+    const all = VAULTS.flatMap((v) => v.examples);
+    for (const v of VAULTS) expect(v.examples.length, v.id).toBeGreaterThan(0);
+    expect(new Set(all).size).toBe(all.length);
+  });
+
   it("falls back to the default vault for unknown ids", () => {
     expect(vaultById("lab-docs").id).toBe("lab-docs");
     expect(vaultById("nope")).toBe(DEFAULT_VAULT);

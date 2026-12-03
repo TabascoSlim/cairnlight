@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   conflictOf,
   contextRecall,
+  formatSpeed,
   formatSummary,
   hitAtK,
   outcomeOf,
@@ -9,6 +10,7 @@ import {
   problemsOf,
   scoreRows,
   scoreRun,
+  speedOf,
   verdictOf,
   type QuestionResult,
 } from "./score";
@@ -239,5 +241,33 @@ describe("scoreRows and pointsChange", () => {
     expect(pointsChange(0.5, 0.5)).toBe(0);
     expect(pointsChange(0.5, null)).toBeNull();
     expect(pointsChange(null, 0.5)).toBeNull();
+  });
+});
+
+describe("speed", () => {
+  const timed = (id: string, ms?: number) =>
+    base({ id, answer: ms === undefined ? undefined : { text: "x [1]", cited: [1], invalid: [], refused: false, uncited: false, citedTitles: ["A"], ms } });
+
+  it("takes the median and the slowest answer, skipping questions with no answer", () => {
+    expect(speedOf([timed("a", 3000), timed("b", 1000), timed("c", 9000), timed("d")])).toEqual({
+      median: 3000,
+      slowest: 9000,
+      answers: 3,
+    });
+    expect(speedOf([timed("a", 1000), timed("b", 2000)])?.median).toBe(1500);
+    expect(speedOf([timed("a")])).toBeNull();
+  });
+
+  it("is part of the run summary and the printed table", () => {
+    const s = scoreRun([timed("a", 12_000), timed("b", 14_000)]);
+    expect(s.speed).toEqual({ median: 13_000, slowest: 14_000, answers: 2 });
+    expect(formatSummary(s)).toContain("Speed (question to finished answer): typical 13.0 s, slowest 14.0 s");
+  });
+
+  it("shows the change in typical time against an earlier run", () => {
+    const now = { median: 12_000, slowest: 20_000, answers: 9 };
+    expect(formatSpeed(now, { median: 14_100, slowest: 30_000, answers: 9 })).toBe("typical 12.0 s, slowest 20.0 s (typical −2.1 s)");
+    expect(formatSpeed(now, now)).toContain("(typical ±0.0 s)");
+    expect(formatSpeed(null)).toBe("–");
   });
 });

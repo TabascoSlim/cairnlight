@@ -25,6 +25,7 @@ import {
   type Outcome,
   type QuestionResult,
 } from "../src/lib/eval/score";
+import { questionSetWarning } from "../src/lib/eval/history";
 import { latestFullRun, saveRunToDb, saveRunToFile, type RunReport } from "../src/lib/eval/store";
 import { vaultFromArgs } from "./vault-arg";
 
@@ -133,9 +134,8 @@ async function main() {
   console.log("");
   console.log(formatSummary(summary, previous?.summary));
   if (previous) console.log(`\nChanges are against the run of ${previous.meta.startedAt.slice(0, 16)} (v${previous.meta.version}).`);
-  if (previous?.meta.questionSet && previous.meta.questionSet !== questionSet) {
-    console.log("Note: the question set has changed since that run, so the changes mix system and question edits.");
-  }
+  const warning = previous && questionSetWarning(questionSet, previous.meta.questionSet);
+  if (warning) console.log(`Note: ${warning}`);
 
   const id = await saveRunToDb(pool, report);
   const file = await saveRunToFile(runsDir, report);

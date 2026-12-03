@@ -28,14 +28,8 @@ interface NoteJson {
   content: string;
 }
 
-const EXAMPLES = [
-  "How did Grimesby Roylott die?",
-  "Who did Irene Adler marry, and who was the witness?",
-  "Why did the Red-Headed League pay Jabez Wilson?",
-  "What is Sherlock Holmes's favourite food?",
-];
-
-export function Ask() {
+/** `examples` are the selected vault's starter questions. */
+export function Ask({ examples }: { examples: readonly string[] }) {
   const [turns, setTurns] = useState<Turn[]>([]);
   const [question, setQuestion] = useState("");
   const [open, setOpen] = useState<Passage | null>(null);
@@ -116,12 +110,12 @@ export function Ask() {
           Answers come only from your notes, and every claim cites the passage it came from.
         </p>
 
-        {turns.length === 0 && (
-          <div className="mt-8">
+        {turns.length === 0 && examples.length > 0 && (
+          <div className="try-list mt-8">
             <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500">Try</p>
             <ul className="mt-2 flex flex-wrap gap-2">
-              {EXAMPLES.map((ex) => (
-                <li key={ex}>
+              {examples.map((ex, i) => (
+                <li key={ex} className="try-chip" style={{ "--i": i } as React.CSSProperties}>
                   <button
                     onClick={() => ask(ex)}
                     className="rounded-full border border-zinc-300 px-3 py-1.5 text-left text-sm hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-900"

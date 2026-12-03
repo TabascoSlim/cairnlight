@@ -18,7 +18,7 @@ Procedure CBW-P-103. Exposes metal parts and coated metal to a continuous fog of
 
 ## Duration
 
-The default duration is **72 hours** when the customer does not specify one. Customers can order any length in 24-hour steps. This default was changed from 96 hours in the August 2026 revision, to match what most customers were already ordering.
+The default duration is **72 hours** when the customer does not specify one. Customers can order any length in 24-hour steps.
 
 ## Running the test
 
