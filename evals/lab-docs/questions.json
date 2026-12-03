@@ -1,5 +1,5 @@
 {
-  "status": "Reviewed on 2026-12-02 by the project owner: every question approved, edited or replaced. Changes are listed in CHANGELOG.md under 0.9.0.",
+  "status": "Reviewed on 2026-12-02 by the project owner: every question approved, edited or replaced. Changes are listed in CHANGELOG.md under 0.9.0. D04-D06 added on 2026-12-03: direct questions in American spelling (color, liters), because the documents use British spelling and keyword search treats the two as different words.",
   "vault": "lab-docs",
   "categories": {
     "direct": "One note holds the answer.",
@@ -51,6 +51,51 @@
         {
           "note": "Lab Safety Rules",
           "quote": "Wear UV-blocking safety glasses"
+        }
+      ]
+    },
+    {
+      "id": "D04",
+      "category": "direct",
+      "question": "How is color measured on a specimen?",
+      "expected_notes": [
+        "Colour and Gloss Measurement"
+      ],
+      "expected_answer": "With a spectrophotometer, read in three spots per specimen and averaged.",
+      "evidence": [
+        {
+          "note": "Colour and Gloss Measurement",
+          "quote": "Colour is read with a spectrophotometer in three spots per specimen and averaged"
+        }
+      ]
+    },
+    {
+      "id": "D05",
+      "category": "direct",
+      "question": "What color change will most people notice?",
+      "expected_notes": [
+        "Colour and Gloss Measurement"
+      ],
+      "expected_answer": "A ΔE (delta E) above 3.",
+      "evidence": [
+        {
+          "note": "Colour and Gloss Measurement",
+          "quote": "above 3 most people notice it"
+        }
+      ]
+    },
+    {
+      "id": "D06",
+      "category": "direct",
+      "question": "How many liters does the salt fog cabinet hold?",
+      "expected_notes": [
+        "Equipment List"
+      ],
+      "expected_answer": "1,000 liters (the SF-1 cabinet).",
+      "evidence": [
+        {
+          "note": "Equipment List",
+          "quote": "1,000-litre cabinet"
         }
       ]
     },

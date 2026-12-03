@@ -18,7 +18,7 @@ Search is hybrid: Postgres full-text search for exact names and terms, plus mean
 
 Ask a question at `/ask` and get a streamed answer where every claim cites a passage as [1], [2]. Clicking a citation opens that note in a side panel with the passage highlighted. Follow-ups work too: "is it not 96 hours?" is rewritten into a full question using the previous turn, and the page shows what was searched. Citations to passages that weren't sent are stripped before you see them, and when the notes don't hold the answer, it says "I don't know based on your notes." instead of guessing. Answers come from a local model through [Ollama](https://ollama.com) by default, so nothing leaves your machine. Set an Anthropic API key to use Claude instead.
 
-On the 57-note sample vault: 400 links resolved (2 point at notes that don't exist yet), 185 passages, all embedded in about 4 seconds, 341 tests passing.
+On the 57-note sample vault: 400 links resolved (2 point at notes that don't exist yet), 185 passages, all embedded in about 4 seconds, 344 tests passing.
 
 Two sample vaults ship with it, each in its own Postgres database: the Sherlock Holmes study notes, and `lab-docs`, the document library of a fictional weathering-test lab. Switch between them at the top right of any page; search, answers, notes and evals all follow the selected vault.
 
@@ -28,22 +28,24 @@ How it works and why it's built this way: [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Eval scores
 
-`npm run eval` runs a fixed question set through search, the answer pipeline and a judge model: 41 questions for the Sherlock vault and 15 for the lab vault, each reviewed by hand. Latest runs, v0.9.0, with Llama 3.1 8B answering and judging locally on a MacBook:
+`npm run eval` runs a fixed question set through search, the answer pipeline and a judge model: 41 questions for the Sherlock vault and 18 for the lab vault, each reviewed by hand. Latest runs (Sherlock v0.9.0, lab docs v1.0.1), with Llama 3.1 8B answering and judging locally on a MacBook:
 
 | Score | Sherlock | Lab docs |
 | --- | --- | --- |
-| Retrieval hit rate (right note in the top 5) | 91% (30/33) | 100% (10/10) |
-| &nbsp;&nbsp;keyword only / meaning only | 91% / 85% | 100% / 100% |
+| Retrieval hit rate (right note in the top 5) | 91% (30/33) | 92% (12/13) |
+| &nbsp;&nbsp;keyword only / meaning only | 91% / 85% | 92% / 92% |
 | Linked questions: both notes reach the model | 90% (9/10) | 100% (2/2) |
-| Citations point at passages that were sent | 100% (31/31) | 100% (10/10) |
-| Groundedness (cited claims supported by their passage) | 88% | 95% |
-| Answer correctness (judge vs reference answer) | 90% | 95% |
+| Citations point at passages that were sent | 100% (31/31) | 100% (13/13) |
+| Groundedness (cited claims supported by their passage) | 88% | 96% |
+| Answer correctness (judge vs reference answer) | 90% | 96% |
 | Honest "I don't know" on unanswerable questions | 100% (8/8) | 100% (5/5) |
-| False refusals on answerable questions (lower is better) | 6% (2/33) | 0% (0/10) |
+| False refusals on answerable questions (lower is better) | 6% (2/33) | 0% (0/13) |
 | Outdated document: answer gives the current value | – | 100% (3/3) |
-| Speed: typical / slowest answer | 3.7 s / 12.3 s | 2.9 s / 12.0 s |
+| Speed: typical / slowest answer | 3.7 s / 12.3 s | 2.3 s / 8.5 s |
 
 **How to read these.** Each set was run twice on the same questions, and the scores matched within one claim, so they aren't one lucky run. Scores only compare within a vault and its question set: the lab set is smaller and easier, not proof the lab vault works better. The lab vault includes a deliberately outdated customer FAQ; on one of the three conflict questions the model gave both the old and the new value without saying which is current, which a prompt rule for disagreeing documents should fix. The local judge is the weakest part: it graded the same Lone Star answer, from the same passages, correct in v0.5 and wrong in v0.9, though the note says it almost word for word. Speed depends on what else the machine is doing (the same questions took 11 s each while the dev server and a browser were busy), so only compare runs made under the same conditions.
+
+**American spelling.** The lab documents are written in British English ("colour", "litre"), and keyword search treats "color" and "colour" as different words: a keyword search for "color" finds nothing. Three lab questions ask in American spelling. All three are answered correctly, because meaning search still finds the right document. The one retrieval miss in the lab set is one of them, "How many liters does the salt fog cabinet hold?", but spelling isn't the cause: with "litres" the Equipment List also ranks 7th, behind five passages from the salt fog procedure. The answer step keeps at most three passages per note, which is what let the right one through.
 
 **One change, measured.** The first run refused three answerable linked questions. In each, one long note filled most of the passages sent to the model, and the link step followed the wrong link. Capping each note at three passages and choosing the linked passage closest to the question raised linked context from 80% to 90%, cut false refusals from 3 to 2, and lifted correctness from 92% to 94%. Both runs are in [evals/runs/](evals/runs/).
 

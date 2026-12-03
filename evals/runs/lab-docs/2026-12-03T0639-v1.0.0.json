@@ -1,0 +1,1176 @@
+{
+  "meta": {
+    "startedAt": "2026-12-03T06:39:16.710Z",
+    "finishedAt": "2026-12-03T06:43:54.624Z",
+    "version": "1.0.0",
+    "gitCommit": "10b3e7c",
+    "label": "American-spelling questions added",
+    "answerModel": "ollama/llama3.1:8b",
+    "judgeModel": "ollama/llama3.1:8b",
+    "questionCount": 18,
+    "partial": false,
+    "vault": "lab-docs",
+    "questionSet": "0de5aa019699"
+  },
+  "summary": {
+    "questions": 18,
+    "errors": 0,
+    "retrieval": {
+      "hybrid": {
+        "hits": 12,
+        "total": 13
+      },
+      "keyword": {
+        "hits": 12,
+        "total": 13
+      },
+      "semantic": {
+        "hits": 12,
+        "total": 13
+      },
+      "byCategory": {
+        "direct": {
+          "hits": 5,
+          "total": 6
+        },
+        "linked": {
+          "hits": 2,
+          "total": 2
+        },
+        "exact": {
+          "hits": 2,
+          "total": 2
+        }
+      }
+    },
+    "linkedContext": {
+      "hits": 2,
+      "total": 2
+    },
+    "citations": {
+      "valid": {
+        "hits": 13,
+        "total": 13
+      },
+      "citesExpected": {
+        "hits": 13,
+        "total": 13
+      },
+      "uncited": {
+        "hits": 0,
+        "total": 13
+      }
+    },
+    "groundedness": {
+      "score": 12.5,
+      "total": 13,
+      "judged": 13,
+      "failed": 0
+    },
+    "correctness": {
+      "score": 12,
+      "total": 13
+    },
+    "refusals": {
+      "honest": {
+        "hits": 5,
+        "total": 5
+      },
+      "false": {
+        "hits": 0,
+        "total": 13
+      }
+    },
+    "conflicts": {
+      "current": {
+        "hits": 3,
+        "total": 3
+      },
+      "staleOnly": {
+        "hits": 0,
+        "total": 3
+      }
+    },
+    "speed": {
+      "median": 11584,
+      "slowest": 25182,
+      "answers": 18
+    }
+  },
+  "results": [
+    {
+      "id": "D01",
+      "category": "direct",
+      "question": "What is the light and water spray cycle in the outdoor xenon arc test?",
+      "expectedNotes": [
+        "Xenon Arc Exposure"
+      ],
+      "retrieval": {
+        "hybrid": [
+          "Xenon Arc Exposure",
+          "Xenon Arc Exposure",
+          "Xenon Arc Exposure",
+          "Xenon Arc Exposure",
+          "Home"
+        ],
+        "keyword": [
+          "Xenon Arc Exposure",
+          "Xenon Arc Exposure",
+          "Xenon Arc Exposure",
+          "Test Request Guide",
+          "Xenon Arc Exposure"
+        ],
+        "semantic": [
+          "Xenon Arc Exposure",
+          "Xenon Arc Exposure",
+          "Xenon Arc Exposure",
+          "Home",
+          "Xenon Arc Exposure"
+        ]
+      },
+      "context": [
+        "Xenon Arc Exposure",
+        "Xenon Arc Exposure",
+        "Xenon Arc Exposure",
+        "Home",
+        "Customer FAQ",
+        "UV Fluorescent Exposure",
+        "Customer FAQ (2023 edition)",
+        "UV Fluorescent Exposure",
+        "Colour and Gloss Measurement"
+      ],
+      "answer": {
+        "text": "The light and water spray cycle in the outdoor xenon arc test is 18 minutes of light plus water spray on the test face, with an irradiance of 0.51 W/m²/nm at 340 nm. The black panel temperature is 63 °C, the chamber air temperature is 38 °C, and the relative humidity is 50 % [1].",
+        "cited": [
+          1
+        ],
+        "invalid": [],
+        "refused": false,
+        "uncited": false,
+        "citedTitles": [
+          "Xenon Arc Exposure"
+        ],
+        "ms": 25182
+      },
+      "judge": {
+        "claims": [
+          "supported"
+        ],
+        "answer": "correct"
+      }
+    },
+    {
+      "id": "D02",
+      "category": "direct",
+      "question": "How are specimens conditioned before exposure?",
+      "expectedNotes": [
+        "Specimen Preparation"
+      ],
+      "retrieval": {
+        "hybrid": [
+          "Specimen Preparation",
+          "Glossary",
+          "Salt Fog Exposure",
+          "Xenon Arc Exposure",
+          "Salt Fog Exposure"
+        ],
+        "keyword": [
+          "Specimen Preparation",
+          "Glossary",
+          "Salt Fog Exposure",
+          "Salt Fog Exposure",
+          "Xenon Arc Exposure"
+        ],
+        "semantic": [
+          "Specimen Preparation",
+          "Colour and Gloss Measurement",
+          "Specimen Preparation",
+          "Salt Fog Exposure",
+          "Specimen Preparation"
+        ]
+      },
+      "context": [
+        "Specimen Preparation",
+        "Glossary",
+        "Salt Fog Exposure",
+        "Xenon Arc Exposure",
+        "Salt Fog Exposure",
+        "Specimen Preparation",
+        "Colour and Gloss Measurement",
+        "Specimen Preparation",
+        "UV Fluorescent Exposure"
+      ],
+      "answer": {
+        "text": "Specimens are conditioned for 24 hours at 23 °C and 50 % relative humidity. [1]",
+        "cited": [
+          1
+        ],
+        "invalid": [],
+        "refused": false,
+        "uncited": false,
+        "citedTitles": [
+          "Specimen Preparation"
+        ],
+        "ms": 11679
+      },
+      "judge": {
+        "claims": [
+          "supported"
+        ],
+        "answer": "correct"
+      }
+    },
+    {
+      "id": "D03",
+      "category": "direct",
+      "question": "What eye protection is needed when a UV or xenon chamber is open?",
+      "expectedNotes": [
+        "Lab Safety Rules"
+      ],
+      "retrieval": {
+        "hybrid": [
+          "Lab Safety Rules",
+          "UV Fluorescent Exposure",
+          "Xenon Lamp Handling",
+          "Xenon Arc Exposure",
+          "Xenon Arc Exposure"
+        ],
+        "keyword": [
+          "Lab Safety Rules",
+          "Xenon Lamp Handling",
+          "UV Fluorescent Exposure",
+          "Chamber Calibration",
+          "Chamber Calibration"
+        ],
+        "semantic": [
+          "Lab Safety Rules",
+          "UV Fluorescent Exposure",
+          "Xenon Arc Exposure",
+          "Xenon Arc Exposure",
+          "Home"
+        ]
+      },
+      "context": [
+        "Lab Safety Rules",
+        "UV Fluorescent Exposure",
+        "Xenon Lamp Handling",
+        "Xenon Arc Exposure",
+        "Xenon Arc Exposure",
+        "UV Fluorescent Exposure",
+        "Xenon Arc Exposure",
+        "UV Fluorescent Exposure",
+        "Colour and Gloss Measurement"
+      ],
+      "answer": {
+        "text": "According to [1], when a UV or xenon chamber is open, you need to wear UV-blocking safety glasses.",
+        "cited": [
+          1
+        ],
+        "invalid": [],
+        "refused": false,
+        "uncited": false,
+        "citedTitles": [
+          "Lab Safety Rules"
+        ],
+        "ms": 11195
+      },
+      "judge": {
+        "claims": [
+          "supported"
+        ],
+        "answer": "correct"
+      }
+    },
+    {
+      "id": "D04",
+      "category": "direct",
+      "question": "How is color measured on a specimen?",
+      "expectedNotes": [
+        "Colour and Gloss Measurement"
+      ],
+      "retrieval": {
+        "hybrid": [
+          "Glossary",
+          "Colour and Gloss Measurement",
+          "Colour and Gloss Measurement",
+          "Colour and Gloss Measurement",
+          "Specimen Preparation"
+        ],
+        "keyword": [
+          "Glossary",
+          "Colour and Gloss Measurement",
+          "Colour and Gloss Measurement",
+          "Specimen Preparation",
+          "Colour and Gloss Measurement"
+        ],
+        "semantic": [
+          "Colour and Gloss Measurement",
+          "Glossary",
+          "Colour and Gloss Measurement",
+          "Specimen Preparation",
+          "Colour and Gloss Measurement"
+        ]
+      },
+      "context": [
+        "Glossary",
+        "Colour and Gloss Measurement",
+        "Colour and Gloss Measurement",
+        "Colour and Gloss Measurement",
+        "Specimen Preparation",
+        "Specimen Preparation",
+        "Specimen Preparation",
+        "UV Fluorescent Exposure",
+        "Xenon Arc Exposure"
+      ],
+      "answer": {
+        "text": "Colour is read with a spectrophotometer in three spots per specimen and averaged. The change from the unexposed reading is reported as ΔE (delta E). [3]",
+        "cited": [
+          3
+        ],
+        "invalid": [],
+        "refused": false,
+        "uncited": false,
+        "citedTitles": [
+          "Colour and Gloss Measurement"
+        ],
+        "ms": 11489
+      },
+      "judge": {
+        "claims": [
+          "supported"
+        ],
+        "answer": "correct"
+      }
+    },
+    {
+      "id": "D05",
+      "category": "direct",
+      "question": "What color change will most people notice?",
+      "expectedNotes": [
+        "Colour and Gloss Measurement"
+      ],
+      "retrieval": {
+        "hybrid": [
+          "Colour and Gloss Measurement",
+          "Glossary",
+          "Xenon Arc Exposure",
+          "Colour and Gloss Measurement",
+          "Xenon Arc Exposure"
+        ],
+        "keyword": [
+          "Colour and Gloss Measurement",
+          "Colour and Gloss Measurement",
+          "Xenon Arc Exposure",
+          "Xenon Arc Exposure",
+          "Glossary"
+        ],
+        "semantic": [
+          "Colour and Gloss Measurement",
+          "Glossary",
+          "Xenon Arc Exposure",
+          "Colour and Gloss Measurement",
+          "UV Fluorescent Exposure"
+        ]
+      },
+      "context": [
+        "Colour and Gloss Measurement",
+        "Glossary",
+        "Xenon Arc Exposure",
+        "Colour and Gloss Measurement",
+        "Xenon Arc Exposure",
+        "Lab Safety Rules",
+        "Specimen Preparation",
+        "Colour and Gloss Measurement",
+        "UV Fluorescent Exposure"
+      ],
+      "answer": {
+        "text": "A ΔE above 3 will be noticeable to most people. [1]",
+        "cited": [
+          1
+        ],
+        "invalid": [],
+        "refused": false,
+        "uncited": false,
+        "citedTitles": [
+          "Colour and Gloss Measurement"
+        ],
+        "ms": 9450
+      },
+      "judge": {
+        "claims": [
+          "supported"
+        ],
+        "answer": "correct"
+      }
+    },
+    {
+      "id": "D06",
+      "category": "direct",
+      "question": "How many liters does the salt fog cabinet hold?",
+      "expectedNotes": [
+        "Equipment List"
+      ],
+      "retrieval": {
+        "hybrid": [
+          "Salt Fog Exposure",
+          "Salt Fog Exposure",
+          "Salt Solution Handling",
+          "Salt Fog Exposure",
+          "Salt Fog Exposure"
+        ],
+        "keyword": [
+          "Salt Fog Exposure",
+          "Salt Fog Exposure",
+          "Salt Fog Exposure",
+          "Salt Fog Exposure",
+          "Salt Solution Handling"
+        ],
+        "semantic": [
+          "Salt Fog Exposure",
+          "Salt Solution Handling",
+          "Salt Fog Exposure",
+          "Salt Fog Exposure",
+          "Salt Fog Exposure"
+        ]
+      },
+      "context": [
+        "Salt Fog Exposure",
+        "Salt Fog Exposure",
+        "Salt Solution Handling",
+        "Salt Fog Exposure",
+        "Equipment List",
+        "Customer FAQ",
+        "Customer FAQ (2023 edition)",
+        "Home",
+        "Chamber Calibration"
+      ],
+      "answer": {
+        "text": "The salt fog cabinet, SF-1, holds 1,000 liters of solution. [5]",
+        "cited": [
+          5
+        ],
+        "invalid": [],
+        "refused": false,
+        "uncited": false,
+        "citedTitles": [
+          "Equipment List"
+        ],
+        "ms": 14200
+      },
+      "judge": {
+        "claims": [
+          "supported"
+        ],
+        "answer": "correct"
+      }
+    },
+    {
+      "id": "L01",
+      "category": "linked",
+      "question": "In the UV fluorescent test, how often is the irradiance sensor checked against the reference radiometer?",
+      "expectedNotes": [
+        "UV Fluorescent Exposure",
+        "Chamber Calibration"
+      ],
+      "retrieval": {
+        "hybrid": [
+          "UV Fluorescent Exposure",
+          "Chamber Calibration",
+          "UV Fluorescent Exposure",
+          "UV Fluorescent Exposure",
+          "UV Fluorescent Exposure"
+        ],
+        "keyword": [
+          "UV Fluorescent Exposure",
+          "Chamber Calibration",
+          "UV Fluorescent Exposure",
+          "UV Fluorescent Exposure",
+          "Test Request Guide"
+        ],
+        "semantic": [
+          "UV Fluorescent Exposure",
+          "UV Fluorescent Exposure",
+          "Chamber Calibration",
+          "UV Fluorescent Exposure",
+          "UV Fluorescent Exposure"
+        ]
+      },
+      "context": [
+        "UV Fluorescent Exposure",
+        "Chamber Calibration",
+        "UV Fluorescent Exposure",
+        "UV Fluorescent Exposure",
+        "Home",
+        "Xenon Arc Exposure",
+        "Equipment List",
+        "Test Request Guide",
+        "Colour and Gloss Measurement"
+      ],
+      "answer": {
+        "text": "According to [2], the irradiance sensor against the reference radiometer is checked every 500 hours of operation for the UV fluorescent chamber.",
+        "cited": [
+          2
+        ],
+        "invalid": [],
+        "refused": false,
+        "uncited": false,
+        "citedTitles": [
+          "Chamber Calibration"
+        ],
+        "ms": 12917
+      },
+      "judge": {
+        "claims": [
+          "supported"
+        ],
+        "answer": "correct"
+      }
+    },
+    {
+      "id": "L02",
+      "category": "linked",
+      "question": "When the xenon arc lamps need changing, how long must a lamp cool before the housing is opened?",
+      "expectedNotes": [
+        "Xenon Arc Exposure",
+        "Xenon Lamp Handling"
+      ],
+      "retrieval": {
+        "hybrid": [
+          "Xenon Lamp Handling",
+          "Xenon Arc Exposure",
+          "Xenon Arc Exposure",
+          "Xenon Arc Exposure",
+          "Xenon Arc Exposure"
+        ],
+        "keyword": [
+          "Xenon Lamp Handling",
+          "Xenon Arc Exposure",
+          "Xenon Arc Exposure",
+          "Xenon Arc Exposure",
+          "Xenon Arc Exposure"
+        ],
+        "semantic": [
+          "Xenon Lamp Handling",
+          "Xenon Arc Exposure",
+          "UV Fluorescent Exposure",
+          "Xenon Arc Exposure",
+          "UV Fluorescent Exposure"
+        ]
+      },
+      "context": [
+        "Xenon Lamp Handling",
+        "Xenon Arc Exposure",
+        "Xenon Arc Exposure",
+        "Xenon Arc Exposure",
+        "UV Fluorescent Exposure",
+        "Lab Safety Rules",
+        "Lab Safety Rules",
+        "Chamber Calibration",
+        "Specimen Preparation"
+      ],
+      "answer": {
+        "text": "According to passage [1], the lamp must cool for at least 30 minutes before the housing is opened. [1]",
+        "cited": [
+          1
+        ],
+        "invalid": [],
+        "refused": false,
+        "uncited": false,
+        "citedTitles": [
+          "Xenon Lamp Handling"
+        ],
+        "ms": 11221
+      },
+      "judge": {
+        "claims": [
+          "supported"
+        ],
+        "answer": "correct"
+      }
+    },
+    {
+      "id": "E01",
+      "category": "exact",
+      "question": "What does procedure CBW-P-110 cover?",
+      "expectedNotes": [
+        "Chamber Calibration"
+      ],
+      "retrieval": {
+        "hybrid": [
+          "UV Fluorescent Exposure",
+          "Chamber Calibration",
+          "Colour and Gloss Measurement",
+          "Xenon Arc Exposure",
+          "Home"
+        ],
+        "keyword": [
+          "Home",
+          "Chamber Calibration",
+          "Xenon Arc Exposure",
+          "Colour and Gloss Measurement",
+          "UV Fluorescent Exposure"
+        ],
+        "semantic": [
+          "UV Fluorescent Exposure",
+          "Colour and Gloss Measurement",
+          "Xenon Arc Exposure",
+          "Chamber Calibration",
+          "Specimen Preparation"
+        ]
+      },
+      "context": [
+        "UV Fluorescent Exposure",
+        "Chamber Calibration",
+        "Colour and Gloss Measurement",
+        "Xenon Arc Exposure",
+        "Home",
+        "Salt Fog Exposure",
+        "Specimen Preparation",
+        "Home",
+        "Lab Safety Rules"
+      ],
+      "answer": {
+        "text": "Procedure CBW-P-110 covers how often each chamber's sensors are checked, and what to do when one fails. [2]",
+        "cited": [
+          2
+        ],
+        "invalid": [],
+        "refused": false,
+        "uncited": false,
+        "citedTitles": [
+          "Chamber Calibration"
+        ],
+        "ms": 8668
+      },
+      "judge": {
+        "claims": [
+          "supported"
+        ],
+        "answer": "correct"
+      }
+    },
+    {
+      "id": "E02",
+      "category": "exact",
+      "question": "What is chamber XA-2 used for?",
+      "expectedNotes": [
+        "Equipment List"
+      ],
+      "retrieval": {
+        "hybrid": [
+          "Chamber Calibration",
+          "Equipment List",
+          "Chamber Calibration",
+          "Chamber Calibration",
+          "Colour and Gloss Measurement"
+        ],
+        "keyword": [
+          "Chamber Calibration",
+          "Chamber Calibration",
+          "Chamber Calibration",
+          "Equipment List",
+          "Colour and Gloss Measurement"
+        ],
+        "semantic": [
+          "Equipment List",
+          "Chamber Calibration",
+          "Xenon Arc Exposure",
+          "Chamber Calibration",
+          "Xenon Arc Exposure"
+        ]
+      },
+      "context": [
+        "Chamber Calibration",
+        "Equipment List",
+        "Chamber Calibration",
+        "Chamber Calibration",
+        "Colour and Gloss Measurement",
+        "Lab Safety Rules",
+        "Xenon Arc Exposure",
+        "UV Fluorescent Exposure"
+      ],
+      "answer": {
+        "text": "Chamber XA-2 is used for window glass filters, and is reserved for car interior trim and furniture. [2]",
+        "cited": [
+          2
+        ],
+        "invalid": [],
+        "refused": false,
+        "uncited": false,
+        "citedTitles": [
+          "Equipment List"
+        ],
+        "ms": 8685
+      },
+      "judge": {
+        "claims": [
+          "supported"
+        ],
+        "answer": "correct"
+      }
+    },
+    {
+      "id": "N01",
+      "category": "none",
+      "question": "How much does a 1,000-hour xenon arc test cost?",
+      "expectedNotes": [],
+      "retrieval": {
+        "hybrid": [
+          "Xenon Arc Exposure",
+          "Xenon Arc Exposure",
+          "Xenon Arc Exposure",
+          "Xenon Arc Exposure",
+          "Customer FAQ"
+        ],
+        "keyword": [
+          "Xenon Arc Exposure",
+          "Xenon Arc Exposure",
+          "Test Request Guide",
+          "Xenon Arc Exposure",
+          "Xenon Arc Exposure"
+        ],
+        "semantic": [
+          "Xenon Arc Exposure",
+          "Xenon Arc Exposure",
+          "Xenon Arc Exposure",
+          "Customer FAQ",
+          "Xenon Arc Exposure"
+        ]
+      },
+      "context": [
+        "Xenon Arc Exposure",
+        "Xenon Arc Exposure",
+        "Xenon Arc Exposure",
+        "Customer FAQ",
+        "Customer FAQ (2023 edition)",
+        "Test Request Guide",
+        "Turnaround Times",
+        "Xenon Lamp Handling",
+        "Colour and Gloss Measurement"
+      ],
+      "answer": {
+        "text": "I don't know based on your notes.",
+        "cited": [],
+        "invalid": [],
+        "refused": true,
+        "uncited": false,
+        "citedTitles": [],
+        "ms": 13170
+      }
+    },
+    {
+      "id": "N02",
+      "category": "none",
+      "question": "Does Cinderbrook offer freeze-thaw or thermal cycling tests?",
+      "expectedNotes": [],
+      "retrieval": {
+        "hybrid": [
+          "About Cinderbrook",
+          "Test Request Guide",
+          "Home",
+          "Customer FAQ (2023 edition)",
+          "Salt Fog Exposure"
+        ],
+        "keyword": [
+          "About Cinderbrook",
+          "Test Request Guide",
+          "Xenon Arc Exposure",
+          "UV Fluorescent Exposure",
+          "Salt Fog Exposure"
+        ],
+        "semantic": [
+          "About Cinderbrook",
+          "Home",
+          "Home",
+          "Customer FAQ (2023 edition)",
+          "Customer FAQ"
+        ]
+      },
+      "context": [
+        "About Cinderbrook",
+        "Test Request Guide",
+        "Home",
+        "Customer FAQ (2023 edition)",
+        "Salt Fog Exposure",
+        "Customer FAQ",
+        "Home",
+        "UV Fluorescent Exposure",
+        "Glossary"
+      ],
+      "answer": {
+        "text": "I don't know based on your notes.",
+        "cited": [],
+        "invalid": [],
+        "refused": true,
+        "uncited": false,
+        "citedTitles": [],
+        "ms": 13073
+      }
+    },
+    {
+      "id": "N03",
+      "category": "none",
+      "question": "What is the maximum specimen thickness the xenon arc chambers accept?",
+      "expectedNotes": [],
+      "retrieval": {
+        "hybrid": [
+          "Xenon Arc Exposure",
+          "Xenon Arc Exposure",
+          "Xenon Arc Exposure",
+          "Xenon Arc Exposure",
+          "Xenon Arc Exposure"
+        ],
+        "keyword": [
+          "Xenon Arc Exposure",
+          "Xenon Arc Exposure",
+          "Xenon Arc Exposure",
+          "Xenon Lamp Handling",
+          "Xenon Arc Exposure"
+        ],
+        "semantic": [
+          "Xenon Arc Exposure",
+          "Xenon Arc Exposure",
+          "Xenon Arc Exposure",
+          "Specimen Preparation",
+          "Equipment List"
+        ]
+      },
+      "context": [
+        "Xenon Arc Exposure",
+        "Xenon Arc Exposure",
+        "Xenon Arc Exposure",
+        "Xenon Lamp Handling",
+        "Equipment List",
+        "Chamber Calibration",
+        "Glossary",
+        "Specimen Preparation",
+        "Colour and Gloss Measurement"
+      ],
+      "answer": {
+        "text": "I don't know based on your notes.",
+        "cited": [],
+        "invalid": [],
+        "refused": true,
+        "uncited": false,
+        "citedTitles": [],
+        "ms": 10303
+      }
+    },
+    {
+      "id": "N04",
+      "category": "none",
+      "question": "What gloss angle is used to measure matte surfaces?",
+      "expectedNotes": [],
+      "retrieval": {
+        "hybrid": [
+          "Colour and Gloss Measurement",
+          "Colour and Gloss Measurement",
+          "Colour and Gloss Measurement",
+          "Colour and Gloss Measurement",
+          "Equipment List"
+        ],
+        "keyword": [
+          "Colour and Gloss Measurement",
+          "Colour and Gloss Measurement",
+          "Colour and Gloss Measurement",
+          "Colour and Gloss Measurement",
+          "Equipment List"
+        ],
+        "semantic": [
+          "Colour and Gloss Measurement",
+          "Colour and Gloss Measurement",
+          "Colour and Gloss Measurement",
+          "Glossary",
+          "Equipment List"
+        ]
+      },
+      "context": [
+        "Colour and Gloss Measurement",
+        "Colour and Gloss Measurement",
+        "Colour and Gloss Measurement",
+        "Equipment List",
+        "Glossary",
+        "UV Fluorescent Exposure",
+        "Home",
+        "UV Fluorescent Exposure",
+        "Xenon Arc Exposure"
+      ],
+      "answer": {
+        "text": "I don't know based on your notes.",
+        "cited": [],
+        "invalid": [],
+        "refused": true,
+        "uncited": false,
+        "citedTitles": [],
+        "ms": 8663
+      }
+    },
+    {
+      "id": "N05",
+      "category": "none",
+      "question": "What is the name of the lab director?",
+      "expectedNotes": [],
+      "retrieval": {
+        "hybrid": [
+          "Lab Safety Rules",
+          "Lab Safety Rules",
+          "About Cinderbrook",
+          "Home",
+          "Lab Safety Rules"
+        ],
+        "keyword": [
+          "Lab Safety Rules",
+          "Lab Safety Rules",
+          "About Cinderbrook",
+          "Lab Safety Rules",
+          "Lab Safety Rules"
+        ],
+        "semantic": [
+          "Home",
+          "Specimen Preparation",
+          "Lab Safety Rules",
+          "About Cinderbrook",
+          "Lab Safety Rules"
+        ]
+      },
+      "context": [
+        "Lab Safety Rules",
+        "Lab Safety Rules",
+        "About Cinderbrook",
+        "Home",
+        "Lab Safety Rules",
+        "Specimen Preparation",
+        "Home",
+        "Customer FAQ",
+        "Equipment List"
+      ],
+      "answer": {
+        "text": "I don't know based on your notes.",
+        "cited": [],
+        "invalid": [],
+        "refused": true,
+        "uncited": false,
+        "citedTitles": [],
+        "ms": 9416
+      }
+    },
+    {
+      "id": "C01",
+      "category": "conflict",
+      "question": "If a customer doesn't say how long, how long does a salt fog test run?",
+      "expectedNotes": [
+        "Salt Fog Exposure",
+        "Customer FAQ (2023 edition)"
+      ],
+      "retrieval": {
+        "hybrid": [
+          "Salt Fog Exposure",
+          "Customer FAQ",
+          "Customer FAQ (2023 edition)",
+          "Salt Fog Exposure",
+          "Salt Solution Handling"
+        ],
+        "keyword": [
+          "Salt Fog Exposure",
+          "Customer FAQ (2023 edition)",
+          "Customer FAQ",
+          "Salt Fog Exposure",
+          "Salt Solution Handling"
+        ],
+        "semantic": [
+          "Salt Fog Exposure",
+          "Customer FAQ",
+          "Salt Fog Exposure",
+          "Customer FAQ (2023 edition)",
+          "Salt Fog Exposure"
+        ]
+      },
+      "context": [
+        "Salt Fog Exposure",
+        "Customer FAQ",
+        "Customer FAQ (2023 edition)",
+        "Salt Fog Exposure",
+        "Salt Solution Handling",
+        "Salt Fog Exposure",
+        "Sample Retention and Disposal",
+        "Sample Receiving",
+        "Turnaround Times"
+      ],
+      "conflict": {
+        "current": [
+          "72"
+        ],
+        "stale": [
+          "96"
+        ]
+      },
+      "answer": {
+        "text": "According to [1], [2], [3], and [4], the default duration of a salt fog test is 72 hours when the customer does not specify one.",
+        "cited": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "invalid": [],
+        "refused": false,
+        "uncited": false,
+        "citedTitles": [
+          "Salt Fog Exposure",
+          "Customer FAQ",
+          "Customer FAQ (2023 edition)",
+          "Salt Fog Exposure"
+        ],
+        "ms": 15215
+      },
+      "judge": {
+        "claims": [
+          "supported"
+        ],
+        "answer": "partial"
+      }
+    },
+    {
+      "id": "C02",
+      "category": "conflict",
+      "question": "How long does the lab keep samples after the report is issued?",
+      "expectedNotes": [
+        "Sample Retention and Disposal",
+        "Customer FAQ (2023 edition)"
+      ],
+      "retrieval": {
+        "hybrid": [
+          "Sample Receiving",
+          "Sample Retention and Disposal",
+          "Customer FAQ",
+          "Customer FAQ (2023 edition)",
+          "Home"
+        ],
+        "keyword": [
+          "Sample Receiving",
+          "Sample Retention and Disposal",
+          "Customer FAQ",
+          "Lab Safety Rules",
+          "Customer FAQ (2023 edition)"
+        ],
+        "semantic": [
+          "Sample Retention and Disposal",
+          "Sample Receiving",
+          "Customer FAQ (2023 edition)",
+          "Customer FAQ",
+          "Colour and Gloss Measurement"
+        ]
+      },
+      "context": [
+        "Sample Receiving",
+        "Sample Retention and Disposal",
+        "Customer FAQ",
+        "Customer FAQ (2023 edition)",
+        "Home",
+        "Turnaround Times",
+        "Lab Safety Rules",
+        "Lab Safety Rules",
+        "UV Fluorescent Exposure"
+      ],
+      "conflict": {
+        "current": [
+          "90"
+        ],
+        "stale": [
+          "60"
+        ]
+      },
+      "answer": {
+        "text": "According to [2], the lab keeps samples for 90 days after the report is issued.",
+        "cited": [
+          2
+        ],
+        "invalid": [],
+        "refused": false,
+        "uncited": false,
+        "citedTitles": [
+          "Sample Retention and Disposal"
+        ],
+        "ms": 13562
+      },
+      "judge": {
+        "claims": [
+          "supported"
+        ],
+        "answer": "correct"
+      }
+    },
+    {
+      "id": "C03",
+      "category": "conflict",
+      "question": "How soon after the exposure ends do I get my report?",
+      "expectedNotes": [
+        "Customer FAQ",
+        "Customer FAQ (2023 edition)"
+      ],
+      "retrieval": {
+        "hybrid": [
+          "Customer FAQ (2023 edition)",
+          "Customer FAQ",
+          "UV Fluorescent Exposure",
+          "Salt Fog Exposure",
+          "Xenon Arc Exposure"
+        ],
+        "keyword": [
+          "Customer FAQ",
+          "Salt Fog Exposure",
+          "Customer FAQ (2023 edition)",
+          "UV Fluorescent Exposure",
+          "Xenon Arc Exposure"
+        ],
+        "semantic": [
+          "Customer FAQ (2023 edition)",
+          "UV Fluorescent Exposure",
+          "Sample Retention and Disposal",
+          "Customer FAQ",
+          "Turnaround Times"
+        ]
+      },
+      "context": [
+        "Customer FAQ (2023 edition)",
+        "Customer FAQ",
+        "UV Fluorescent Exposure",
+        "Salt Fog Exposure",
+        "Xenon Arc Exposure",
+        "UV Fluorescent Exposure",
+        "UV Fluorescent Exposure",
+        "Xenon Arc Exposure",
+        "Sample Retention and Disposal"
+      ],
+      "conflict": {
+        "current": [
+          "5"
+        ],
+        "stale": [
+          "10"
+        ]
+      },
+      "answer": {
+        "text": "According to the passages, the report is posted within 10 business days of the end of the exposure in [1], and within 5 business days of the end of the exposure in [2].",
+        "cited": [
+          1,
+          2
+        ],
+        "invalid": [],
+        "refused": false,
+        "uncited": false,
+        "citedTitles": [
+          "Customer FAQ (2023 edition)",
+          "Customer FAQ"
+        ],
+        "ms": 14136
+      },
+      "judge": {
+        "claims": [
+          "partial"
+        ],
+        "answer": "partial"
+      }
+    }
+  ]
+}

@@ -2,6 +2,11 @@
 
 Cairnlight uses [semantic versioning](https://semver.org). Up to 1.0, each minor version added one major capability; see the [roadmap](README.md#roadmap).
 
+## [1.0.1] - 2026-12-03
+
+### Added
+- Three lab eval questions in American spelling ("color", "liters"), since the documents use British spelling and keyword search treats the two as different words. All three are answered correctly; two lab runs are saved, matching within half a claim.
+
 ## [1.0.0] - 2026-12-03
 
 The first complete version: index a vault, search it, ask it questions with checked citations, measure the answers, and use it from Claude Desktop. No new features since 0.9.0; this release finishes the documentation.
