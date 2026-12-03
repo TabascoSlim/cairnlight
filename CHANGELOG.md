@@ -1,6 +1,17 @@
 # Changelog
 
-Cairnlight uses [semantic versioning](https://semver.org). Until 1.0, each minor version adds one major capability; see the [roadmap](README.md#roadmap) for what's left.
+Cairnlight uses [semantic versioning](https://semver.org). Up to 1.0, each minor version added one major capability; see the [roadmap](README.md#roadmap).
+
+## [1.0.0] - 2026-12-03
+
+The first complete version: index a vault, search it, ask it questions with checked citations, measure the answers, and use it from Claude Desktop. No new features since 0.9.0; this release finishes the documentation.
+
+### Added
+- README: "How I built this with AI", on how the work was split and eight real problems found while building and testing, with how each was solved.
+- README screenshots retaken with the vault switch, the lab vault and the current evals page.
+
+### Fixed
+- README: the scripts table was split in two by a note about `--vault`; the layout section lists the files added in 0.9.
 
 ## [0.9.0] - 2026-12-02
 
@@ -11,7 +22,6 @@ Cairnlight uses [semantic versioning](https://semver.org). Until 1.0, each minor
 - A "conflict" question category and score: when a current and an outdated document disagree, does the answer give the current value?
 - Eval questions for the lab vault: 15 after review, 5 of which it should refuse and 3 of which test conflicts.
 - Follow-up questions on the Ask page. A follow-up such as "is it not 96 hours?" is first rewritten, using the last two turns, into a question that stands on its own; search and the answer use the rewrite, and the page shows it. **New** starts a fresh conversation.
-
 - Speed in every eval run: the typical and slowest time from question to finished answer, in the printed report, on the `/evals` page and in the run history. Older runs get it from their saved results.
 
 ### Changed

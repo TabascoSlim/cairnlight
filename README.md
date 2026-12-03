@@ -4,11 +4,11 @@
 
 Ask questions of an Obsidian vault and get answers that cite the exact note and passage. Built with Next.js, Postgres + pgvector, and Claude.
 
-![An answer with numbered citations; the cited passage is open and highlighted in the side panel](docs/screenshots/ask.png)
+![The lab docs vault answering "What is the default salt fog test duration?" with 72 hours and a citation; the cited procedure is open in the side panel with the passage highlighted](docs/screenshots/ask.png)
 
 | Hybrid search | A note with its backlinks | Eval scores over time |
 | --- | --- | --- |
-| ![Search results with matched words highlighted](docs/screenshots/search.png) | ![A note page with the linked passage highlighted and its backlinks](docs/screenshots/note.png) | ![The evals page: score table and chart across runs](docs/screenshots/evals.png) |
+| ![Searching the lab docs for how often the xenon chamber is calibrated, with matched words highlighted](docs/screenshots/search.png) | ![The Xenon Lamp Handling procedure with a passage highlighted and the notes that link to it](docs/screenshots/note.png) | ![The evals page: score table and chart across runs](docs/screenshots/evals.png) |
 
 ## What works today
 
@@ -18,7 +18,7 @@ Search is hybrid: Postgres full-text search for exact names and terms, plus mean
 
 Ask a question at `/ask` and get a streamed answer where every claim cites a passage as [1], [2]. Clicking a citation opens that note in a side panel with the passage highlighted. Follow-ups work too: "is it not 96 hours?" is rewritten into a full question using the previous turn, and the page shows what was searched. Citations to passages that weren't sent are stripped before you see them, and when the notes don't hold the answer, it says "I don't know based on your notes." instead of guessing. Answers come from a local model through [Ollama](https://ollama.com) by default, so nothing leaves your machine. Set an Anthropic API key to use Claude instead.
 
-On the 57-note sample vault: 400 links resolved (2 point at notes that don't exist yet), 185 passages, all embedded in about 4 seconds, 326 tests passing.
+On the 57-note sample vault: 400 links resolved (2 point at notes that don't exist yet), 185 passages, all embedded in about 4 seconds, 341 tests passing.
 
 Two sample vaults ship with it, each in its own Postgres database: the Sherlock Holmes study notes, and `lab-docs`, the document library of a fictional weathering-test lab. Switch between them at the top right of any page; search, answers, notes and evals all follow the selected vault.
 
@@ -49,6 +49,23 @@ How it works and why it's built this way: [docs/DESIGN.md](docs/DESIGN.md).
 
 The `/evals` page shows every saved run: the score table with changes since the previous run, a chart of scores over time, and each question with what search found, what was sent to the model, the answer and the judge's verdict. How the scores are computed: [docs/DESIGN.md](docs/DESIGN.md#evals).
 
+## How I built this with AI
+
+I built Cairnlight with **Claude** as my coding partner, as practice for the kind of work an AI business application needs: answers people can check, measured instead of assumed.
+
+**How I split the work.** I decided what Cairnlight should do, broke it into versions with one capability each, and reviewed and tested every change, both in the app and through the evals. Claude wrote most of the code. I reviewed every eval question myself and made the calls on what to fix, what to measure and what to leave as a known limitation.
+
+**Real problems I hit and how they got solved:**
+
+1. **Follow-up questions got confident, cited, irrelevant answers.** I followed up an answer with "it should be that", and the app searched for those words alone. The answer cited real passages but had nothing to do with the question: grounded is not the same as relevant. Follow-ups are now rewritten into a standalone question using the last two turns, and the page shows what was actually searched, so a wrong rewrite is visible.
+2. **The app and its database were open to the local network.** The dev server listened on every interface, and Postgres accepted connections from other machines with the default password. Both now listen on 127.0.0.1 only, and every request is checked: requests addressed to an unknown host name are refused (blocking DNS rebinding), and so are form posts from other sites.
+3. **A second vault would have wiped the first.** Loading a folder mirrors it into the database, so loading the lab documents would have deleted the Sherlock Holmes notes. I chose one database per vault on the same server: no query needs a vault filter, and a search can never return another vault's notes.
+4. **An eval question I was about to add was answerable.** A question meant to test "I don't know" turned out to be answered in the notes. The question-set tests caught it: every "should refuse" question is checked against the notes for the words a real answer would need. I picked a different question.
+5. **A score jumped from 71% to 100%, and the model hadn't changed.** On the same questions the app gave word-for-word the same answers. One question was unfair (the notes did mention the princess), and the scorer missed a refusal worded in the model's own words. I wrote that down instead of claiming an improvement, and I read that score next to false refusals, because refusing everything would also score 100%.
+6. **The grader isn't reliable on single questions.** The local model that grades answers marked the same answer, from the same passages, correct in one run and wrong in the next. I now run each eval twice and only treat changes bigger than that noise as real.
+7. **Speed numbers depended on the machine, not the app.** The same questions took 11 seconds each while other programs were busy and 3.7 seconds when the machine was quiet. Evals now record typical and slowest answer time, and runs are only compared under the same conditions.
+8. **Testing it myself found what the evals didn't.** Answers showed raw `[[Note]]` link brackets, and the lab vault suggested Sherlock Holmes questions. Both are fixed, and switching vaults now starts a fresh conversation so context can't carry over between vaults.
+
 ## Roadmap
 
 Each version adds one capability. See [CHANGELOG.md](CHANGELOG.md) for what each release contains.
@@ -64,7 +81,7 @@ Each version adds one capability. See [CHANGELOG.md](CHANGELOG.md) for what each
 | 0.7 | Done | `/evals` page: scores over time, per-question drill-down |
 | 0.8 | Done | Continuous integration: every push runs the tests against Postgres; README screenshots |
 | 0.9 | Done | Second vault with an outdated document, follow-up questions, reviewed question sets, speed in every run |
-| 1.0 | Next | How the work was split, documentation end to end, a demo video |
+| 1.0 | Done | How the work was split, documentation end to end, screenshots of both vaults |
 
 Later: a stronger judge model (Claude, with an API key), a prompt rule for documents that disagree, measured against the lab baseline, and search text inside images (screenshots, photos of handwriting) with OCR, highlighting the matched words on the image.
 
@@ -135,11 +152,11 @@ Re-running `npm run ingest` skips notes whose content hasn't changed (sha256) an
 | `npm run ingest` | Load a vault folder: notes, links, passages and embeddings |
 | `npm run eval` | Run the eval suite and save the scores (`--no-judge`, `--only=D01,L03`, `--label=...`) |
 | `npm run mcp` | The MCP server over stdio (for Claude Desktop) |
-
-`ingest`, `eval` and `mcp` take `--vault=lab-docs` (or `CAIRNLIGHT_VAULT=lab-docs`); the default is the Sherlock vault.
 | `npm test` | Vitest unit tests |
 | `npm run typecheck` | Generate Next route types, then `tsc` |
 | `npm run lint` | ESLint |
+
+`ingest`, `eval` and `mcp` take `--vault=lab-docs` (or `CAIRNLIGHT_VAULT=lab-docs`); the default is the Sherlock vault.
 
 ## Layout
 
@@ -150,17 +167,19 @@ src/app/              Next.js App Router pages: / (all notes), /ask, /search, /e
                       /api/answer (streamed NDJSON), /api/search, /api/notes/[id]
 src/proxy.ts          runs before every request: local hosts only, no cross-site writes
 src/lib/db.ts         Postgres pools, one per vault
-src/lib/vaults.ts     the vaults: folder, database, questions and runs folder of each
+src/lib/vaults.ts     the vaults: folder, database, questions, runs folder and example questions of each
+src/lib/current-vault.ts  the selected vault, from the vault switch's cookie
 src/lib/request-guard.ts  the rules src/proxy.ts applies
 src/lib/vault/        read.ts (walk the folder), parse.ts (front matter, tags, wikilinks),
                       chunk.ts (heading-based passages), ingest.ts (write it all to Postgres)
 src/lib/notes.ts      queries for a note, its links and its backlinks
 src/lib/search/       embed.ts (local embeddings), rrf.ts (rank fusion), search.ts (keyword + meaning)
-src/lib/answer/       providers.ts (Ollama, Claude), prompt.ts, answer.ts (pipeline), citations.ts (check)
+src/lib/answer/       providers.ts (Ollama, Claude), prompt.ts, answer.ts (pipeline), citations.ts (check),
+                      followup.ts (rewrite follow-ups into standalone questions)
 src/lib/eval/         score.ts, judge.ts, run.ts, store.ts, history.ts (the eval suite and its page)
 src/lib/mcp/          server.ts (the four MCP tools)
 evals/                questions.json, runs/ (saved eval runs); lab-docs/ and runs/lab-docs/ for the lab vault
-src/components/       Ask (chat + source panel), NoteLines, SearchForm, Snippet, Nav
+src/components/       Ask (chat + source panel), NoteLines, SearchForm, Snippet, Nav, VaultSwitch
 src/test/db.ts        throwaway databases for integration tests
 sample-vault/         sample vault (public-domain stories)
 lab-docs/             second sample vault (a fictional weathering-test lab)
@@ -170,7 +189,7 @@ lab-docs/             second sample vault (a fictional weathering-test lab)
 
 **Sherlock Holmes** (`sample-vault/`): 57 notes on *The Adventures of Sherlock Holmes* (Arthur Conan Doyle, 1892): the twelve stories, the characters, places and themes, all cross-linked with `[[wikilinks]]`. The notes are original summaries. The book is public domain ([Project Gutenberg #1661](https://www.gutenberg.org/ebooks/1661)).
 
-**Lab docs** (`lab-docs/`): 19 documents for Cinderbrook Weathering Lab, a made-up lab that runs UV, xenon arc and salt fog exposure tests. Procedures, sample handling, safety rules and customer FAQs. One document is deliberately out of date: the 2023 edition of the customer FAQ gives an old salt fog duration and sample retention period, so the eval can check whether answers follow the current procedure. The lab, its staff and its numbers are invented; nothing in it comes from a real standard or company.
+**Lab docs** (`lab-docs/`): 19 documents for Cinderbrook Weathering Lab, a made-up lab that runs UV, xenon arc and salt fog exposure tests. Procedures, sample handling, safety rules and customer FAQs. One document is deliberately out of date: the 2023 edition of the customer FAQ gives an old salt fog duration, sample retention period, report time and rush policy, so the eval can check whether answers follow the current procedure. The lab, its staff and its numbers are invented; nothing in it comes from a real standard or company.
 
 ## Privacy and security
 
