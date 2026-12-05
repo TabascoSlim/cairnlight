@@ -167,4 +167,28 @@ describe.skipIf(!up)("ingestVault (Postgres)", () => {
     );
     expect(rows.map((r) => r.path)).toEqual(["A/Twin.md", "Deep/er/Twin.md"]);
   });
+
+  it("adds a vault's tag fields as tags, re-reading every note once when the fields change", async () => {
+    await write("Speeches/Moon.md", "---\ntags: [speech]\ntopics: [space, Science]\ntone: hopeful\n---\n# Moon\nWe choose to go.");
+    const first = await ingestVault(pool, root, { tagFields: ["topics", "tone"] });
+    expect(first).toMatchObject({ added: 1, unchanged: 0 });
+    expect(first.updated).toBe(first.found - 1);
+    const { rows } = await pool.query("SELECT tags FROM notes WHERE title = 'Moon'");
+    expect(rows[0].tags).toEqual(["speech", "space", "Science", "hopeful"]);
+    expect(await ingestVault(pool, root, { tagFields: ["topics", "tone"] })).toMatchObject({ updated: 0, added: 0 });
+
+    const { notesWithTag, tagCounts, tagsByField } = await import("../search/tags");
+    expect((await notesWithTag(pool, "#SPACE")).map((n) => n.title)).toEqual(["Moon"]);
+    expect(await notesWithTag(pool, "spac_")).toEqual([]); // typed text is matched literally
+    expect(await notesWithTag(pool, "  ")).toEqual([]);
+    expect(await tagCounts(pool)).toContainEqual({ tag: "index", notes: 1 });
+    expect(await tagsByField(pool, ["topics", "tone"])).toEqual([
+      { field: "topics", tags: [{ tag: "Science", notes: 1 }, { tag: "space", notes: 1 }] },
+      { field: "tone", tags: [{ tag: "hopeful", notes: 1 }] },
+    ]);
+
+    // Dropping the fields goes back to the plain hash, so other vaults' notes are never re-read for nothing.
+    expect(await ingestVault(pool, root)).toMatchObject({ updated: first.found, added: 0 });
+    expect(await notesWithTag(pool, "space")).toEqual([]);
+  });
 });

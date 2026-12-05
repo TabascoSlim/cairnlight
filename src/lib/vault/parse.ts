@@ -57,7 +57,15 @@ export interface ParsedNote {
   codeBlocks: { startLine: number; endLine: number }[];
 }
 
-export function parseNote(content: string): ParsedNote {
+export interface ParseOptions {
+  /**
+   * More front matter fields whose values count as tags, e.g. ["topics", "tone"].
+   * Only "tags" and "tag" count when this is empty, as in Obsidian.
+   */
+  tagFields?: readonly string[];
+}
+
+export function parseNote(content: string, { tagFields = [] }: ParseOptions = {}): ParsedNote {
   const lines = content.replace(/^﻿/, "").split(/\r?\n/);
   const fm = readFrontMatter(lines);
 
@@ -111,7 +119,11 @@ export function parseNote(content: string): ParsedNote {
   }
   if (fence) codeBlocks.push({ startLine: fence.startLine, endLine: lines.length });
 
-  const frontMatterTags = uniqueCaseless(toStringList(fm.data.tags ?? fm.data.tag, /[,\s]+/).map(stripHash));
+  const frontMatterTags = uniqueCaseless(
+    [fm.data.tags ?? fm.data.tag, ...tagFields.map((f) => fm.data[f])]
+      .flatMap((v) => toStringList(v, /[,\s]+/))
+      .map(stripHash),
+  );
   return {
     frontMatter: fm.data,
     ...(fm.error !== undefined && { frontMatterError: fm.error }),

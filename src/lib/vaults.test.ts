@@ -20,6 +20,14 @@ describe("vaults", () => {
     expect(new Set(all).size).toBe(all.length);
   });
 
+  it("keeps the shared answer prompt for the Sherlock and lab-docs vaults", () => {
+    expect(vaultById("sherlock").answerStyle).toBeUndefined();
+    expect(vaultById("lab-docs").answerStyle).toBeUndefined();
+    expect(vaultById("sherlock").tagFields).toBeUndefined();
+    expect(vaultById("lab-docs").tagFields).toBeUndefined();
+    expect(vaultById("speech-library").answerStyle?.byline?.("1962-09-12_kennedy_rice")).toBe("John F. Kennedy, September 12, 1962");
+  });
+
   it("falls back to the default vault for unknown ids", () => {
     expect(vaultById("lab-docs").id).toBe("lab-docs");
     expect(vaultById("nope")).toBe(DEFAULT_VAULT);

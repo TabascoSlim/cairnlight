@@ -5,6 +5,7 @@ import { readFile } from "node:fs/promises";
 import type { Pool } from "pg";
 import { answerQuestion } from "../answer/answer";
 import type { Provider } from "../answer/providers";
+import type { AnswerStyle } from "../answer/prompt";
 import { search, type SearchMode } from "../search/search";
 import { judgeAnswer } from "./judge";
 import { TOP_K, type Category, type QuestionResult } from "./score";
@@ -37,7 +38,7 @@ const MODES: SearchMode[] = ["hybrid", "keyword", "semantic"];
 export async function runQuestion(
   pool: Pool,
   q: EvalQuestion,
-  opts: { provider: Provider; judge?: Provider },
+  opts: { provider: Provider; judge?: Provider; style?: AnswerStyle },
 ): Promise<QuestionResult> {
   const [hybrid, keyword, semantic] = await Promise.all(
     MODES.map(async (mode) => (await search(pool, q.question, { mode, limit: TOP_K })).map((r) => r.title)),
@@ -54,7 +55,7 @@ export async function runQuestion(
 
   const passages = new Map<number, string>();
   const titles: string[] = [];
-  for await (const event of answerQuestion(pool, q.question, { provider: opts.provider })) {
+  for await (const event of answerQuestion(pool, q.question, { provider: opts.provider, style: opts.style })) {
     if (event.type === "sources") {
       for (const s of event.sources) {
         passages.set(s.n, s.text);
@@ -92,7 +93,7 @@ export async function runQuestion(
 export async function runEval(
   pool: Pool,
   questions: EvalQuestion[],
-  opts: { provider: Provider; judge?: Provider; onResult?: (r: QuestionResult, i: number) => void },
+  opts: { provider: Provider; judge?: Provider; style?: AnswerStyle; onResult?: (r: QuestionResult, i: number) => void },
 ): Promise<QuestionResult[]> {
   const results: QuestionResult[] = [];
   for (const [i, q] of questions.entries()) {

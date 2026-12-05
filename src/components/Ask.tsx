@@ -302,7 +302,7 @@ function TurnView({
 
 const noteCache = new Map<number, Promise<NoteJson>>();
 
-function SourcePanel({ source, onClose }: { source: Passage; onClose: () => void }) {
+export function SourcePanel({ source, onClose }: { source: Passage; onClose: () => void }) {
   const [note, setNote] = useState<NoteJson | null>(null);
   const [error, setError] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -381,7 +381,7 @@ function SourcePanel({ source, onClose }: { source: Passage; onClose: () => void
 }
 
 /** Renders **bold** and *italic* from model output as elements, and [[wikilinks]] as plain text. Never parses HTML. */
-function InlineText({ text }: { text: string }) {
+export function InlineText({ text }: { text: string }) {
   const parts = plainWikilinks(text).split(/(\*\*[^*\n]+\*\*|\*[^*\s][^*\n]*\*)/g);
   return (
     <>

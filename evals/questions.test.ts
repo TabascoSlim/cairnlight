@@ -13,6 +13,7 @@ import type { EvalQuestion } from "@/lib/eval/run";
 const MIX: Record<string, [number, number, number, number, number]> = {
   sherlock: [15, 10, 8, 8, 0],
   "lab-docs": [6, 2, 2, 5, 3],
+  "speech-library": [5, 0, 2, 3, 0],
 };
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

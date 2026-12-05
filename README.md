@@ -18,9 +18,9 @@ Search is hybrid: Postgres full-text search for exact names and terms, plus mean
 
 Ask a question at `/ask` and get a streamed answer where every claim cites a passage as [1], [2]. Clicking a citation opens that note in a side panel with the passage highlighted. Follow-ups work too: "is it not 96 hours?" is rewritten into a full question using the previous turn, and the page shows what was searched. Citations to passages that weren't sent are stripped before you see them, and when the notes don't hold the answer, it says "I don't know based on your notes." instead of guessing. Answers come from a local model through [Ollama](https://ollama.com) by default, so nothing leaves your machine. Set an Anthropic API key to use Claude instead.
 
-On the 57-note sample vault: 400 links resolved (2 point at notes that don't exist yet), 185 passages, all embedded in about 4 seconds, 344 tests passing.
+On the 57-note sample vault: 400 links resolved (2 point at notes that don't exist yet), 185 passages, all embedded in about 4 seconds, 389 tests passing.
 
-Two sample vaults ship with it, each in its own Postgres database: the Sherlock Holmes study notes, and `lab-docs`, the document library of a fictional weathering-test lab. Switch between them at the top right of any page; search, answers, notes and evals all follow the selected vault.
+Three sample vaults ship with it, each in its own Postgres database: the Sherlock Holmes study notes; `lab-docs`, the document library of a fictional weathering-test lab; and `speech-library`, 50 U.S. presidential speeches (see [Speech library demo](#speech-library-demo)). Switch between them at the top right of any page; search, answers, notes and evals all follow the selected vault.
 
 Claude Desktop can use the same notes through Cairnlight's read-only MCP server: search, read a note, list backlinks, or ask for a cited answer.
 
@@ -50,6 +50,45 @@ How it works and why it's built this way: [docs/DESIGN.md](docs/DESIGN.md).
 **One change, measured.** The first run refused three answerable linked questions. In each, one long note filled most of the passages sent to the model, and the link step followed the wrong link. Capping each note at three passages and choosing the linked passage closest to the question raised linked context from 80% to 90%, cut false refusals from 3 to 2, and lifted correctness from 92% to 94%. Both runs are in [evals/runs/](evals/runs/).
 
 The `/evals` page shows every saved run: the score table with changes since the previous run, a chart of scores over time, and each question with what search found, what was sent to the model, the answer and the judge's verdict. How the scores are computed: [docs/DESIGN.md](docs/DESIGN.md#evals).
+
+## Speech library demo
+
+The third sample vault, `speech-library/`, is a small version of a real communications job: turning years of a leader's speeches into organized, AI-ready data, then helping writers draft faster from it. It holds 50 U.S. presidential speeches from 1949 to 2017, by 11 presidents from Truman to Obama: inaugurals, State of the Union addresses, farewells, disaster and memorial addresses, commencements, and space speeches. Works of the U.S. federal government are public domain, and every transcript comes from the *Public Papers of the Presidents* on [GovInfo](https://www.govinfo.gov), with no third-party notes or commentary.
+
+**Data prep.** 32 speeches (1991–2017) were published as text and cleaned by script. 18 older ones (1949–1979) exist only as scanned books, so their text was read from the scan, put back in reading order across two columns, and corrected by hand where the scan misread a word. Every correction is listed in `scripts/speech-library/ocr_corrections.tsv`, and rebuilding all 50 files from the original downloads gives the same files byte for byte.
+
+**Naming and tagging.** [docs/SPEECH_RULES.md](docs/SPEECH_RULES.md) is a one-page rulebook: file names like `1961-01-20_kennedy_inaugural.md`, and front matter with date, speaker, event type, audience, up to three topics, and tone, each from a fixed list. `npm run check:speeches` checks every file against the rules and lists any that break them. The tags also work in search: a tag with no search words, such as `#space`, lists every speech tagged with it, and an empty Search page shows every tag grouped by field.
+
+**Cited answers.** Ask "What has been said about the space program?" and every sentence names the speaker and year and cites the exact passage, which opens with the lines highlighted.
+
+**Draft in their voice.** The Draft page takes a speaker and a topic, finds that speaker's three most similar past speeches, and writes a short opening paragraph in their style. The result is labeled as a draft for a human to edit, and shows which passages it drew on. Before you see it, it is checked for sentences without a citation, quotations that aren't in any passage, and runs of 8 or more words copied straight from a speech.
+
+**Evals.** 10 hand-checked questions, including 3 the speeches can't answer (artificial intelligence, COVID-19, Bitcoin). First run, with Llama 3.1 8B answering and judging locally:
+
+| Score | Speech library |
+| --- | --- |
+| Retrieval hit rate (right speech in the top 5) | 86% (6/7) |
+| Citations point at passages that were sent | 100% (7/7) |
+| Groundedness (cited claims supported by their passage) | 92% (12/13) |
+| Answer correctness (judge vs reference answer) | 92% (5.5/6) |
+| Honest "I don't know" on unanswerable questions | 100% (3/3) |
+| False refusals on answerable questions (lower is better) | 0% (0/7) |
+
+The one miss is the broad space question: the top 5 results came only from the 2004 and 2010 space speeches, because Kennedy's Rice University speech never says "space program". The judge's one "unsupported" verdict was wrong when checked by hand: the passage it was given does say it.
+
+### How I split the work
+
+I chose the project and its goal: a demo that mirrors a corporate communications role, built on public-domain speeches so it can be shared. I broke it into six steps (the library, the rulebook and checker, cited answers, drafting, evals, this README) and set the rules up front: plain transcripts only, no changes to the existing vaults or their scores, and nothing committed without my OK. I picked the source and the mix of presidents, and tested every step myself before moving on.
+
+Claude wrote most of the code and the data scripts, proposed the tag lists and eval questions for me to review, and explained each step before doing it.
+
+**Problems testing found, and how they were fixed:**
+
+1. **A draft made up a quotation.** A Kennedy-style draft quoted a line that isn't in any of the passages and cited it anyway. The prompt now says not to quote anyone, and every draft is checked for quotations that don't appear in its passages. Before the change, 1 of 6 test drafts had an invented quote; after, 0 of 6.
+2. **The page layout broke sentences in two.** In the published XML, a page break can split one paragraph, and line ends split words ("dis- pute"). The cleaning script now rejoins both, and a full rebuild confirmed no words were lost.
+3. **A hidden index tag leaked into a speech.** The Columbia address listed "Laurel Clark; Blair Salton Capt. David Brown": the end of her full name, left over from a broken tag in the source file. The cleaning script now drops it, and a scan of every downloaded file found no other case.
+4. **Topic tags didn't work in search.** Filtering by `#space` returned nothing, because topics were stored as data, not tags. The speech vault now treats its topic, event, audience and tone fields as tags; the other vaults are unchanged.
+5. **The eval judge isn't fully reliable.** It marked one true claim as unsupported and returned an unreadable verdict on another question. I check its calls by hand before trusting a score.
 
 ## How I built this with AI
 
@@ -154,19 +193,20 @@ Re-running `npm run ingest` skips notes whose content hasn't changed (sha256) an
 | `npm run ingest` | Load a vault folder: notes, links, passages and embeddings |
 | `npm run eval` | Run the eval suite and save the scores (`--no-judge`, `--only=D01,L03`, `--label=...`) |
 | `npm run mcp` | The MCP server over stdio (for Claude Desktop) |
+| `npm run check:speeches` | Check every speech file against [docs/SPEECH_RULES.md](docs/SPEECH_RULES.md) and list any that break a rule |
 | `npm test` | Vitest unit tests |
 | `npm run typecheck` | Generate Next route types, then `tsc` |
 | `npm run lint` | ESLint |
 
-`ingest`, `eval` and `mcp` take `--vault=lab-docs` (or `CAIRNLIGHT_VAULT=lab-docs`); the default is the Sherlock vault.
+`ingest`, `eval` and `mcp` take `--vault=lab-docs` or `--vault=speech-library` (or `CAIRNLIGHT_VAULT=...`); the default is the Sherlock vault.
 
 ## Layout
 
 ```
 db/migrations/        SQL migrations, applied in name order
 scripts/              migrate.ts, ingest.ts, eval.ts, mcp.ts (run with node + tsx)
-src/app/              Next.js App Router pages: / (all notes), /ask, /search, /evals, /notes/[id] (note + backlinks);
-                      /api/answer (streamed NDJSON), /api/search, /api/notes/[id]
+src/app/              Next.js App Router pages: / (all notes), /ask, /search, /evals, /draft, /notes/[id] (note + backlinks);
+                      /api/answer and /api/draft (streamed NDJSON), /api/search, /api/notes/[id]
 src/proxy.ts          runs before every request: local hosts only, no cross-site writes
 src/lib/db.ts         Postgres pools, one per vault
 src/lib/vaults.ts     the vaults: folder, database, questions, runs folder and example questions of each
@@ -180,11 +220,15 @@ src/lib/answer/       providers.ts (Ollama, Claude), prompt.ts, answer.ts (pipel
                       followup.ts (rewrite follow-ups into standalone questions)
 src/lib/eval/         score.ts, judge.ts, run.ts, store.ts, history.ts (the eval suite and its page)
 src/lib/mcp/          server.ts (the four MCP tools)
-evals/                questions.json, runs/ (saved eval runs); lab-docs/ and runs/lab-docs/ for the lab vault
+src/lib/speeches/     rules.ts (the speech naming and tagging rules), speakers.ts
+src/lib/draft/        draft.ts (draft in their voice: similar speeches, prompt, checks)
+evals/                questions.json, runs/ (saved eval runs); lab-docs/ and speech-library/, with their runs in runs/<vault>/
 src/components/       Ask (chat + source panel), NoteLines, SearchForm, Snippet, Nav, VaultSwitch
 src/test/db.ts        throwaway databases for integration tests
 sample-vault/         sample vault (public-domain stories)
 lab-docs/             second sample vault (a fictional weathering-test lab)
+speech-library/       third sample vault (50 public-domain presidential speeches)
+scripts/speech-library/  how the speeches were downloaded, cleaned and tagged
 ```
 
 ## Sample vaults
@@ -192,6 +236,8 @@ lab-docs/             second sample vault (a fictional weathering-test lab)
 **Sherlock Holmes** (`sample-vault/`): 57 notes on *The Adventures of Sherlock Holmes* (Arthur Conan Doyle, 1892): the twelve stories, the characters, places and themes, all cross-linked with `[[wikilinks]]`. The notes are original summaries. The book is public domain ([Project Gutenberg #1661](https://www.gutenberg.org/ebooks/1661)).
 
 **Lab docs** (`lab-docs/`): 19 documents for Cinderbrook Weathering Lab, a made-up lab that runs UV, xenon arc and salt fog exposure tests. Procedures, sample handling, safety rules and customer FAQs. One document is deliberately out of date: the 2023 edition of the customer FAQ gives an old salt fog duration, sample retention period, report time and rush policy, so the eval can check whether answers follow the current procedure. The lab, its staff and its numbers are invented; nothing in it comes from a real standard or company.
+
+**Speech library** (`speech-library/`): 50 U.S. presidential speeches, 1949–2017, from the *Public Papers of the Presidents* on GovInfo. Works of the U.S. federal government are public domain. How they were chosen, cleaned and tagged: [Speech library demo](#speech-library-demo) and [scripts/speech-library/](scripts/speech-library/).
 
 ## Privacy and security
 

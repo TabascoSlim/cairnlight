@@ -22,7 +22,7 @@ async function main() {
   const pool = poolFor(vault);
   await migrate(pool);
 
-  const s = await ingestVault(pool, root, { force });
+  const s = await ingestVault(pool, root, { force, tagFields: vault.tagFields });
   console.log(`vault ${vault.id}: found ${s.found} notes in ${root}`);
   console.log(`added ${s.added}, updated ${s.updated}, unchanged ${s.unchanged}, removed ${s.removed}`);
   console.log(`${s.links} links (${s.unresolvedLinks} to notes that don't exist, ${s.attachmentLinks} to attachments), ${s.chunks} chunks, ${s.embedded} embedded`);

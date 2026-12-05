@@ -15,6 +15,7 @@ import { Pool } from "pg";
 import { z } from "zod";
 import { MAX_QUESTION_CHARS, answerQuestion } from "../answer/answer";
 import { selectProvider, type Provider } from "../answer/providers";
+import type { AnswerStyle } from "../answer/prompt";
 import { findNoteByName, getBacklinks, getOutgoingLinks, similarNoteTitles, type Note } from "../notes";
 import { HIGHLIGHT_END, HIGHLIGHT_START, search } from "../search/search";
 
@@ -41,7 +42,13 @@ function cap(t: string): string {
 const trail = (title: string, headingPath: string[]) =>
   (headingPath[0] === title ? headingPath : [title, ...headingPath]).join(" › ");
 
-export function createCairnlightServer(opts: { pool: Pool; version: string; provider?: () => Provider }): McpServer {
+export function createCairnlightServer(opts: {
+  pool: Pool;
+  version: string;
+  provider?: () => Provider;
+  /** The vault's extra answer rules, if it has any. */
+  style?: AnswerStyle;
+}): McpServer {
   const { pool } = opts;
   const provider = opts.provider ?? (() => selectProvider());
   const server = new McpServer(
@@ -184,7 +191,7 @@ export function createCairnlightServer(opts: { pool: Pool; version: string; prov
     },
     guard(async ({ question }) => {
       let sources: { n: number; title: string; headingPath: string[]; startLine: number; endLine: number }[] = [];
-      for await (const event of answerQuestion(pool, question, { provider: provider() })) {
+      for await (const event of answerQuestion(pool, question, { provider: provider(), style: opts.style })) {
         if (event.type === "sources") sources = event.sources;
         if (event.type === "error") return text(event.message, true);
         if (event.type === "done") {

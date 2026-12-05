@@ -32,6 +32,16 @@ describe("buildPrompt", () => {
     );
   });
 
+  it("adds a vault's byline and guidance, and leaves the shared rules alone", () => {
+    const style = { guidance: "Name the speaker.", byline: (t: string) => (t === "Note 1" ? "Someone, May 1, 2000" : undefined) };
+    const plain = buildPrompt("Who left?", [passage(1), passage(2)]);
+    const styled = buildPrompt("Who left?", [passage(1), passage(2)], style);
+    expect(styled.system).toBe(plain.system);
+    expect(styled.user).toContain("[1] Note 1 › Section (Someone, May 1, 2000; lines 3–5)");
+    expect(styled.user).toContain("[2] Note 2 › Section (lines 3–5)");
+    expect(styled.user.endsWith("Name the speaker.\n\nQuestion: Who left?")).toBe(true);
+  });
+
   it("adds the note title when the heading path doesn't start with it", () => {
     const { user } = buildPrompt("q", [passage(1, { headingPath: ["Intro"] }), passage(2, { headingPath: [] })]);
     expect(user).toContain("[1] Note 1 › Intro (lines 3–5)");

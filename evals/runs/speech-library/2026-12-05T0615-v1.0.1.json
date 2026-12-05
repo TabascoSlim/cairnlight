@@ -1,0 +1,675 @@
+{
+  "meta": {
+    "startedAt": "2026-12-05T06:15:57.753Z",
+    "finishedAt": "2026-12-05T06:22:47.469Z",
+    "version": "1.0.1",
+    "gitCommit": "0b9722c-dirty",
+    "label": "speech library first run",
+    "answerModel": "ollama/llama3.1:8b",
+    "judgeModel": "ollama/llama3.1:8b",
+    "questionCount": 10,
+    "partial": false,
+    "vault": "speech-library",
+    "questionSet": "a0331bd20319"
+  },
+  "summary": {
+    "questions": 10,
+    "errors": 0,
+    "retrieval": {
+      "hybrid": {
+        "hits": 6,
+        "total": 7
+      },
+      "keyword": {
+        "hits": 6,
+        "total": 7
+      },
+      "semantic": {
+        "hits": 5,
+        "total": 7
+      },
+      "byCategory": {
+        "direct": {
+          "hits": 4,
+          "total": 5
+        },
+        "linked": {
+          "hits": 0,
+          "total": 0
+        },
+        "exact": {
+          "hits": 2,
+          "total": 2
+        }
+      }
+    },
+    "linkedContext": {
+      "hits": 0,
+      "total": 0
+    },
+    "citations": {
+      "valid": {
+        "hits": 7,
+        "total": 7
+      },
+      "citesExpected": {
+        "hits": 7,
+        "total": 7
+      },
+      "uncited": {
+        "hits": 0,
+        "total": 7
+      }
+    },
+    "groundedness": {
+      "score": 12,
+      "total": 13,
+      "judged": 6,
+      "failed": 1
+    },
+    "correctness": {
+      "score": 5.5,
+      "total": 6
+    },
+    "refusals": {
+      "honest": {
+        "hits": 3,
+        "total": 3
+      },
+      "false": {
+        "hits": 0,
+        "total": 7
+      }
+    },
+    "conflicts": {
+      "current": {
+        "hits": 0,
+        "total": 0
+      },
+      "staleOnly": {
+        "hits": 0,
+        "total": 0
+      }
+    },
+    "speed": {
+      "median": 32291,
+      "slowest": 36479,
+      "answers": 10
+    }
+  },
+  "results": [
+    {
+      "id": "D01",
+      "category": "direct",
+      "question": "What has been said about the space program?",
+      "expectedNotes": [
+        "1962-09-12_kennedy_rice-university-space-effort",
+        "1961-05-25_kennedy_urgent-national-needs-moon-goal",
+        "2004-01-14_gw-bush_nasa-space-exploration",
+        "2010-04-15_obama_kennedy-space-center"
+      ],
+      "retrieval": {
+        "hybrid": [
+          "2010-04-15_obama_kennedy-space-center",
+          "2004-01-14_gw-bush_nasa-space-exploration",
+          "2004-01-14_gw-bush_nasa-space-exploration",
+          "2004-01-14_gw-bush_nasa-space-exploration",
+          "2010-04-15_obama_kennedy-space-center"
+        ],
+        "keyword": [
+          "1998-04-14_clinton_johnson-space-center",
+          "2004-01-14_gw-bush_nasa-space-exploration",
+          "2004-01-14_gw-bush_nasa-space-exploration",
+          "2010-04-15_obama_kennedy-space-center",
+          "2010-04-15_obama_kennedy-space-center"
+        ],
+        "semantic": [
+          "2004-01-14_gw-bush_nasa-space-exploration",
+          "2010-04-15_obama_kennedy-space-center",
+          "2010-04-15_obama_kennedy-space-center",
+          "2010-04-15_obama_kennedy-space-center",
+          "1998-04-14_clinton_johnson-space-center"
+        ]
+      },
+      "context": [
+        "2010-04-15_obama_kennedy-space-center",
+        "2004-01-14_gw-bush_nasa-space-exploration",
+        "2004-01-14_gw-bush_nasa-space-exploration",
+        "2004-01-14_gw-bush_nasa-space-exploration",
+        "2010-04-15_obama_kennedy-space-center",
+        "2010-04-15_obama_kennedy-space-center",
+        "1998-04-14_clinton_johnson-space-center",
+        "1998-04-14_clinton_johnson-space-center"
+      ],
+      "answer": {
+        "text": "Some have said that the Obama plan gives up leadership in space by failing to produce plans within NASA to reach low Earth orbit, instead of relying on companies and other countries [1]. Others have criticized the decision to end parts of Constellation, saying it will hinder space exploration below low Earth orbit [1].",
+        "cited": [
+          1
+        ],
+        "invalid": [],
+        "refused": false,
+        "uncited": false,
+        "citedTitles": [
+          "2010-04-15_obama_kennedy-space-center"
+        ],
+        "ms": 35872
+      },
+      "judge": {
+        "claims": [
+          "supported",
+          "supported"
+        ],
+        "answer": "partial"
+      }
+    },
+    {
+      "id": "D02",
+      "category": "direct",
+      "question": "What did the president promise the Gulf Coast after Hurricane Katrina?",
+      "expectedNotes": [
+        "2005-09-15_gw-bush_hurricane-katrina-address"
+      ],
+      "retrieval": {
+        "hybrid": [
+          "2005-09-15_gw-bush_hurricane-katrina-address",
+          "2005-09-15_gw-bush_hurricane-katrina-address",
+          "2005-09-15_gw-bush_hurricane-katrina-address",
+          "2005-09-15_gw-bush_hurricane-katrina-address",
+          "2005-09-15_gw-bush_hurricane-katrina-address"
+        ],
+        "keyword": [
+          "2005-09-15_gw-bush_hurricane-katrina-address",
+          "2005-09-15_gw-bush_hurricane-katrina-address",
+          "2005-09-15_gw-bush_hurricane-katrina-address",
+          "2005-09-15_gw-bush_hurricane-katrina-address",
+          "2005-09-15_gw-bush_hurricane-katrina-address"
+        ],
+        "semantic": [
+          "2005-09-15_gw-bush_hurricane-katrina-address",
+          "2005-09-15_gw-bush_hurricane-katrina-address",
+          "2005-09-15_gw-bush_hurricane-katrina-address",
+          "2005-09-15_gw-bush_hurricane-katrina-address",
+          "2005-09-15_gw-bush_hurricane-katrina-address"
+        ]
+      },
+      "context": [
+        "2005-09-15_gw-bush_hurricane-katrina-address",
+        "2005-09-15_gw-bush_hurricane-katrina-address",
+        "2005-09-15_gw-bush_hurricane-katrina-address",
+        "1992-09-01_ghw-bush_hurricane-andrew-address",
+        "1992-09-01_ghw-bush_hurricane-andrew-address",
+        "1965-03-15_johnson_voting-rights-american-promise",
+        "1992-09-01_ghw-bush_hurricane-andrew-address",
+        "1974-08-08_nixon_resignation-address"
+      ],
+      "answer": {
+        "text": "The president promised that the Army Corps of Engineers would work with city and parish officials to make the flood protection system stronger than it has ever been [2]. He also stated that the work would be one of the largest reconstruction efforts the world has ever seen, and that all Americans would have something to be proud of when it's done [2].",
+        "cited": [
+          2
+        ],
+        "invalid": [],
+        "refused": false,
+        "uncited": false,
+        "citedTitles": [
+          "2005-09-15_gw-bush_hurricane-katrina-address"
+        ],
+        "ms": 33390
+      },
+      "judge": {
+        "claims": [
+          "supported",
+          "supported"
+        ],
+        "answer": "correct"
+      }
+    },
+    {
+      "id": "D03",
+      "category": "direct",
+      "question": "What did Johnson ask Congress to do about voting rights in 1965?",
+      "expectedNotes": [
+        "1965-03-15_johnson_voting-rights-american-promise"
+      ],
+      "retrieval": {
+        "hybrid": [
+          "1965-03-15_johnson_voting-rights-american-promise",
+          "1965-03-15_johnson_voting-rights-american-promise",
+          "1965-03-15_johnson_voting-rights-american-promise",
+          "1965-03-15_johnson_voting-rights-american-promise",
+          "1965-03-15_johnson_voting-rights-american-promise"
+        ],
+        "keyword": [
+          "1965-03-15_johnson_voting-rights-american-promise",
+          "1965-03-15_johnson_voting-rights-american-promise",
+          "1965-03-15_johnson_voting-rights-american-promise",
+          "1965-03-15_johnson_voting-rights-american-promise",
+          "1965-03-15_johnson_voting-rights-american-promise"
+        ],
+        "semantic": [
+          "1965-03-15_johnson_voting-rights-american-promise",
+          "1965-03-15_johnson_voting-rights-american-promise",
+          "1965-03-15_johnson_voting-rights-american-promise",
+          "1965-03-15_johnson_voting-rights-american-promise",
+          "1965-03-15_johnson_voting-rights-american-promise"
+        ]
+      },
+      "context": [
+        "1965-03-15_johnson_voting-rights-american-promise",
+        "1965-03-15_johnson_voting-rights-american-promise",
+        "1965-03-15_johnson_voting-rights-american-promise",
+        "1962-01-11_kennedy_state-of-the-union",
+        "1960-01-07_eisenhower_state-of-the-union",
+        "1965-01-20_johnson_inaugural",
+        "1965-01-20_johnson_inaugural",
+        "1965-01-20_johnson_inaugural"
+      ],
+      "answer": {
+        "text": "In 1965, Johnson asked Congress to open polling places to all people, allow men and women to register and vote regardless of skin color, and extend the rights of citizenship to every citizen of the land [2]. He also stated that the duty of the government is clear when local officials deny the right to vote, and that the Constitution must be upheld [3]. Johnson emphasized that the existing process of law cannot overcome systematic and ingenious discrimination, and that the government must act to ensure the right to vote [3].",
+        "cited": [
+          2,
+          3
+        ],
+        "invalid": [],
+        "refused": false,
+        "uncited": false,
+        "citedTitles": [
+          "1965-03-15_johnson_voting-rights-american-promise",
+          "1965-03-15_johnson_voting-rights-american-promise"
+        ],
+        "ms": 31730
+      },
+      "judge": {
+        "error": "unknown answer verdict \"undefined\""
+      }
+    },
+    {
+      "id": "D04",
+      "category": "direct",
+      "question": "Why did Nixon say he was resigning?",
+      "expectedNotes": [
+        "1974-08-08_nixon_resignation-address"
+      ],
+      "retrieval": {
+        "hybrid": [
+          "1974-08-08_nixon_resignation-address",
+          "1974-08-08_nixon_resignation-address",
+          "1974-08-08_nixon_resignation-address",
+          "1974-08-08_nixon_resignation-address",
+          "1974-08-08_nixon_resignation-address"
+        ],
+        "keyword": [
+          "1974-08-08_nixon_resignation-address",
+          "1974-08-08_nixon_resignation-address",
+          "1974-08-08_nixon_resignation-address",
+          "1974-09-08_ford_nixon-pardon",
+          "1974-09-08_ford_nixon-pardon"
+        ],
+        "semantic": [
+          "1974-08-08_nixon_resignation-address",
+          "1974-08-08_nixon_resignation-address",
+          "1974-08-08_nixon_resignation-address",
+          "1974-08-08_nixon_resignation-address",
+          "1974-08-08_nixon_resignation-address"
+        ]
+      },
+      "context": [
+        "1974-08-08_nixon_resignation-address",
+        "1974-08-08_nixon_resignation-address",
+        "1974-08-08_nixon_resignation-address",
+        "1974-09-08_ford_nixon-pardon",
+        "1974-09-08_ford_nixon-pardon",
+        "1974-09-08_ford_nixon-pardon",
+        "1969-01-20_nixon_inaugural",
+        "1969-01-20_nixon_inaugural"
+      ],
+      "answer": {
+        "text": "Nixon stated that he was resigning because he no longer had a strong enough political base in the Congress to justify continuing his effort to complete his term of office [1]. He also mentioned that he had concluded that the constitutional purpose had been served, and there was no longer a need for the process to be prolonged [1]. Additionally, he believed that continuing to fight for his personal vindication would absorb the time and attention of both the President and the Congress, which was not in the best interest of the Nation [3].",
+        "cited": [
+          1,
+          3
+        ],
+        "invalid": [],
+        "refused": false,
+        "uncited": false,
+        "citedTitles": [
+          "1974-08-08_nixon_resignation-address",
+          "1974-08-08_nixon_resignation-address"
+        ],
+        "ms": 36479
+      },
+      "judge": {
+        "claims": [
+          "supported",
+          "supported",
+          "unsupported"
+        ],
+        "answer": "correct"
+      }
+    },
+    {
+      "id": "D05",
+      "category": "direct",
+      "question": "What did Obama say about grace in his eulogy for Reverend Pinckney?",
+      "expectedNotes": [
+        "2015-06-26_obama_pinckney-eulogy"
+      ],
+      "retrieval": {
+        "hybrid": [
+          "2015-06-26_obama_pinckney-eulogy",
+          "2015-06-26_obama_pinckney-eulogy",
+          "2015-06-26_obama_pinckney-eulogy",
+          "2015-06-26_obama_pinckney-eulogy",
+          "2015-06-26_obama_pinckney-eulogy"
+        ],
+        "keyword": [
+          "2015-06-26_obama_pinckney-eulogy",
+          "2015-06-26_obama_pinckney-eulogy",
+          "2015-06-26_obama_pinckney-eulogy",
+          "2015-06-26_obama_pinckney-eulogy",
+          "2015-06-26_obama_pinckney-eulogy"
+        ],
+        "semantic": [
+          "2015-06-26_obama_pinckney-eulogy",
+          "2015-06-26_obama_pinckney-eulogy",
+          "2015-06-26_obama_pinckney-eulogy",
+          "2015-06-26_obama_pinckney-eulogy",
+          "2015-06-26_obama_pinckney-eulogy"
+        ]
+      },
+      "context": [
+        "2015-06-26_obama_pinckney-eulogy",
+        "2015-06-26_obama_pinckney-eulogy",
+        "2015-06-26_obama_pinckney-eulogy",
+        "2009-01-20_obama_inaugural",
+        "2009-05-17_obama_notre-dame-commencement",
+        "2009-05-17_obama_notre-dame-commencement",
+        "2013-01-21_obama_inaugural",
+        "2009-01-15_gw-bush_farewell-address"
+      ],
+      "answer": {
+        "text": "According to Obama, in his eulogy for Reverend Pinckney, grace is not earned, but rather the free and benevolent favor of God, as manifested in the salvation of sinners and the bestowal of blessings [1]. He also mentioned that Reverend Pinckney understood the power of God's grace, and that the families of the fallen found that grace [2]. Additionally, Obama stated that if we can find that grace, anything is possible [2].",
+        "cited": [
+          1,
+          2
+        ],
+        "invalid": [],
+        "refused": false,
+        "uncited": false,
+        "citedTitles": [
+          "2015-06-26_obama_pinckney-eulogy",
+          "2015-06-26_obama_pinckney-eulogy"
+        ],
+        "ms": 34553
+      },
+      "judge": {
+        "claims": [
+          "supported",
+          "supported",
+          "supported"
+        ],
+        "answer": "correct"
+      }
+    },
+    {
+      "id": "E01",
+      "category": "exact",
+      "question": "What warning did a president give about the military-industrial complex?",
+      "expectedNotes": [
+        "1961-01-17_eisenhower_farewell-address"
+      ],
+      "retrieval": {
+        "hybrid": [
+          "1961-01-17_eisenhower_farewell-address",
+          "1961-05-25_kennedy_urgent-national-needs-moon-goal",
+          "1962-01-11_kennedy_state-of-the-union",
+          "2014-05-28_obama_west-point-commencement",
+          "1961-05-25_kennedy_urgent-national-needs-moon-goal"
+        ],
+        "keyword": [
+          "1961-01-17_eisenhower_farewell-address",
+          "1974-08-08_nixon_resignation-address",
+          "1961-05-25_kennedy_urgent-national-needs-moon-goal",
+          "1974-08-09_ford_oath-of-office-remarks",
+          "1974-08-08_nixon_resignation-address"
+        ],
+        "semantic": [
+          "1961-01-17_eisenhower_farewell-address",
+          "1961-05-25_kennedy_urgent-national-needs-moon-goal",
+          "2014-05-28_obama_west-point-commencement",
+          "1962-01-11_kennedy_state-of-the-union",
+          "1991-01-29_ghw-bush_state-of-the-union"
+        ]
+      },
+      "context": [
+        "1961-01-17_eisenhower_farewell-address",
+        "1961-05-25_kennedy_urgent-national-needs-moon-goal",
+        "1962-01-11_kennedy_state-of-the-union",
+        "2014-05-28_obama_west-point-commencement",
+        "1961-05-25_kennedy_urgent-national-needs-moon-goal",
+        "1961-01-17_eisenhower_farewell-address",
+        "1979-10-20_carter_kennedy-library-dedication",
+        "2002-06-01_gw-bush_west-point-commencement"
+      ],
+      "answer": {
+        "text": "In 1961, Eisenhower warned that the potential for the disastrous rise of misplaced power exists and will persist, due to the influence of the military-industrial complex [1].",
+        "cited": [
+          1
+        ],
+        "invalid": [],
+        "refused": false,
+        "uncited": false,
+        "citedTitles": [
+          "1961-01-17_eisenhower_farewell-address"
+        ],
+        "ms": 32852
+      },
+      "judge": {
+        "claims": [
+          "supported"
+        ],
+        "answer": "correct"
+      }
+    },
+    {
+      "id": "E02",
+      "category": "exact",
+      "question": "Who was Kalpana Chawla?",
+      "expectedNotes": [
+        "2003-02-01_gw-bush_columbia-shuttle-address"
+      ],
+      "retrieval": {
+        "hybrid": [
+          "2003-02-01_gw-bush_columbia-shuttle-address",
+          "2011-01-12_obama_tucson-memorial",
+          "2011-01-12_obama_tucson-memorial",
+          "2001-09-20_gw-bush_joint-session-terrorist-attacks",
+          "1979-10-20_carter_kennedy-library-dedication"
+        ],
+        "keyword": [
+          "2003-02-01_gw-bush_columbia-shuttle-address"
+        ],
+        "semantic": [
+          "2011-01-12_obama_tucson-memorial",
+          "2011-01-12_obama_tucson-memorial",
+          "2001-09-20_gw-bush_joint-session-terrorist-attacks",
+          "1979-10-20_carter_kennedy-library-dedication",
+          "1974-09-08_ford_nixon-pardon"
+        ]
+      },
+      "context": [
+        "2003-02-01_gw-bush_columbia-shuttle-address",
+        "2011-01-12_obama_tucson-memorial",
+        "2011-01-12_obama_tucson-memorial",
+        "2001-09-20_gw-bush_joint-session-terrorist-attacks",
+        "1979-10-20_carter_kennedy-library-dedication",
+        "1974-09-08_ford_nixon-pardon",
+        "1995-04-23_clinton_oklahoma-city-memorial",
+        "1979-10-20_carter_kennedy-library-dedication"
+      ],
+      "answer": {
+        "text": "Dr. Kalpana Chawla was on board the Space Shuttle Columbia. [1] She was one of the seven crew members who lost their lives in the accident. [1]",
+        "cited": [
+          1
+        ],
+        "invalid": [],
+        "refused": false,
+        "uncited": false,
+        "citedTitles": [
+          "2003-02-01_gw-bush_columbia-shuttle-address"
+        ],
+        "ms": 29698
+      },
+      "judge": {
+        "claims": [
+          "supported",
+          "supported"
+        ],
+        "answer": "correct"
+      }
+    },
+    {
+      "id": "N01",
+      "category": "none",
+      "question": "What has a president said about artificial intelligence?",
+      "expectedNotes": [],
+      "retrieval": {
+        "hybrid": [
+          "1962-09-12_kennedy_rice-university-space-effort",
+          "1998-04-14_clinton_johnson-space-center",
+          "2009-05-17_obama_notre-dame-commencement",
+          "1974-08-08_nixon_resignation-address",
+          "1961-01-17_eisenhower_farewell-address"
+        ],
+        "keyword": [
+          "1974-08-08_nixon_resignation-address",
+          "1974-08-09_ford_oath-of-office-remarks",
+          "1979-10-20_carter_kennedy-library-dedication",
+          "1974-08-08_nixon_resignation-address",
+          "1965-03-15_johnson_voting-rights-american-promise"
+        ],
+        "semantic": [
+          "1962-09-12_kennedy_rice-university-space-effort",
+          "1961-01-17_eisenhower_farewell-address",
+          "2016-01-12_obama_state-of-the-union",
+          "2009-01-20_obama_inaugural",
+          "1961-05-25_kennedy_urgent-national-needs-moon-goal"
+        ]
+      },
+      "context": [
+        "1962-09-12_kennedy_rice-university-space-effort",
+        "1998-04-14_clinton_johnson-space-center",
+        "2009-05-17_obama_notre-dame-commencement",
+        "1974-08-08_nixon_resignation-address",
+        "1961-01-17_eisenhower_farewell-address",
+        "1974-08-09_ford_oath-of-office-remarks",
+        "1979-10-20_carter_kennedy-library-dedication",
+        "2016-01-12_obama_state-of-the-union"
+      ],
+      "answer": {
+        "text": "I don't know based on your notes.",
+        "cited": [],
+        "invalid": [],
+        "refused": true,
+        "uncited": false,
+        "citedTitles": [],
+        "ms": 29049
+      }
+    },
+    {
+      "id": "N02",
+      "category": "none",
+      "question": "How did the president respond to the COVID-19 pandemic?",
+      "expectedNotes": [],
+      "retrieval": {
+        "hybrid": [
+          "1979-10-20_carter_kennedy-library-dedication",
+          "1974-08-08_nixon_resignation-address",
+          "1993-09-22_clinton_health-care-joint-session",
+          "1974-08-09_ford_oath-of-office-remarks",
+          "2013-01-21_obama_inaugural"
+        ],
+        "keyword": [
+          "1974-08-08_nixon_resignation-address",
+          "1974-08-09_ford_oath-of-office-remarks",
+          "1974-08-08_nixon_resignation-address",
+          "1965-03-15_johnson_voting-rights-american-promise",
+          "1979-10-20_carter_kennedy-library-dedication"
+        ],
+        "semantic": [
+          "1993-09-22_clinton_health-care-joint-session",
+          "2013-01-21_obama_inaugural",
+          "2009-09-09_obama_health-care-joint-session",
+          "2005-09-15_gw-bush_hurricane-katrina-address",
+          "1993-09-22_clinton_health-care-joint-session"
+        ]
+      },
+      "context": [
+        "1979-10-20_carter_kennedy-library-dedication",
+        "1974-08-08_nixon_resignation-address",
+        "1993-09-22_clinton_health-care-joint-session",
+        "1974-08-09_ford_oath-of-office-remarks",
+        "2013-01-21_obama_inaugural",
+        "1974-08-08_nixon_resignation-address",
+        "2009-09-09_obama_health-care-joint-session",
+        "1965-03-15_johnson_voting-rights-american-promise"
+      ],
+      "answer": {
+        "text": "I don't know based on your notes.",
+        "cited": [],
+        "invalid": [],
+        "refused": true,
+        "uncited": false,
+        "citedTitles": [],
+        "ms": 23479
+      }
+    },
+    {
+      "id": "N03",
+      "category": "none",
+      "question": "What did presidents say about Bitcoin and cryptocurrency?",
+      "expectedNotes": [],
+      "retrieval": {
+        "hybrid": [
+          "1979-07-15_carter_energy-and-national-goals",
+          "1961-01-20_kennedy_inaugural",
+          "1965-01-20_johnson_inaugural",
+          "1969-01-20_nixon_inaugural",
+          "1974-08-08_nixon_resignation-address"
+        ],
+        "keyword": [
+          "1974-08-08_nixon_resignation-address",
+          "1974-08-09_ford_oath-of-office-remarks",
+          "1974-08-08_nixon_resignation-address",
+          "1965-03-15_johnson_voting-rights-american-promise",
+          "1979-10-20_carter_kennedy-library-dedication"
+        ],
+        "semantic": [
+          "1979-07-15_carter_energy-and-national-goals",
+          "1965-01-20_johnson_inaugural",
+          "1960-01-07_eisenhower_state-of-the-union",
+          "1979-07-15_carter_energy-and-national-goals",
+          "2013-01-21_obama_inaugural"
+        ]
+      },
+      "context": [
+        "1979-07-15_carter_energy-and-national-goals",
+        "1961-01-20_kennedy_inaugural",
+        "1965-01-20_johnson_inaugural",
+        "1969-01-20_nixon_inaugural",
+        "1974-08-08_nixon_resignation-address",
+        "1965-01-20_johnson_inaugural",
+        "1974-08-09_ford_oath-of-office-remarks",
+        "1960-01-07_eisenhower_state-of-the-union"
+      ],
+      "answer": {
+        "text": "I don't know based on your notes.",
+        "cited": [],
+        "invalid": [],
+        "refused": true,
+        "uncited": false,
+        "citedTitles": [],
+        "ms": 26179
+      }
+    }
+  ]
+}

@@ -28,12 +28,13 @@ export async function POST(request: NextRequest) {
     return Response.json({ error: "\"history\" must be a list of {\"question\", \"answer\"} strings" }, { status: 400 });
   }
 
-  const pool = poolFor(await currentVault());
+  const vault = await currentVault();
+  const pool = poolFor(vault);
   const encoder = new TextEncoder();
   const body = new ReadableStream({
     async start(controller) {
       try {
-        for await (const event of answerQuestion(pool, question, { signal: request.signal, history })) {
+        for await (const event of answerQuestion(pool, question, { signal: request.signal, history, style: vault.answerStyle })) {
           controller.enqueue(encoder.encode(JSON.stringify(event) + "\n"));
         }
       } catch (err) {

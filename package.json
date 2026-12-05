@@ -12,6 +12,7 @@
     "ingest": "node --env-file-if-exists=.env --import tsx scripts/ingest.ts",
     "eval": "node --env-file-if-exists=.env --import tsx scripts/eval.ts",
     "mcp": "node --env-file-if-exists=.env --import tsx scripts/mcp.ts",
+    "check:speeches": "node --import tsx scripts/check-speeches.ts",
     "test": "vitest run",
     "typecheck": "next typegen && tsc --noEmit"
   },

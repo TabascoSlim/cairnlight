@@ -28,7 +28,14 @@ export interface IngestStats {
  * files are gone are deleted. Links are re-resolved every run, so a link to a
  * note that didn't exist yet starts working once that note is added.
  */
-export async function ingestVault(pool: Pool, root: string, { force = false } = {}): Promise<IngestStats> {
+export async function ingestVault(
+  pool: Pool,
+  root: string,
+  { force = false, tagFields = [] }: { force?: boolean; tagFields?: readonly string[] } = {},
+): Promise<IngestStats> {
+  // The stored hash covers the tag settings too, so changing them re-reads every note.
+  // With no extra tag fields it is the plain file hash, as before.
+  const hashOf = (file: VaultFile) => (tagFields.length ? `${file.hash}|tags:${tagFields.join(",")}` : file.hash);
   const files = await listMarkdownFiles(root);
   const { rows } = await pool.query<{ path: string; content_hash: string }>("SELECT path, content_hash FROM notes");
   const known = new Map(rows.map((r) => [r.path, r.content_hash]));
@@ -39,14 +46,15 @@ export async function ingestVault(pool: Pool, root: string, { force = false } = 
   };
 
   for (const full of files) {
-    const file = await readVaultFile(root, full);
+    const read = await readVaultFile(root, full);
+    const file = { ...read, hash: hashOf(read) };
     seen.add(file.path);
     const prev = known.get(file.path);
     if (!force && prev === file.hash) {
       stats.unchanged++;
       continue;
     }
-    const error = await writeNote(pool, file);
+    const error = await writeNote(pool, file, tagFields);
     if (error) stats.frontMatterErrors.push({ path: file.path, error });
     if (prev === undefined) stats.added++;
     else stats.updated++;
@@ -72,8 +80,8 @@ export async function ingestVault(pool: Pool, root: string, { force = false } = 
 }
 
 /** Upserts one note and replaces its links and chunks, atomically. Returns a front matter error, if any. */
-async function writeNote(pool: Pool, file: VaultFile): Promise<string | undefined> {
-  const parsed = parseNote(file.content);
+async function writeNote(pool: Pool, file: VaultFile, tagFields: readonly string[]): Promise<string | undefined> {
+  const parsed = parseNote(file.content, { tagFields });
   const chunks = chunkNote(file.content, parsed);
   const client = await pool.connect();
   try {

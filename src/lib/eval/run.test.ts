@@ -77,6 +77,16 @@ describe.skipIf(!up)("runEval (Postgres + stub models)", { timeout: 120_000 }, (
     expect(s.refusals.honest).toEqual({ hits: 1, total: 1 });
   });
 
+  it("passes the vault's answer style to the model", async () => {
+    let user = "";
+    const spy = createStubProvider((req) => {
+      user = req.user;
+      return "An answer [1].";
+    });
+    await runEval(db.pool, [QUESTIONS[0]], { provider: spy, style: { guidance: "Name the speaker." } });
+    expect(user).toMatch(/Name the speaker\.\n\nQuestion: /);
+  });
+
   it("records a failed answer as an error instead of stopping the run", async () => {
     const broken = { name: "stub" as const, model: "broken", stream: () => { throw new Error("boom"); } };
     const [r] = await runEval(db.pool, [QUESTIONS[0]], { provider: broken });

@@ -171,6 +171,30 @@ describe.skipIf(!up)("Cairnlight MCP server", { timeout: 120_000 }, () => {
       expect(text).toMatch(/\n\nSources:\n\[1\] [^\n]+ \(lines \d+–\d+\)$/);
     });
 
+    it("uses the vault's answer style when it has one", async () => {
+      let user = "";
+      const styled = createCairnlightServer({
+        pool: db.pool,
+        version: "0.0.0-test",
+        provider: () =>
+          createStubProvider((req) => {
+            user = req.user;
+            return "Roylott died [1].";
+          }),
+        style: { guidance: "Name the speaker.", byline: () => "Someone, May 1, 2000" },
+      });
+      const [c, s] = InMemoryTransport.createLinkedPair();
+      const styledClient = new Client({ name: "test-styled", version: "1" });
+      await Promise.all([styled.connect(s), styledClient.connect(c)]);
+      try {
+        await styledClient.callTool({ name: "ask_vault", arguments: { question: "How did Roylott die?" } });
+        expect(user).toContain("(Someone, May 1, 2000; lines ");
+        expect(user).toMatch(/Name the speaker\.\n\nQuestion: How did Roylott die\?$/);
+      } finally {
+        await styledClient.close();
+      }
+    });
+
     it("passes a refusal through as a plain answer", async () => {
       const r = await client.callTool({ name: "ask_vault", arguments: { question: "What is the capital of France?" } });
       expect(textOf(r)).toMatch(/^I don't know based on your notes\./);

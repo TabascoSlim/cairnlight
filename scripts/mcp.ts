@@ -11,7 +11,7 @@ import { vaultFromArgs } from "./vault-arg";
 
 const vault = vaultFromArgs(process.argv.slice(2));
 const pool = readOnlyPool(databaseUrl(vault));
-const server = createCairnlightServer({ pool, version: VERSION });
+const server = createCairnlightServer({ pool, version: VERSION, style: vault.answerStyle });
 
 async function main() {
   await server.connect(new StdioServerTransport());

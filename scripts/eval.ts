@@ -89,7 +89,9 @@ async function main() {
   const set = await loadQuestions(path.resolve(vault.questions));
   const only = value("only")?.split(",").map((s) => s.trim().toUpperCase());
   const questions = only ? set.questions.filter((q) => only.includes(q.id)) : set.questions;
-  if (questions.length === 0) throw new Error(`No questions match --only=${value("only")}`);
+  if (questions.length === 0) {
+    throw new Error(only ? `No questions match --only=${value("only")}` : `${vault.questions} has no questions yet.`);
+  }
 
   const { rows } = await pool.query<{ n: number }>("SELECT count(*)::int AS n FROM notes");
   if (rows[0].n === 0) throw new Error(`The ${vault.id} vault has no notes. Run \`npm run ingest -- --vault=${vault.id}\` first.`);
@@ -108,6 +110,7 @@ async function main() {
   const results = await runEval(pool, questions, {
     provider,
     judge,
+    style: vault.answerStyle,
     onResult: (r, i) => console.log(progressLine(r, i, questions.length)),
   });
 

@@ -368,3 +368,17 @@ describe("attachment links", () => {
     ]);
   });
 });
+
+describe("extra tag fields", () => {
+  const note = ["---", "tags: [speech]", "topics: [space, science-technology]", "tone: hopeful", "---", "# Rice", "#moon"].join("\n");
+
+  it("counts only tags (and inline #tags) by default, as Obsidian does", () => {
+    expect(parseNote(note).tags).toEqual(["speech", "moon"]);
+  });
+
+  it("adds the values of the vault's extra tag fields", () => {
+    const parsed = parseNote(note, { tagFields: ["topics", "tone", "audience"] });
+    expect(parsed.frontMatterTags).toEqual(["speech", "space", "science-technology", "hopeful"]);
+    expect(parsed.tags).toEqual(["speech", "space", "science-technology", "hopeful", "moon"]);
+  });
+});

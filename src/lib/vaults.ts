@@ -1,6 +1,8 @@
 // The vaults Cairnlight knows about. Each has its own Postgres database on the
 // same server, so notes, links, passages and searches can never mix between
 // vaults, and loading one never touches another.
+import type { AnswerStyle } from "./answer/prompt";
+import { speechByline } from "./speeches/speakers";
 
 export interface Vault {
   id: string;
@@ -18,6 +20,13 @@ export interface Vault {
    * answered by the notes, to show the app saying "I don't know".
    */
   examples: readonly string[];
+  /**
+   * Extra answer rules for this vault only. Vaults without them get exactly the
+   * shared prompt, so their eval scores don't move.
+   */
+  answerStyle?: AnswerStyle;
+  /** Front matter fields whose values also count as tags, for the tag filter and search. */
+  tagFields?: readonly string[];
 }
 
 export const VAULTS: readonly Vault[] = [
@@ -48,6 +57,29 @@ export const VAULTS: readonly Vault[] = [
       "What should I wear when changing a xenon lamp?",
       "How much does a salt fog test cost?",
     ],
+  },
+  {
+    id: "speech-library",
+    label: "Speech library",
+    folder: "speech-library",
+    database: "cairnlight_speech_library",
+    questions: "evals/speech-library/questions.json",
+    runsDir: "evals/runs/speech-library",
+    examples: [
+      "What has been said about the space program?",
+      "What did presidents promise after a hurricane?",
+      "What did Eisenhower warn about in his farewell address?",
+      "What did any president say about artificial intelligence?",
+    ],
+    tagFields: ["topics", "event_type", "audience", "tone"],
+    answerStyle: {
+      byline: speechByline,
+      guidance:
+        "These passages are from speeches. Each label says who gave the speech and when. " +
+        "Write every sentence like this example, with the year, the speaker's last name and the passage number: " +
+        "\"In 1998, Clinton said the station would bring nations together [3].\" " +
+        "Every sentence needs its [n]. Never write \"it has been said\".",
+    },
   },
 ];
 

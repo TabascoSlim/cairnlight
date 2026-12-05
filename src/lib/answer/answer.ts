@@ -14,7 +14,7 @@ import { search } from "../search/search";
 import { REFUSAL, checkCitations, type CitationCheck } from "./citations";
 import { rewriteQuestion, type Turn } from "./followup";
 import { MAX_QUESTION_CHARS } from "./limits";
-import { buildPrompt, type Passage } from "./prompt";
+import { buildPrompt, type AnswerStyle, type Passage } from "./prompt";
 import { ProviderError, selectProvider, type Provider } from "./providers";
 
 export type AnswerEvent =
@@ -30,7 +30,7 @@ const DEFAULT_PASSAGES = 8;
 export async function* answerQuestion(
   pool: Pool,
   question: string,
-  opts: { provider?: Provider; limit?: number; signal?: AbortSignal; history?: Turn[] } = {},
+  opts: { provider?: Provider; limit?: number; signal?: AbortSignal; history?: Turn[]; style?: AnswerStyle } = {},
 ): AsyncGenerator<AnswerEvent> {
   const asked = question.trim();
   if (!asked || asked.length > MAX_QUESTION_CHARS) {
@@ -61,7 +61,7 @@ export async function* answerQuestion(
     return;
   }
 
-  const { system, user } = buildPrompt(q, passages);
+  const { system, user } = buildPrompt(q, passages, opts.style);
   let full = "";
   try {
     for await (const text of provider.stream({ system, user, signal: opts.signal })) {

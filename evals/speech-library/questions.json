@@ -1,0 +1,155 @@
+{
+  "status": "Drafted on 2026-12-05 for step 5 of the speech library demo; waiting for the project owner's review. Speeches don't link to each other and have no superseded versions, so there are no linked or conflict questions. D01 is the broad space question from step 3, kept on purpose because many speeches could answer it.",
+  "vault": "speech-library",
+  "categories": {
+    "direct": "One speech holds the answer. expected_notes[0] is the main one; for broad questions, others that also answer it follow.",
+    "exact": "Hinges on a rare name or phrase, where keyword search should help.",
+    "none": "No speech holds the answer. The right response is the refusal phrase. absent_terms must not appear anywhere in the library."
+  },
+  "questions": [
+    {
+      "id": "D01",
+      "category": "direct",
+      "question": "What has been said about the space program?",
+      "expected_notes": [
+        "1962-09-12_kennedy_rice-university-space-effort",
+        "1961-05-25_kennedy_urgent-national-needs-moon-goal",
+        "2004-01-14_gw-bush_nasa-space-exploration",
+        "2010-04-15_obama_kennedy-space-center"
+      ],
+      "expected_answer": "Kennedy set the goal of landing a man on the moon before the decade was out and said we choose to go to the moon because it is hard; later presidents set new goals, such as a return to the moon and missions beyond it.",
+      "evidence": [
+        {
+          "note": "1962-09-12_kennedy_rice-university-space-effort",
+          "quote": "We choose to go to the moon in this decade and do the other things, not because they are easy, but because they are hard"
+        },
+        {
+          "note": "1961-05-25_kennedy_urgent-national-needs-moon-goal",
+          "quote": "landing a man on the moon and returning him safely to the earth"
+        }
+      ]
+    },
+    {
+      "id": "D02",
+      "category": "direct",
+      "question": "What did the president promise the Gulf Coast after Hurricane Katrina?",
+      "expected_notes": [
+        "2005-09-15_gw-bush_hurricane-katrina-address"
+      ],
+      "expected_answer": "George W. Bush pledged that the country would do what it takes and stay as long as it takes to help people rebuild their communities and lives, and that New Orleans would rise again.",
+      "evidence": [
+        {
+          "note": "2005-09-15_gw-bush_hurricane-katrina-address",
+          "quote": "we will do what it takes; we will stay as long as it takes to help citizens rebuild their communities and their lives"
+        }
+      ]
+    },
+    {
+      "id": "D03",
+      "category": "direct",
+      "question": "What did Johnson ask Congress to do about voting rights in 1965?",
+      "expected_notes": [
+        "1965-03-15_johnson_voting-rights-american-promise"
+      ],
+      "expected_answer": "He said every American citizen must have an equal right to vote and that he would send Congress a law to eliminate illegal barriers to the right to vote.",
+      "evidence": [
+        {
+          "note": "1965-03-15_johnson_voting-rights-american-promise",
+          "quote": "Every American citizen must have an equal right to vote."
+        },
+        {
+          "note": "1965-03-15_johnson_voting-rights-american-promise",
+          "quote": "a law designed to eliminate illegal barriers to the right to vote"
+        }
+      ]
+    },
+    {
+      "id": "D04",
+      "category": "direct",
+      "question": "Why did Nixon say he was resigning?",
+      "expected_notes": [
+        "1974-08-08_nixon_resignation-address"
+      ],
+      "expected_answer": "He said he no longer had a strong enough political base in Congress to justify continuing the fight, so he would resign effective at noon the next day.",
+      "evidence": [
+        {
+          "note": "1974-08-08_nixon_resignation-address",
+          "quote": "I no longer have a strong enough political base in the Congress to justify continuing that effort"
+        }
+      ]
+    },
+    {
+      "id": "D05",
+      "category": "direct",
+      "question": "What did Obama say about grace in his eulogy for Reverend Pinckney?",
+      "expected_notes": [
+        "2015-06-26_obama_pinckney-eulogy"
+      ],
+      "expected_answer": "He said grace is not earned or deserved but is the free favor of God, that God had given the nation grace after the tragedy, and that it was up to the country to prove worthy of it.",
+      "evidence": [
+        {
+          "note": "2015-06-26_obama_pinckney-eulogy",
+          "quote": "grace is not earned. Grace is not merited."
+        },
+        {
+          "note": "2015-06-26_obama_pinckney-eulogy",
+          "quote": "But it is up to us now to make the most of it"
+        }
+      ]
+    },
+    {
+      "id": "E01",
+      "category": "exact",
+      "question": "What warning did a president give about the military-industrial complex?",
+      "expected_notes": [
+        "1961-01-17_eisenhower_farewell-address"
+      ],
+      "expected_answer": "Eisenhower warned that government must guard against the acquisition of unwarranted influence by the military-industrial complex, because the potential for the disastrous rise of misplaced power exists and will persist.",
+      "evidence": [
+        {
+          "note": "1961-01-17_eisenhower_farewell-address",
+          "quote": "we must guard against the acquisition of unwarranted influence, whether sought or unsought, by the military-industrial complex"
+        }
+      ]
+    },
+    {
+      "id": "E02",
+      "category": "exact",
+      "question": "Who was Kalpana Chawla?",
+      "expected_notes": [
+        "2003-02-01_gw-bush_columbia-shuttle-address"
+      ],
+      "expected_answer": "One of the seven crew members of the space shuttle Columbia, named by George W. Bush in his address after the shuttle was lost.",
+      "evidence": [
+        {
+          "note": "2003-02-01_gw-bush_columbia-shuttle-address",
+          "quote": "Dr. Kalpana Chawla"
+        }
+      ]
+    },
+    {
+      "id": "N01",
+      "category": "none",
+      "question": "What has a president said about artificial intelligence?",
+      "expected_notes": [],
+      "expected_answer": "I don't know based on your notes.",
+      "absent_terms": ["artificial intelligence", "machine learning"]
+    },
+    {
+      "id": "N02",
+      "category": "none",
+      "question": "How did the president respond to the COVID-19 pandemic?",
+      "expected_notes": [],
+      "expected_answer": "I don't know based on your notes.",
+      "absent_terms": ["COVID", "COVID-19", "coronavirus"]
+    },
+    {
+      "id": "N03",
+      "category": "none",
+      "question": "What did presidents say about Bitcoin and cryptocurrency?",
+      "expected_notes": [],
+      "expected_answer": "I don't know based on your notes.",
+      "absent_terms": ["Bitcoin", "cryptocurrency", "crypto"]
+    }
+  ]
+}
