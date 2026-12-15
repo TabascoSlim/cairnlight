@@ -2,6 +2,20 @@
 
 Cairnlight uses [semantic versioning](https://semver.org). Up to 1.0, each minor version added one major capability; see the [roadmap](README.md#roadmap).
 
+## [1.1.0] - 2026-12-05
+
+### Added
+- A third sample vault, `speech-library`: 50 public-domain U.S. presidential speeches (1949–2017) from the *Public Papers of the Presidents* on GovInfo, with the download, cleaning and tagging scripts in `scripts/speech-library/`. Scanned volumes are read with a text layer, put back in reading order and corrected by hand; every correction is logged, and a rebuild from the downloads gives the same files byte for byte.
+- `docs/SPEECH_RULES.md`, a one-page naming and tagging rulebook, and `npm run check:speeches`, which lists any speech that breaks it.
+- Per-vault answer style: speech passages are labeled with the speaker and date, so answers say who said what, and when.
+- The Draft page (speech library only): given a speaker and a topic, it finds three similar past speeches and drafts an opening paragraph in that voice, labeled as a draft, with its sources. Drafts are checked for uncited sentences, quotations not found in any passage, and runs of 8 or more copied words.
+- Front-matter fields can count as tags, per vault. On the Search page a tag with no search words lists every note with it, and an empty Search page shows every tag, grouped by field. `/api/search?tag=...` does the same.
+- 10 speech library eval questions (3 it should refuse) and the first run.
+- README: "Speech library demo" and how the work on it was split.
+
+### Fixed
+- Speech text: paragraphs split by page breaks, words split at line ends, doubled dashes, and part of a name spilled from a broken index tag in the source.
+
 ## [1.0.1] - 2026-12-03
 
 ### Added

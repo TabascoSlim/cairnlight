@@ -43,3 +43,6 @@ next-env.d.ts
 
 # local embedding model cache
 /.cache/
+
+# python
+__pycache__/

@@ -123,6 +123,7 @@ Each version adds one capability. See [CHANGELOG.md](CHANGELOG.md) for what each
 | 0.8 | Done | Continuous integration: every push runs the tests against Postgres; README screenshots |
 | 0.9 | Done | Second vault with an outdated document, follow-up questions, reviewed question sets, speed in every run |
 | 1.0 | Done | How the work was split, documentation end to end, screenshots of both vaults |
+| 1.1 | Done | Speech library demo: 50 presidential speeches, tagging rules, search by tag, drafting in a speaker's voice, speech evals |
 
 Later: a stronger judge model (Claude, with an API key), a prompt rule for documents that disagree, measured against the lab baseline, and search text inside images (screenshots, photos of handwriting) with OCR, highlighting the matched words on the image.
 
