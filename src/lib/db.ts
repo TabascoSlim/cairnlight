@@ -12,6 +12,12 @@ export function poolFor(vault: Vault): Pool {
   let p = pools.get(vault.id);
   if (!p) {
     p = new Pool({ connectionString: databaseUrl(vault), max: 5 });
+    // An idle connection can fail while nobody is using it (Postgres restarts, or a
+    // test drops its database). Without a listener, Node treats that error as unhandled
+    // and stops the process. The pool replaces the connection on the next query.
+    p.on("error", (err: Error & { code?: string }) => {
+      console.error(`Postgres connection for vault "${vault.id}" failed while idle: ${err.code ?? ""} ${err.message}`);
+    });
     pools.set(vault.id, p);
   }
   return p;
