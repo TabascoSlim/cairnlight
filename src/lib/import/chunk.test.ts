@@ -2,8 +2,8 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { chunkNote, type Chunk } from "./chunk";
-import { parseNote } from "./parse";
-import { listMarkdownFiles } from "./read";
+import { listMarkdownFiles } from "./files";
+import { parseNote } from "./markdown/parse";
 
 const md = (...lines: string[]) => lines.join("\n");
 const chunk = (content: string, maxWords?: number) => chunkNote(content, parseNote(content), { maxWords });

@@ -4,8 +4,8 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { parseNote } from "@/lib/vault/parse";
-import { listMarkdownFiles } from "@/lib/vault/read";
+import { listMarkdownFiles } from "@/lib/import/files";
+import { parseNote } from "@/lib/import/markdown/parse";
 import { VAULTS } from "@/lib/vaults";
 import type { EvalQuestion } from "@/lib/eval/run";
 

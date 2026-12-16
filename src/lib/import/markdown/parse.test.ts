@@ -1,8 +1,9 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { listMarkdownFiles } from "./read";
-import { isAttachment, parseNote } from "./parse";
+import { listMarkdownFiles } from "../files";
+import { parseNote } from "./parse";
+import { isAttachment } from "./wikilinks";
 
 const md = (...lines: string[]) => lines.join("\n");
 

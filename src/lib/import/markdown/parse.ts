@@ -1,4 +1,6 @@
 // Obsidian note parser: front matter, tags, aliases, headings and [[wikilinks]].
+// Front matter, tags and wikilinks each have their own file next to this one;
+// this file walks the lines, skips code, and finds headings.
 //
 // Works line by line so every result carries a 1-based line number counted from
 // the top of the file (front matter included), which is what citations need.
@@ -18,21 +20,9 @@
 // setext headings (underlined with ===), indented code blocks, %%comments%%
 // and HTML comments, and inline code spans that continue onto the next line.
 
-import { parse as parseYaml } from "yaml";
-
-export interface Wikilink {
-  /** Note name or path as written, e.g. "Irene Adler". "" means a link within the same note. */
-  target: string;
-  heading?: string;
-  /** Block id from [[Note#^id]], without the "^". */
-  block?: string;
-  alias?: string;
-  embed: boolean;
-  /** Set when the target is a file Obsidian opens itself (image, PDF, audio, video), not a note. */
-  attachment?: true;
-  /** 1-based line in the file. */
-  line: number;
-}
+import { readFrontMatter, toStringList } from "./frontmatter";
+import { findTags, frontMatterTags as tagsFromFrontMatter, uniqueCaseless } from "./tags";
+import { findLinks, type Wikilink } from "./wikilinks";
 
 export interface Heading {
   level: number;
@@ -119,11 +109,7 @@ export function parseNote(content: string, { tagFields = [] }: ParseOptions = {}
   }
   if (fence) codeBlocks.push({ startLine: fence.startLine, endLine: lines.length });
 
-  const frontMatterTags = uniqueCaseless(
-    [fm.data.tags ?? fm.data.tag, ...tagFields.map((f) => fm.data[f])]
-      .flatMap((v) => toStringList(v, /[,\s]+/))
-      .map(stripHash),
-  );
+  const frontMatterTags = tagsFromFrontMatter(fm.data, tagFields);
   return {
     frontMatter: fm.data,
     ...(fm.error !== undefined && { frontMatterError: fm.error }),
@@ -136,54 +122,6 @@ export function parseNote(content: string, { tagFields = [] }: ParseOptions = {}
     links,
     codeBlocks,
   };
-}
-
-// ── front matter ────────────────────────────────────────────────────────────
-
-function readFrontMatter(lines: string[]): {
-  data: Record<string, unknown>;
-  error?: string;
-  bodyStartLine: number;
-} {
-  if (lines[0]?.trimEnd() !== "---") return { data: {}, bodyStartLine: 1 };
-  const close = lines.findIndex((l, i) => i > 0 && l.trimEnd() === "---");
-  if (close === -1) return { data: {}, bodyStartLine: 1 };
-
-  const bodyStartLine = close + 2;
-  const yamlText = lines.slice(1, close).join("\n");
-  try {
-    const data: unknown = parseYaml(yamlText);
-    if (data === null || data === undefined) return { data: {}, bodyStartLine };
-    if (typeof data !== "object" || Array.isArray(data)) {
-      return { data: {}, error: "front matter is not a set of key: value pairs", bodyStartLine };
-    }
-    return { data: data as Record<string, unknown>, bodyStartLine };
-  } catch (err) {
-    return { data: {}, error: (err as Error).message, bodyStartLine };
-  }
-}
-
-/** A YAML value that may be a list or a delimited string, as a clean list of strings. */
-function toStringList(value: unknown, separator: RegExp): string[] {
-  const items = typeof value === "string" ? value.split(separator) : Array.isArray(value) ? value : [];
-  return items
-    .filter((v): v is string => typeof v === "string")
-    .map((v) => v.trim())
-    .filter(Boolean);
-}
-
-function stripHash(tag: string): string {
-  return tag.replace(/^#/, "");
-}
-
-function uniqueCaseless(values: string[]): string[] {
-  const seen = new Set<string>();
-  return values.filter((v) => {
-    const key = v.toLowerCase();
-    if (!v || seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
 }
 
 // ── inline code ─────────────────────────────────────────────────────────────
@@ -226,69 +164,4 @@ function findBacktickRun(line: string, from: number, n: number): number {
     i += run;
   }
   return -1;
-}
-
-// ── wikilinks ───────────────────────────────────────────────────────────────
-
-/** File types Obsidian embeds or opens itself. A link to one of these is an attachment, never a note. */
-export const ATTACHMENT_EXTENSIONS = new Set([
-  "avif", "bmp", "gif", "jpeg", "jpg", "png", "svg", "webp", "heic", "tif", "tiff",
-  "pdf",
-  "flac", "m4a", "mp3", "ogg", "wav", "3gp",
-  "mkv", "mov", "mp4", "ogv", "webm",
-  "canvas", "base",
-]);
-
-/** True for "Pasted image 2024.png" or "files/report.PDF"; false for "Dr. Roylott" or "Note.md". */
-export function isAttachment(target: string): boolean {
-  const name = target.slice(target.lastIndexOf("/") + 1);
-  const dot = name.lastIndexOf(".");
-  return dot > 0 && ATTACHMENT_EXTENSIONS.has(name.slice(dot + 1).toLowerCase());
-}
-
-const LINK_RE = /(!?)\[\[([^[\]\n]*)\]\]/g;
-
-function findLinks(text: string, line: number): { link: Wikilink; start: number; end: number }[] {
-  const found: { link: Wikilink; start: number; end: number }[] = [];
-  for (const m of text.matchAll(LINK_RE)) {
-    const link = parseLinkInner(m[2], m[1] === "!", line);
-    if (link) found.push({ link, start: m.index, end: m.index + m[0].length });
-  }
-  return found;
-}
-
-function parseLinkInner(inner: string, embed: boolean, line: number): Wikilink | null {
-  const pipe = inner.indexOf("|");
-  let targetPart = pipe === -1 ? inner : inner.slice(0, pipe);
-  const alias = pipe === -1 ? "" : inner.slice(pipe + 1).trim();
-  // In a table, "|" must be escaped as "\|"; the backslash belongs to the separator.
-  if (targetPart.endsWith("\\")) targetPart = targetPart.slice(0, -1);
-
-  const hash = targetPart.indexOf("#");
-  const target = (hash === -1 ? targetPart : targetPart.slice(0, hash)).trim();
-  const sub = hash === -1 ? "" : targetPart.slice(hash + 1).trim();
-  if (!target && !sub) return null;
-
-  const link: Wikilink = { target, embed, line };
-  if (sub.startsWith("^")) {
-    if (sub.length > 1) link.block = sub.slice(1);
-  } else if (sub) {
-    link.heading = sub;
-  }
-  if (alias) link.alias = alias;
-  if (isAttachment(target)) link.attachment = true;
-  return link;
-}
-
-// ── tags ────────────────────────────────────────────────────────────────────
-
-const TAG_RE = /(^|\s)#([\p{L}\p{N}_/-]+)/gu;
-
-function findTags(text: string): string[] {
-  const tags: string[] = [];
-  for (const m of text.matchAll(TAG_RE)) {
-    const tag = m[2].replace(/\/+$/, "");
-    if (tag && !/^[\d/]+$/.test(tag)) tags.push(tag);
-  }
-  return tags;
 }

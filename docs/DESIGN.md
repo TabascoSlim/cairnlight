@@ -4,20 +4,24 @@ Cairnlight's indexer turns a folder of Obsidian notes into rows that search and 
 
 ## Pipeline
 
-`npm run ingest` sends every note through these steps:
+`npm run ingest` sends every file through these steps. Each file type has its own importer; everything after the importer is the same for every type.
 
 ```
-vault folder ─▶ read.ts ─▶ parse.ts ─▶ chunk.ts ─▶ ingest.ts ─▶ Postgres ─▶ resolveLinks ─▶ embed pending chunks
-                  │
-                  └─ same sha256 as last run ─▶ skip
+folder ─▶ files.ts ─▶ importer (Markdown or text) ─▶ passages ─▶ ingest.ts ─▶ Postgres ─▶ resolveLinks ─▶ embed pending chunks
+             │                                                        │
+             └─ same sha256 as last run ─▶ skip                      └─ a file that fails ─▶ import report (file, step, reason)
 ```
 
 | File | What it does |
 | --- | --- |
-| `src/lib/vault/read.ts` | Walks the folder for `.md` files, skipping `.obsidian`, `.trash`, `.git` and `attachments`. Records the path, the title (file name without `.md`) and a sha256 of the contents. |
-| `src/lib/vault/parse.ts` | Reads a note line by line and returns front matter, tags, aliases, headings, wikilinks and code blocks, each with its line number. |
-| `src/lib/vault/chunk.ts` | Splits a note at its headings, then packs whole paragraphs into passages of at most 300 words. Each passage keeps its heading path and line range. |
-| `src/lib/vault/ingest.ts` | For each changed note, writes the note, its links and its passages in one transaction. Deletes notes whose files are gone, then resolves every link. |
+| `src/lib/import/files.ts` | Walks the folder for files an importer reads (`.md`, `.txt`), skipping `.obsidian`, `.trash`, `.git` and `attachments`. Records the path, the title (file name without its extension) and a sha256 of the contents. |
+| `src/lib/import/passage.ts` | The common shape: a document (title, tags, aliases, metadata, links) and its passages (source path, text, heading path, location, tags and metadata). A location is a line range today; page (PDF) and section (Word) are reserved for later importers. |
+| `src/lib/import/index.ts` | Picks the importer for a file by its extension. |
+| `src/lib/import/importers/markdown.ts` | Markdown and Obsidian notes: parses them, then splits them into passages located by line range. |
+| `src/lib/import/importers/text.ts` | Plain text: no headings, tags or links; blank lines separate paragraphs. Passages are located by line range. |
+| `src/lib/import/markdown/parse.ts` | Reads a note line by line and returns front matter, tags, aliases, headings, wikilinks and code blocks, each with its line number. Front matter, tags and wikilinks each have their own file beside it (`frontmatter.ts`, `tags.ts`, `wikilinks.ts`). |
+| `src/lib/import/chunk.ts` | Splits a document at its headings, then packs whole paragraphs into passages of at most 300 words. Each passage keeps its heading path and line range. Shared by both importers. |
+| `src/lib/vault/ingest.ts` | For each changed file, writes the document, its links and its passages in one transaction. A file that fails to read, import, store or embed is listed in the import report with the step and reason, and the rest of the folder is still imported; its previous version, if any, is kept. Deletes documents whose files are gone, then resolves every link. |
 | `src/lib/notes.ts` | Queries for a note, its outgoing links and its backlinks, with the line of text around each mention. |
 | `src/lib/search/embed.ts` | Turns passages and queries into 384-number vectors with a local model (Transformers.js). |
 | `src/lib/search/search.ts` | Keyword search, meaning search, and the merged ranking, with snippets. |

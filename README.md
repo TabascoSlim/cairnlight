@@ -18,7 +18,7 @@ Search is hybrid: Postgres full-text search for exact names and terms, plus mean
 
 Ask a question at `/ask` and get a streamed answer where every claim cites a passage as [1], [2]. Clicking a citation opens that note in a side panel with the passage highlighted. Follow-ups work too: "is it not 96 hours?" is rewritten into a full question using the previous turn, and the page shows what was searched. Citations to passages that weren't sent are stripped before you see them, and when the notes don't hold the answer, it says "I don't know based on your notes." instead of guessing. Answers come from a local model through [Ollama](https://ollama.com) by default, so nothing leaves your machine. Set an Anthropic API key to use Claude instead.
 
-On the 57-note sample vault: 400 links resolved (2 point at notes that don't exist yet), 185 passages, all embedded in about 4 seconds, 389 tests passing.
+On the 57-note sample vault: 400 links resolved (2 point at notes that don't exist yet), 185 passages, all embedded in about 4 seconds, 407 tests passing.
 
 Three sample vaults ship with it, each in its own Postgres database: the Sherlock Holmes study notes; `lab-docs`, the document library of a fictional weathering-test lab; and `speech-library`, 50 U.S. presidential speeches (see [Speech library demo](#speech-library-demo)). Switch between them at the top right of any page; search, answers, notes and evals all follow the selected vault.
 
@@ -205,7 +205,7 @@ Re-running `npm run ingest` skips notes whose content hasn't changed (sha256) an
 
 ```
 db/migrations/        SQL migrations, applied in name order
-scripts/              migrate.ts, ingest.ts, eval.ts, mcp.ts (run with node + tsx)
+scripts/              migrate.ts, ingest.ts, eval.ts, mcp.ts, dump-passages.ts (run with node + tsx)
 src/app/              Next.js App Router pages: / (all notes), /ask, /search, /evals, /draft, /notes/[id] (note + backlinks);
                       /api/answer and /api/draft (streamed NDJSON), /api/search, /api/notes/[id]
 src/proxy.ts          runs before every request: local hosts only, no cross-site writes
@@ -213,8 +213,10 @@ src/lib/db.ts         Postgres pools, one per vault
 src/lib/vaults.ts     the vaults: folder, database, questions, runs folder and example questions of each
 src/lib/current-vault.ts  the selected vault, from the vault switch's cookie
 src/lib/request-guard.ts  the rules src/proxy.ts applies
-src/lib/vault/        read.ts (walk the folder), parse.ts (front matter, tags, wikilinks),
-                      chunk.ts (heading-based passages), ingest.ts (write it all to Postgres)
+src/lib/import/       files.ts (walk the folder), passage.ts (the shape every importer produces),
+                      importers/ (markdown.ts, text.ts), chunk.ts (heading-based passages),
+                      markdown/ (parse.ts, frontmatter.ts, tags.ts, wikilinks.ts)
+src/lib/vault/        ingest.ts (write it all to Postgres, with an import report of failed files)
 src/lib/notes.ts      queries for a note, its links and its backlinks
 src/lib/search/       embed.ts (local embeddings), rrf.ts (rank fusion), search.ts (keyword + meaning)
 src/lib/answer/       providers.ts (Ollama, Claude), prompt.ts, answer.ts (pipeline), citations.ts (check),

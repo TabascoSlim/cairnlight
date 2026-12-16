@@ -1,4 +1,5 @@
-// Splits a parsed note into passages for search and citations.
+// Splits a document into passages for search and citations. Shared by the
+// Markdown and plain-text importers.
 //
 // 1. Split at headings. Each section keeps its heading path, e.g.
 //    ["The Adventure of the Speckled Band", "The solution"].
@@ -11,7 +12,16 @@
 // A section that has a heading and nothing else produces no chunk; its heading
 // still appears in the path of the sections under it.
 
-import type { ParsedNote } from "./parse";
+import type { Heading } from "./markdown/parse";
+
+/** What the splitter needs to know about a document's layout. Plain text has no headings or code. */
+export interface Outline {
+  /** 1-based line where the body starts; lines before it (front matter) are never in a passage. */
+  bodyStartLine: number;
+  headings: Heading[];
+  /** Fenced code blocks, fence lines included. A code block is kept whole when it fits. */
+  codeBlocks: { startLine: number; endLine: number }[];
+}
 
 export interface Chunk {
   index: number;
@@ -38,7 +48,7 @@ const countWords = (s: string) => s.split(/\s+/).filter(Boolean).length;
 
 export function chunkNote(
   content: string,
-  parsed: ParsedNote,
+  parsed: Outline,
   options: { maxWords?: number } = {},
 ): Chunk[] {
   const maxWords = options.maxWords ?? DEFAULT_MAX_WORDS;
@@ -101,7 +111,7 @@ export function chunkNote(
 /** Non-blank blocks in a section: the heading line, code blocks, and runs of non-blank lines. */
 function blocksIn(
   section: { start: number; end: number; headingLine?: number },
-  parsed: ParsedNote,
+  parsed: Outline,
   lineAt: (n: number) => string,
 ): Unit[] {
   const blocks: Unit[] = [];
