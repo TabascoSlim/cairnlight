@@ -34,7 +34,7 @@ How it works and why it's built this way: [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Eval scores
 
-`npm run eval` runs a fixed question set through search, the answer pipeline and a judge model: 41 questions for the Sherlock vault and 18 for the lab vault, each reviewed by hand. Latest runs (Sherlock v0.9.0, lab docs v1.0.1), with Llama 3.1 8B answering and judging locally on a MacBook:
+`npm run eval` runs a fixed question set through search, the answer pipeline and a judge model: 41 questions for the Sherlock vault and 18 for the lab vault, each reviewed by hand. The runs shown are Sherlock v0.9.0 and lab docs v1.0.0, with Llama 3.1 8B answering and judging locally on a MacBook. Later runs on the same questions score within two points of these; see [docs/BASELINE_SCORES.md](docs/BASELINE_SCORES.md).
 
 | Score | Sherlock | Lab docs |
 | --- | --- | --- |
@@ -232,7 +232,7 @@ src/lib/mcp/          server.ts (the four MCP tools)
 src/lib/speeches/     rules.ts (the speech naming and tagging rules), speakers.ts
 src/lib/draft/        draft.ts (draft in their voice: similar speeches, prompt, checks)
 evals/                questions.json, runs/ (saved eval runs); lab-docs/ and speech-library/, with their runs in runs/<vault>/
-src/components/       Ask (chat + source panel), NoteLines, SearchForm, Snippet, Nav, VaultSwitch
+src/components/       Ask (chat + source panel), Draft, NoteLines, ScoreChart, ScrollToLine, SearchForm, Snippet, Nav, VaultSwitch
 src/test/db.ts        throwaway databases for integration tests
 sample-vault/         sample vault (public-domain stories)
 lab-docs/             second sample vault (a fictional weathering-test lab)
@@ -263,4 +263,4 @@ One risk stays with you: a note's text goes into the model's prompt. A note clip
 
 ## License
 
-MIT. See [LICENSE](LICENSE). The sample vaults hold public-domain texts and invented documents; see [Sample vaults](#sample-vaults).
+MIT. See [LICENSE](LICENSE). The sample vaults are original notes on a public-domain book, invented lab documents and public-domain speeches; see [Sample vaults](#sample-vaults).

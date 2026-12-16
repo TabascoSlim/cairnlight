@@ -2,6 +2,18 @@
 
 Cairnlight uses [semantic versioning](https://semver.org). Up to 1.0, each minor version added one major capability; see the [roadmap](README.md#roadmap).
 
+## [Unreleased]
+
+### Added
+- Plain-text (`.txt`) files can be imported next to Markdown. Passages are paragraphs packed up to 300 words, cited by line range.
+- An import report: a file that fails to read, import, store or embed is listed with its path, the step and the reason, and the rest of the folder still imports. A failed file keeps its previous version.
+- `scripts/dump-passages.ts`, which writes every stored note, link and passage, for before-and-after comparisons.
+- A one-minute demo at the top of the README, recorded by `scripts/demo/record-demo.ts` (Playwright) so it can be made again after a change.
+- A "For reviewers" summary in the README, and an MIT license.
+
+### Changed
+- Every file type now goes through an importer that produces one common passage shape (`src/lib/import/`); storing, search, answers and citations work on that shape. The Markdown parser is split into front matter, tags and wikilinks files. Re-importing all three sample vaults gives byte-identical passages, and eval scores match the baseline within run-to-run noise.
+
 ## [1.1.0] - 2026-12-05
 
 ### Added
