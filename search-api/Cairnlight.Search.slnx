@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Cairnlight.Data/Cairnlight.Data.csproj" />
+  <Project Path="Cairnlight.Import/Cairnlight.Import.csproj" />
+  <Project Path="Cairnlight.SearchApi/Cairnlight.SearchApi.csproj" />
+</Solution>

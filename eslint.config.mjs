@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // .NET build output of the C# search service.
+    "search-api/**/bin/**",
+    "search-api/**/obj/**",
   ]),
 ]);
 

@@ -161,6 +161,23 @@ Ingest your vault first (`npm run ingest -- /path/to/vault`) and keep Postgres r
 
 If Claude Desktop can't find `npm`, use its full path (`which npm`). To try the server without Claude Desktop, run `npx @modelcontextprotocol/inspector npm run -s mcp`.
 
+## Optional: search on SQL Server (C#)
+
+An alternative search backend, in progress, for teams that run on Microsoft's stack. It's optional: the app itself still searches Postgres, and nothing here is needed to run Cairnlight.
+
+- `search-api/Cairnlight.Import` copies a vault from Postgres into SQL Server 2025: notes, links and passages with their embeddings and ids, so both databases search exactly the same vectors.
+- `search-api/Cairnlight.SearchApi` is a small ASP.NET Core service on 127.0.0.1:5288. `POST /search` takes a vault and a question's 384-number vector and returns the closest passages, using SQL Server's `VECTOR` type and `VECTOR_DISTANCE`. It does meaning search only so far.
+- `npm run sqlserver:compare -- "your question"` embeds the question once, sends it to both backends and prints their top 10 side by side. On the questions tried, the passages, their order and the distances matched.
+
+It knows the Sherlock and lab vaults, and has no automated tests yet. It runs in Docker with a custom image that adds full-text search (`db/sqlserver/`); on Apple Silicon that image runs under Rosetta, fine for development but not supported for production. You need the .NET 10 SDK.
+
+```bash
+npm run sqlserver:up                                # SQL Server 2025 in Docker, on 127.0.0.1:14333
+npm run sqlserver:import -- --vault=lab-docs        # copy a vault from Postgres
+npm run sqlserver:api                               # the search service
+npm run sqlserver:compare -- --vault=lab-docs "How is color measured?"
+```
+
 ## Run it locally
 
 You need Node 22+, Docker, and [Ollama](https://ollama.com) for answers (or an Anthropic API key).
@@ -200,6 +217,7 @@ Re-running `npm run ingest` skips notes whose content hasn't changed (sha256) an
 | `npm run ingest` | Load a vault folder: notes, links, passages and embeddings |
 | `npm run eval` | Run the eval suite and save the scores (`--no-judge`, `--only=D01,L03`, `--label=...`) |
 | `npm run mcp` | The MCP server over stdio (for Claude Desktop) |
+| `npm run sqlserver:up` / `:import` / `:api` / `:compare` | Optional SQL Server backend: start it, copy a vault in, run the search service, compare its results with Postgres |
 | `npm run check:speeches` | Check every speech file against [docs/SPEECH_RULES.md](docs/SPEECH_RULES.md) and list any that break a rule |
 | `npm test` | Vitest unit tests |
 | `npm run typecheck` | Generate Next route types, then `tsc` |
@@ -223,6 +241,8 @@ src/lib/import/       files.ts (walk the folder), passage.ts (the shape every im
                       importers/ (markdown.ts, text.ts), chunk.ts (heading-based passages),
                       markdown/ (parse.ts, frontmatter.ts, tags.ts, wikilinks.ts)
 src/lib/vault/        ingest.ts (write it all to Postgres, with an import report of failed files)
+search-api/           optional C# search service on SQL Server: Data (shared), Import (copy from Postgres), SearchApi
+db/sqlserver/         its Docker image (SQL Server 2025 + full-text search) and SQL migrations
 src/lib/notes.ts      queries for a note, its links and its backlinks
 src/lib/search/       embed.ts (local embeddings), rrf.ts (rank fusion), search.ts (keyword + meaning)
 src/lib/answer/       providers.ts (Ollama, Claude), prompt.ts, answer.ts (pipeline), citations.ts (check),

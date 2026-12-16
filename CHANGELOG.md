@@ -11,6 +11,8 @@ Cairnlight uses [semantic versioning](https://semver.org). Up to 1.0, each minor
 - A one-minute demo at the top of the README, recorded by `scripts/demo/record-demo.ts` (Playwright) so it can be made again after a change.
 - A "For reviewers" summary in the README, and an MIT license.
 
+- An optional search backend on SQL Server 2025, in C#: an importer that copies a vault from Postgres, a meaning-search service, and `npm run sqlserver:compare` to check its results against Postgres. In progress: no automated tests yet, and it knows the Sherlock and lab vaults.
+
 ### Changed
 - Every file type now goes through an importer that produces one common passage shape (`src/lib/import/`); storing, search, answers and citations work on that shape. The Markdown parser is split into front matter, tags and wikilinks files. Re-importing all three sample vaults gives byte-identical passages, and eval scores match the baseline within run-to-run noise.
 

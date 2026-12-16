@@ -13,6 +13,10 @@
     "eval": "node --env-file-if-exists=.env --import tsx scripts/eval.ts",
     "mcp": "node --env-file-if-exists=.env --import tsx scripts/mcp.ts",
     "check:speeches": "node --import tsx scripts/check-speeches.ts",
+    "sqlserver:up": "docker compose --profile sqlserver up -d --wait sqlserver",
+    "sqlserver:import": "dotnet run --project search-api/Cairnlight.Import --",
+    "sqlserver:api": "dotnet run --project search-api/Cairnlight.SearchApi",
+    "sqlserver:compare": "node --env-file-if-exists=.env --import tsx scripts/sqlserver-compare.ts",
     "test": "vitest run",
     "typecheck": "next typegen && tsc --noEmit"
   },
