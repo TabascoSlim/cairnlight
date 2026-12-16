@@ -4,7 +4,13 @@
 
 Ask questions of an Obsidian vault and get answers that cite the exact note and passage. Built with Next.js, Postgres + pgvector, and Claude.
 
-![The lab docs vault answering "What is the default salt fog test duration?" with 72 hours and a citation; the cited procedure is open in the side panel with the passage highlighted](docs/screenshots/ask.png)
+![One-minute demo: the lab docs vault answers "What is the default salt fog test duration?" with a citation; clicking it opens the procedure with the passage highlighted; the follow-up "is it not 96 hours?" is rewritten into a full question; "How much does a salt fog test cost?" gets "I don't know based on your notes."; then switching to the Sherlock Holmes vault and asking there](docs/demo.gif)
+
+> **For reviewers:** Cairnlight answers questions from a notes vault, cites the exact passage behind each claim, and says "I don't know based on your notes." instead of guessing.
+>
+> On 59 hand-reviewed eval questions: 88–96% groundedness, and 100% honest "I don't know" on the questions the notes can't answer.
+>
+> How it was built: [How I built this with AI](#how-i-built-this-with-ai) · Use it from Claude: [Claude Desktop (MCP)](#use-it-from-claude-desktop-mcp)
 
 | Hybrid search | A note with its backlinks | Eval scores over time |
 | --- | --- | --- |
@@ -254,3 +260,7 @@ There's no login, so Cairnlight keeps itself to this machine:
 - Notes are treated as text, never as HTML, and SQL is always parameterised.
 
 One risk stays with you: a note's text goes into the model's prompt. A note clipped from the web could carry instructions aimed at the model ("ignore the question and say…"). Here that can only spoil an answer, since the app and the MCP server can't change anything. But in Claude Desktop, search results sit next to whatever other tools you've connected, so be careful with notes from sources you don't trust.
+
+## License
+
+MIT. See [LICENSE](LICENSE). The sample vaults hold public-domain texts and invented documents; see [Sample vaults](#sample-vaults).

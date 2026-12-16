@@ -46,3 +46,4 @@ next-env.d.ts
 
 # python
 __pycache__/
+/docs/demo-raw/
